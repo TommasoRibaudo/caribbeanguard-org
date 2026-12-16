@@ -76,17 +76,15 @@ function marine({h = 1.8, p = 8, d = 55, rise = 0} = {}) {
 const wind = (code = 2) => ({time: series(48, i => HOUR0 + i * 3600), wind_speed_10m: series(48, () => 14),
   wind_direction_10m: series(48, () => 40), wind_gusts_10m: series(48, () => 22), weather_code: series(48, () => code)});
 const T = {es: {seaDirs: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']}, en: {seaDirs: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']}};
-const TILE_FNS = ['seaDir', 'seaModelRows', 'seaChart', 'beachDiagram', 'gustMeter', 'stormIcon', 'seaTile', 'seaState', 'renderSeaTiles'];
+const TILE_FNS = ['seaDir', 'seaModelRows', 'seaArrowIcon', 'seaTile', 'seaState', 'renderSeaTiles'];
 function context({models = {}, windHourly = wind(), windFetchedAt = NOW, lang = 'es', today = null, status = 'ok', reviewed = null} = {}) {
   return {CGSea, CGForecast, CGDanger, T, lang, seaModels: models, windHourly, windFetchedAt, forecastBusy: false,
-    CGSymbols: {svg: () => ''}, Date, Math, Number, JSON, TODAY_VALID_HOURS: 12, CHARACTER_VALID_DAYS: 365,
+    CGSymbols: {svg: kind => `<svg class="cg-icon" data-icon="${kind}"></svg>`}, Date, Math, Number, JSON, TODAY_VALID_HOURS: 12, CHARACTER_VALID_DAYS: 365,
     ZONES: [{id: 'cg:zone/cocles', character: {reviewed}, today}], UNASSESSED_BEACHES: [],
     ratingDays: () => [{status}]};
 }
-const prelude = `${slice('const SEA_SVG_W=', ';\n')}
-${slice('const svgText=', ';\n')}
-${slice('const WIND_STEPS=', ';')}
-${slice('const SEA_REL=', '\n};\n')}
+const prelude = `${slice('const SEA_WORD=', '\n};\n')}
+${slice('const seaRot=', ';\n')}
 ${TILE_FNS.map(fn).join('\n')}`;
 function tiles(opts = {}) {
   const ctx = context(opts);
@@ -101,150 +99,106 @@ globalThis.out = renderSourcesData('cg:zone/cocles');`, ctx);
   return ctx.out;
 }
 const tileOf = (out, key) => {
-  const m = out.match(new RegExp(`<div class="sea-tile[^"]*" data-tile="${key}">([\\s\\S]*?)</span></div>`));
+  const m = out.match(new RegExp(`<div class="sea-tile([^"]*)" data-tile="${key}">([\\s\\S]*?)</div>`));
   assert.ok(m, `tile ${key} rendered`);
-  return {html: m[0], value: m[1].match(/<strong class="sea-tile-value">([\s\S]*?)<\/strong>/)[1],
-    graphic: m[1].match(/<span class="sea-tile-graphic">([\s\S]*)$/)[1]};
+  const word = m[2].match(/<span class="sea-tile-word">([^<]*)<\/span>/);
+  return {html: m[0], flags: m[1], value: m[2].match(/<strong class="sea-tile-value">([\s\S]*?)<\/strong>/)[1],
+    icons: [...m[2].match(/<span class="sea-tile-icon">([\s\S]*?)<\/span><span class="sea-tile-label">/)[1].matchAll(/data-icon="([^"]+)"/g)].map(x => x[1]),
+    rot: (m[2].match(/data-rot="(\d*)"/) || [])[1], word: word ? word[1] : ''};
 };
-// Text a reader sees in the tiles: everything but tags and the chart's own tick and peak labels.
 const words = html => html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const two = (a, b) => ({meteofrance_wave: {hourly: marine(a), fetchedAt: NOW}, ncep_gfswave025: {hourly: marine(b), fetchedAt: NOW}});
+const KEYS = ['swell', 'period', 'swellFrom', 'wind', 'gust', 'storm'];
 
-test('every tile has one anatomy: label, big number, graphic, and no caption', () => {
+test('every tile is basic iconography: one icon, the label, the big number, at most one short word', () => {
   const out = tiles({models: two({h: 1.8}, {h: 2.0})});
-  for (const key of ['swell', 'period', 'swellFrom', 'wind', 'gust', 'storm']) {
+  const expected = {swell: ['wave'], period: ['period'], swellFrom: ['from'], wind: ['wind', 'from'], gust: ['wind'], storm: ['cloud']};
+  for (const key of KEYS) {
     const t = tileOf(out, key);
-    assert.match(t.html, /^<div class="sea-tile[^"]*" data-tile="\w+">\s*<span class="sea-tile-label">[^<]+<\/span>\s*<strong class="sea-tile-value">/, `${key}: label then number`);
-    assert.match(t.graphic, /^<svg /, `${key}: a graphic`);
-    assert.doesNotMatch(t.html, /sea-tile-detail/, `${key}: no caption line`);
+    assert.deepEqual(t.icons, expected[key], `${key}: its icon`);
+    assert.match(t.html, /<span class="sea-tile-head"><span class="sea-tile-icon">[\s\S]*<\/span><span class="sea-tile-label">[^<]+<\/span><\/span>\s*<strong class="sea-tile-value">/, `${key}: icon and label, then the number`);
+    assert.ok(t.word.split(' ').length <= 3, `${key}: at most one short word`);
   }
-  // The removed captions stay removed, whatever their wording.
-  assert.doesNotMatch(words(out), /coinciden|agree|Desde|Hacia la costa|Máximo|mar adentro|MFWAM|GFS-Wave|Línea/i);
+  assert.doesNotMatch(out, /<svg(?! class="cg-icon")/, 'no charts or diagrams, only icons');
+  assert.doesNotMatch(words(out), /coinciden|agree|Desde N|Máximo|mar adentro|MFWAM|GFS-Wave|ahora/i);
 });
 
-test('agreeing models show one value and a single line, no band', () => {
-  const out = tiles({models: two({h: 1.8}, {h: 2.0})});
-  const swell = tileOf(out, 'swell');
-  assert.match(swell.value, /^1\.9 /);
-  assert.match(swell.graphic, /class="chart-line"/);
-  assert.doesNotMatch(swell.graphic, /sea-band/);
-});
-
-test('disagreeing models show a range in the number and a band in the chart, with no warning text', () => {
+test('agreeing models show one value; disagreeing models show a range and no warning text', () => {
+  assert.match(tileOf(tiles({models: two({h: 1.8}, {h: 2.0})}), 'swell').value, /^1\.9 /);
   const out = tiles({models: two({h: 1.7, p: 7.6}, {h: 2.4, p: 9.8})});
-  for (const key of ['swell', 'period']) {
-    const t = tileOf(out, key);
-    assert.match(t.value, / a /, `${key} shows a range`);
-    assert.match(t.graphic, /<path class="sea-band" d="M/, `${key} draws a band`);
-  }
+  for (const key of ['swell', 'period']) assert.match(tileOf(out, key).value, / a /, `${key} shows a range`);
   assert.match(tileOf(out, 'swell').value, /1\.7 a 2\.4/);
-  assert.doesNotMatch(words(out), /no coinciden|disagree/i, 'the range and band say it; no caption');
+  assert.doesNotMatch(words(out), /no coinciden|disagree/i, 'the range says it; no caption');
 });
 
-test('the chart marks now and labels a later peak with its value and time', () => {
-  const g = tileOf(tiles({models: {meteofrance_wave: {hourly: marine({h: 1.0, rise: 0.1}), fetchedAt: NOW}}}), 'swell').graphic;
-  assert.match(g, /class="chart-now"/);
-  assert.match(g, /class="chart-area"/, 'a light fill under the line');
-  assert.match(g, /class="chart-dot chart-dot-now"[^>]*r="5"/, 'a larger now dot');
-  assert.match(g, />ahora</);
-  assert.match(g, /class="chart-peak"[^>]*>\d+\.\d m · \d\d:\d\d</, 'peak: value, unit and time');
-  const flat = tileOf(tiles({models: {meteofrance_wave: {hourly: marine({h: 1.8}), fetchedAt: NOW}}}), 'swell').graphic;
-  assert.doesNotMatch(flat, /chart-peak/, 'a flat sea has no peak to label');
-  // A flat line still sits on a scale (0 and a top value), so it reads as steady, not missing.
-  assert.match(flat, /class="chart-grid"/);
-  assert.match(flat, /class="chart-tick"[^>]*>0</);
-  assert.match(flat, /class="chart-line"/);
-});
-
-test('one model failing still shows that model, never a range or band', () => {
-  const out = tiles({models: {meteofrance_wave: {hourly: marine({h: 1.8}), fetchedAt: NOW}}});
-  const swell = tileOf(out, 'swell');
+test('one model failing still shows that model, never a range', () => {
+  const swell = tileOf(tiles({models: {meteofrance_wave: {hourly: marine({h: 1.8}), fetchedAt: NOW}}}), 'swell');
   assert.match(swell.value, /^1\.8 /);
-  assert.doesNotMatch(swell.graphic, /sea-band/);
+  assert.doesNotMatch(swell.value, / a /);
 });
 
-test('stale data shows dashes and exactly one visible group line, never an old number', () => {
+test('stale data shows dashes, muted icons and exactly one visible group line, never an old number', () => {
   const old = NOW - 4 * 3600;   // past the 3 h freshness window
-  const staleOut = tiles({models: {meteofrance_wave: {hourly: marine({h: 3.3, p: 13}), fetchedAt: old}, ncep_gfswave025: {hourly: marine({h: 3.3, p: 13}), fetchedAt: old}}, windFetchedAt: old});
-  for (const key of ['swell', 'period', 'swellFrom', 'wind', 'gust', 'storm']) {
-    assert.match(tileOf(staleOut, key).value, /^-/, `${key} shows a dash`);
+  const out = tiles({models: {meteofrance_wave: {hourly: marine({h: 3.3, p: 13}), fetchedAt: old}, ncep_gfswave025: {hourly: marine({h: 3.3, p: 13}), fetchedAt: old}}, windFetchedAt: old});
+  for (const key of KEYS) {
+    const t = tileOf(out, key);
+    assert.match(t.value, /^-/, `${key} shows a dash`);
+    assert.match(t.flags, /is-empty/, `${key} is muted`);
+    assert.ok(t.icons.length > 0, `${key} keeps its icon`);
+    assert.equal(t.word, '', `${key}: no word`);
   }
-  // Everything a reader can see: words outside the graphics plus any text drawn inside them.
-  const seen = `${words(staleOut)} ${(staleOut.match(/<text[^>]*>[^<]*<\/text>/g) || []).join(' ')}`;
-  assert.doesNotMatch(seen, /3\.3|\b13\b|\b14\b|\b22\b/, 'no stale number anywhere');
-  assert.doesNotMatch(staleOut, /chart-line|diag-arrow|meter-wind/, 'no stale line, arrow or bar either');
-  assert.doesNotMatch(staleOut, /diag-sea|diag-crests|diag-streams/, 'blank diagrams are the shoreline alone, no sea');
-  assert.match(tileOf(staleOut, 'swellFrom').graphic, /class="beach-diagram is-empty"[^>]*><path class="diag-shore"/);
-  assert.equal((words(staleOut).match(/sin datos recientes/gi) || []).length, 1, 'said once, for the group');
-  assert.match(staleOut, /<p class="sea-stale" role="status">Sin datos recientes<\/p>/);
-  assert.doesNotMatch(staleOut, /<details/, 'never folded away');
+  assert.doesNotMatch(words(out), /3\.3|\b13\b|\b14\b|\b22\b/, 'no stale number anywhere');
+  assert.doesNotMatch(out, /data-rot="\d/, 'no arrow pointing anywhere');
+  assert.equal((words(out).match(/sin datos recientes/gi) || []).length, 1, 'said once, for the group');
+  assert.match(out, /<p class="sea-stale" role="status">Sin datos recientes<\/p>/);
+  assert.doesNotMatch(out, /<details/, 'never folded away');
 });
 
-test('the direction diagram turns the arrow to the true angle against this beach', () => {
+test('the direction arrow is rotated to the true angle, with the shore at the bottom', () => {
   const at = (from) => tiles({models: {meteofrance_wave: {hourly: marine({d: from}), fetchedAt: NOW}}});
   const cocles = CGSea.normals['cg:zone/cocles'];
   const head = tileOf(at(cocles), 'swellFrom');
-  assert.match(head.value, /De frente/);
-  assert.match(head.graphic, /class="diag-shore"/);
-  assert.match(head.graphic, /class="diag-arrow" transform="translate\(70\.0 45\.0\) rotate\(180\)"/, 'head-on travels straight down and its head lands on the shoreline');
-  assert.match(head.graphic, /class="diag-head" d="M0 0L/, 'a solid head');
-  assert.match(head.graphic, /class="diag-crests"[\s\S]*rotate\(180\)/, 'crests turn with the swell, square to its travel');
-  assert.match(head.graphic, /class="diag-north"/, 'a north tick');
+  assert.match(head.value, /De frente/); assert.equal(head.rot, '180', 'head-on points straight at the shore');
   const side = tileOf(at(cocles + 90), 'swellFrom');
-  assert.match(side.value, /De lado/);
-  assert.match(side.graphic, /rotate\(270\)/);
-  // Crest spacing follows the period: a longer period spreads the crests.
-  const crests = g => g.match(/<g class="diag-crests"[\s\S]*?<\/g><\/g>/)[0].match(/M-90 (-?[\d.]+)/g).map(m => Number(m.slice(4)));
-  const spacing = g => { const c = crests(g); return c[1] - c[0]; };
-  const longP = tileOf(tiles({models: {meteofrance_wave: {hourly: marine({d: cocles, p: 13}), fetchedAt: NOW}}}), 'swellFrom').graphic;
-  assert.ok(spacing(longP) > spacing(head.graphic), 'longer period, wider crest spacing');
-  const en = tiles({lang: 'en', models: {meteofrance_wave: {hourly: marine({d: cocles}), fetchedAt: NOW}}});
-  assert.match(tileOf(en, 'swellFrom').value, /Head-on/);
-  // Disagreeing directions draw a wedge between them.
-  const split = tiles({models: two({d: cocles - 40}, {d: cocles + 40})});
-  assert.match(tileOf(split, 'swellFrom').graphic, /class="diag-wedge"/);
-  assert.doesNotMatch(head.graphic, /diag-wedge/);
+  assert.match(side.value, /De lado/); assert.equal(side.rot, '270');
+  const land = tileOf(at(cocles + 180), 'swellFrom');
+  assert.match(land.value, /Desde tierra/); assert.equal(land.rot, '0');
+  assert.match(tileOf(tiles({lang: 'en', models: {meteofrance_wave: {hourly: marine({d: cocles}), fetchedAt: NOW}}}), 'swellFrom').value, /Head-on/);
 });
 
-test('wind draws the same beach with its own arrow, and converts in English', () => {
-  const out = tiles({models: {}});
-  const w = tileOf(out, 'wind');
-  assert.match(w.graphic, /class="diag-shore"/);
-  const rot = (((40 - CGSea.normals['cg:zone/cocles'] + 180) % 360) + 360) % 360;
-  assert.match(w.graphic, new RegExp(`class="diag-arrow" transform="[^"]*rotate\\(${rot}\\)"`));
-  assert.match(w.graphic, /class="diag-streams"/, 'wind draws stream lines, not crests');
-  assert.doesNotMatch(w.graphic, /diag-crests/);
-  // Arrow length steps with speed: 14 km/h is the 10 to 20 step.
-  const len = g => Number(g.match(/class="diag-shaft" d="M0 ([\d.]+)V9"/)[1]);
-  assert.equal(len(w.graphic), 24);
-  const gale = wind(); gale.wind_speed_10m = gale.wind_speed_10m.map(() => 35);
-  assert.equal(len(tileOf(tiles({windHourly: gale}), 'wind').graphic), 40);
-  const calm = wind(); calm.wind_speed_10m = calm.wind_speed_10m.map(() => 5);
-  assert.equal(len(tileOf(tiles({windHourly: calm}), 'wind').graphic), 16);
+test('wind shows its speed, an arrow turned the same way, and one word relative to the shore', () => {
+  const w = tileOf(tiles({models: {}}), 'wind');
+  assert.match(w.value, /^14 <small>km\/h/);
+  assert.equal(w.rot, String((((40 - CGSea.normals['cg:zone/cocles'] + 180) % 360) + 360) % 360));
+  assert.equal(w.word, 'Hacia la costa');   // 40 vs Cocles 38
   const en = tiles({lang: 'en', models: {meteofrance_wave: {hourly: marine({h: 1.8}), fetchedAt: NOW}}});
   assert.match(tileOf(en, 'wind').value, /9 <small>mph/);       // 14 km/h
+  assert.equal(tileOf(en, 'wind').word, 'Onshore');
   assert.match(tileOf(en, 'swell').value, /5\.9 <small>ft/);     // 1.8 m
+  assert.match(tileOf(tiles(), 'gust').value, /^22 <small>km\/h/);
 });
 
-test('gusts draw as a bar over the sustained wind on one scale', () => {
-  const g = tileOf(tiles(), 'gust').graphic;
-  const width = cls => Number(g.match(new RegExp(`class="${cls}"[^>]*width="([\\d.]+)"`))[1]);
-  assert.ok(width('meter-gust') > width('meter-wind'), 'gust reaches past the steady wind');
-  assert.ok(Math.abs(width('meter-gust') / width('meter-wind') - 22 / 14) < 0.01, 'same scale');
-  const labels = [...g.matchAll(/class="meter-label"[^>]*>([^<]+)</g)].map(m => m[1]);
-  assert.deepEqual(labels, ['22 km/h', '14'], 'plain numbers at both ends, unit once');
-  assert.doesNotMatch(labels.join(' '), /viento|wind/i, 'no word on the bar');
-});
-
-test('a thunderstorm code in the next 3 hours says yes; a gap is never read as no', () => {
+test('a thunderstorm code in the next 3 hours says yes with a lightning cloud; a gap is never read as no', () => {
   const yes = tileOf(tiles({windHourly: wind(95)}), 'storm');
-  assert.match(yes.value, /Sí/); assert.match(yes.graphic, /is-storm/); assert.match(yes.graphic, /storm-bolt/);
+  assert.match(yes.value, /Sí/); assert.deepEqual(yes.icons, ['cloud_lightning']);
   const no = tileOf(tiles({windHourly: wind(2)}), 'storm');
-  assert.match(no.value, /^No prevista$/, 'never a bare NO'); assert.match(no.graphic, /is-clear/);
+  assert.match(no.value, /^No prevista$/, 'never a bare NO'); assert.deepEqual(no.icons, ['cloud']);
   const gap = wind(2); gap.weather_code[gap.time.indexOf(Math.floor(NOW / 3600) * 3600 + 3600)] = null;
   assert.equal(CGSea.stormSoon(gap, NOW, 3), null);
   const unknown = tileOf(tiles({windHourly: gap}), 'storm');
-  assert.match(unknown.value, /^-$/); assert.match(unknown.graphic, /is-unknown/);
+  assert.match(unknown.value, /^-$/); assert.match(unknown.flags, /is-empty/);
+});
+
+test('every tile icon is vendored Phosphor with a recorded hash', async () => {
+  const {createHash} = await import('node:crypto');
+  const manifest = JSON.parse(readFileSync(new URL('../../web/icons/phosphor-duotone/manifest.json', import.meta.url), 'utf8'));
+  for (const name of ['waves', 'timer', 'arrow-up', 'wind', 'cloud', 'cloud-lightning']) {
+    const file = `phosphor-duotone/${name}-duotone.svg`;
+    const entry = manifest.assets.find(a => a.file === file);
+    assert.ok(entry, `${file} is in the manifest`);
+    const bytes = readFileSync(new URL(`../../web/icons/${file}`, import.meta.url));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.sha256, `${file} matches its hash`);
+  }
 });
 
 test('tiles carry no level words and no danger colours', () => {

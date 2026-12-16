@@ -40,6 +40,26 @@ Knock-on effects for CG to review:
 - The legend ladder now labels every row with its instruction; the note reads "El número es el nivel y la instrucción lo sigue."
 - Asset version 84 to 85, cache `cg-map-v85-level-instruction`.
 
+## Icon tiles, blue tint, softer colours (Daniel, 2026-12-16, part 8)
+
+- Mar y viento tiles are basic iconography: one Phosphor duotone icon (ink), the label, the big number, at most one short word. Oleaje `waves`, Período `timer`, Dirección `arrow-up` turned to the true angle with the shore at the bottom (180 = straight at the beach), Viento `wind` plus a small turned arrow and Hacia la costa / Paralelo / Desde tierra, Ráfagas `wind`, Tormenta `cloud` or `cloud-lightning`. `wind`, `cloud`, `cloud-lightning` were vendored from the same pinned Phosphor revision, with sha256 in the manifest.
+- Charts, beach diagrams and the gust bar are gone from the tiles (`seaChart`, `beachDiagram`, `gustMeter`, `stormIcon`, `WIND_STEPS`, `SEA_REL` and their CSS). The 24 h detail stays behind "Pronóstico costero · 24 horas".
+- Disagreement is a range ("1.9 a 2.5 m"). Stale shows dashes, muted icons, no arrow angle and the one "Sin datos recientes" line.
+- Blocks: beige `#F3EBDC` became `#EDF7FB` (OKLCH L .97, C .012, hue 224, the logo's sky-blue hue). It is 1.09:1 against white. Text on it: ink 13.7:1, muted 7.4:1, link 5.2:1. Its hue is 49 degrees from level 1 (175) and 90 from level 2 (134).
+- Chrome, softened: ink `#0D1F2D` to `#192935` (16.8 to 14.9:1 on white), focus/link `#0B6E99` to `#276D92` (5.67 to 5.69:1), 911 `#b3261e` to `#A9372C` (6.54 to 6.42:1).
+- Danger palette, 15% less OKLab chroma with lightness held, patterns unchanged:
+
+| Level | Before | White text | After | White text | OKLab L before / after | Chroma before / after |
+|---|---|---|---|---|---|---|
+| 1 | `#247462` | 5.60 | `#347262` | 5.63 | .506 / .506 | .082 / .070 |
+| 2 | `#497329` | 5.57 | `#4E7135` | 5.62 | .508 / .507 | .114 / .096 |
+| 3 | `#875900` | 6.07 | `#825B1F` | 6.06 | .502 / .501 | .106 / .091 |
+| 4 | `#b14b1d` | 5.39 | `#A8532F` | 5.33 | .540 / .540 | .145 / .122 |
+| 5 | `#ad2439` | 6.80 | `#A33440` | 6.73 | .492 / .492 | .172 / .146 |
+
+  The ladder's lightness order is the same before and after. The ladder was never ordered by lightness (all five sit near L .5, so white text reads on each); the numeral and the pattern carry the order, as before.
+- Tests: `sea-tiles.test.mjs` rewritten for the icon tiles (icons present per tile, range on disagreement, stale dashes plus one line, arrow angle, lightning icon), `palette-and-tint.test.mjs` (new: white on every level 4.5:1 or more, lightness order, hue held, chroma not raised, patterns present, tint near-white, logo hue, far from levels 1 and 2, text contrast on it), `symbols.test.mjs` (42 kinds, the three new icons path for path). Mutations: 5 of 5 tile guards and 2 of 2 colour guards went red. Asset version v92. Screenshots in `build\map\v5\`.
+
 ## Graphics polish (v4 review, 2026-12-16, part 7b)
 
 - **Beach diagrams** now have white crest lines square to the swell's travel (spacing grows with period) or dashed stream lines along the wind. They also have a darker sand band, a 2.5 px shoreline, and a 5 px arrow with a solid head. Onshore, the head lands on the shoreline; offshore, the arrow leaves from it; along the shore, it runs mid-sea. A small north arrow sits top right. Wind arrow length steps with speed: 16, 24, 32 or 40 (cut at 10, 20 and 30 km/h). With no data, only a dashed grey shoreline shows, no sea.
@@ -139,4 +159,4 @@ New order under the level band: **Hoy en la playa**, **Mar y viento**, **Estacio
 
 ## Files touched
 
-`web/index.html`, `web/brand-b.css` (new), `web/stations.js` (new, generated), `web/sw.js`, `web/coastal.css`, `web/coastal-panels.css`, `web/fonts/Barlow*.woff2` + `OFL-barlow.txt` (new), `docs/data/station-registry.csv` (new), `tools/build_station_registry.mjs` (new), `tools/tests/station-numbering.test.mjs` (new), `tools/tests/unknown-weather.test.mjs` (new), `tools/tests/beach-labels.test.mjs` and `tools/tests/legend-map-continuity.test.mjs` (harness stubs for the new helpers). Beach sheet: `web/seastate.js` (new), `web/forecast.js`, `tools/shore_normals.mjs` (new), `tools/tests/sea-tiles.test.mjs` (new), `docs/design/2026-12-16-rip-risk-hypothesis.md` (new), `docs/guard-report-how-to.md` (new), `tools/tests/motion-review.test.mjs` (stub). Level rule: `web/danger.js`, `tools/tests/instruction-follows-level.test.mjs` (new). Softening: `tools/tests/quiet-provenance.test.mjs` (new). Screenshots `m390-20` to `m390-25`.
+`web/index.html`, `web/brand-b.css` (new), `web/stations.js` (new, generated), `web/sw.js`, `web/coastal.css`, `web/coastal-panels.css`, `web/fonts/Barlow*.woff2` + `OFL-barlow.txt` (new), `docs/data/station-registry.csv` (new), `web/symbols.js`, `web/icons/phosphor-duotone/` (wind, cloud, cloud-lightning), `tools/tests/palette-and-tint.test.mjs` (new), `tools/tests/symbols.test.mjs`, `tools/build_station_registry.mjs` (new), `tools/tests/station-numbering.test.mjs` (new), `tools/tests/unknown-weather.test.mjs` (new), `tools/tests/beach-labels.test.mjs` and `tools/tests/legend-map-continuity.test.mjs` (harness stubs for the new helpers). Beach sheet: `web/seastate.js` (new), `web/forecast.js`, `tools/shore_normals.mjs` (new), `tools/tests/sea-tiles.test.mjs` (new), `docs/design/2026-12-16-rip-risk-hypothesis.md` (new), `docs/guard-report-how-to.md` (new), `tools/tests/motion-review.test.mjs` (stub). Level rule: `web/danger.js`, `tools/tests/instruction-follows-level.test.mjs` (new). Softening: `tools/tests/quiet-provenance.test.mjs` (new). Screenshots `m390-20` to `m390-25`.

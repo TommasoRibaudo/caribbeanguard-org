@@ -6,7 +6,10 @@
     "cg:zone/chiquita": 5, "cg:zone/punta-uva": 2,
     "cg:beach/playa-grande": 4, "cg:beach/manzanillo": 3
   });
-  const colors = Object.freeze(["#247462", "#497329", "#875900", "#b14b1d", "#ad2439"]);
+  /* Softened 15% in OKLab chroma, lightness held (Daniel, 2026-12-16, round 5).
+     Was #247462 #497329 #875900 #b14b1d #ad2439. White text stays 5.33:1 or
+     more on every level, and the lightness order of the ladder is unchanged. */
+  const colors = Object.freeze(["#347262", "#4E7135", "#825B1F", "#A8532F", "#A33440"]);
   const storms = new Set([95, 96, 97, 99]);
   const weatherCodes = new Set([0,1,2,3,45,48,51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,82,85,86,...storms]);
   const dayKey = new Intl.DateTimeFormat("en-CA", {

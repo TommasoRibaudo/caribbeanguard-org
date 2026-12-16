@@ -9,24 +9,28 @@
    a panel stops or how it moves. Never animate a panel's height here.
 
    RULES IT KEEPS
-   - The danger palette is unchanged: #247462 #497329 #875900 #b14b1d #ad2439.
+   - The danger palette (danger.js), softened 15% on 2026-12-16: #347262 #4E7135
+     #825B1F #A8532F #A33440. White text 5.33:1 or more on each.
    - Colour never travels alone: numeral, pattern and bar weight repeat it, and
      the bar thickens with danger, so the loudest mark is the most dangerous.
    - Text never sits on a pattern.
-   - Focus blue #0B6E99 marks focus and selection only. The logo's own orange
+   - Focus blue #276D92 marks focus, links and selection only. The logo's own orange
      and sky blue never encode danger. */
 
 :root{
-  --b-ink:#0D1F2D;      /* noche: text, bands, primary button */
-  /* White pages, beige blocks (Daniel, 2026-12-16). Page and sheet ground
-     are white ("part of the Caribbean"); tiles, cards and grouped blocks take
-     the board's beige for depth. Never a beige full-page background. */
-  --b-sand:#F3EBDC;     /* arena: tiles, cards, grouped blocks only */
+  --b-ink:#192935;      /* noche, softened 2026-12-16 (was #0D1F2D): text, bands, primary button */
+  /* White pages, blue-tinted blocks (Daniel, 2026-12-16, round 5). Page and
+     sheet ground are white; tiles, cards and grouped blocks take a near-white
+     tint of the logo's sky blue (OKLCH L .97, C .012, hue 224, same hue as the
+     logo). Far from the level-1 teal (hue 175) and level-2 green (134), so it
+     never reads as a level. Text on it: ink 13.7:1, muted 7.4:1, link 5.2:1.
+     The token keeps its old name so every older rule follows. */
+  --b-sand:#EDF7FB;     /* tint: tiles, cards, grouped blocks only */
   --b-surface:#FFFFFF;  /* surfaces */
   --b-muted:#46525C;
-  --b-tint:#E2D5BC;     /* tracks and base lines on beige */
+  --b-tint:#D5E4EB;     /* tracks and base lines on the tint */
   --b-rule:#E3E8EA;
-  --b-focus:#0B6E99;
+  --b-focus:#276D92;   /* softened 2026-12-16 (was #0B6E99) */
   --b-r:6px;
   --b-disp:"Barlow Condensed","Arial Narrow",sans-serif;
   --b-body:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -146,7 +150,7 @@ body.map-overview #map .pennant.has-num svg{display:block;width:21px;height:21px
 .ladder li span:last-child{font:800 20px/1.1 var(--b-disp);text-transform:uppercase;letter-spacing:.04em;color:var(--b-ink)}
 .ladder li.l1 span:last-child{font-weight:700}
 .ladder-unknown,.lg-st{display:flex;align-items:center;gap:14px;margin:12px 0 0;font:600 15px/1.3 var(--b-body);color:var(--b-ink)}
-.pat-unknown{display:block;width:34px;height:22px;flex:none;border:3px dashed var(--b-ink);border-radius:2px;background:#875900}
+.pat-unknown{display:block;width:34px;height:22px;flex:none;border:3px dashed var(--b-ink);border-radius:2px;background:#825B1F}
 .lg-st .pennant{width:34px;height:40px;padding-bottom:7px}
 .lg-st .pennant b{font-size:17px}
 
@@ -184,53 +188,25 @@ body .map-key,body .map-key:not(.is-open),body .map-key .key-toggle,body .map-ke
 .sea-stale,.sea-loading{margin:0 0 10px;font:600 16px/1.35 var(--b-body);color:var(--b-ink)}
 .sea-loading{font-weight:400;color:var(--b-muted)}
 .sea-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-/* One anatomy: label, big number, graphic pinned to the bottom. */
-.sea-tile{display:grid;grid-template-rows:auto auto 1fr;min-width:0;background:var(--b-sand);border-radius:var(--b-r);padding:12px 12px 10px;color:var(--b-ink)}
+/* One anatomy (v5): icon and label, big number, at most one short word. */
+.sea-tile{display:grid;grid-template-rows:auto auto 1fr;align-content:start;min-width:0;background:var(--b-sand);border-radius:var(--b-r);padding:12px 12px 12px;color:var(--b-ink)}
+.sea-tile-head{display:flex;align-items:center;gap:8px;min-width:0}
+.sea-tile-icon{display:inline-flex;align-items:center;gap:2px;flex:none;color:var(--b-ink)}
+.sea-tile-icon svg.cg-icon{width:24px;height:24px}
 .sea-tile-label{font:600 14px/1.2 var(--b-body);color:var(--b-muted)}
-.sea-tile-value{display:flex;align-items:baseline;gap:6px;margin-top:4px;font:700 36px/1 var(--b-disp);white-space:nowrap}
+.sea-tile-value{display:flex;align-items:baseline;gap:6px;margin-top:8px;font:700 36px/1 var(--b-disp);white-space:nowrap}
 .sea-tile-value small{font:600 16px/1 var(--b-body);color:var(--b-muted)}
-.sea-tile[data-tile="swellFrom"] .sea-tile-value{align-items:center;min-height:36px;font-size:26px;text-transform:uppercase;white-space:normal}
-.sea-tile[data-tile="storm"] .sea-tile-value{text-transform:uppercase}
+.sea-tile[data-tile="swellFrom"] .sea-tile-value{min-height:36px;align-items:center;font-size:26px;text-transform:uppercase;white-space:normal}
+.sea-tile[data-tile="storm"] .sea-tile-value{text-transform:uppercase;white-space:normal;font-size:28px}
 .sea-tile.is-disagree .sea-tile-value{font-size:28px}
+.sea-tile-word{margin-top:6px;font:600 15px/1.25 var(--b-body);color:var(--b-ink)}
+/* The direction arrow: rotated to its true angle, shore along the tile's bottom. */
+.sea-arrow{display:inline-flex;width:24px;height:24px;transform-origin:50% 50%}
+.sea-arrow svg.cg-icon{width:100%;height:100%}
+.sea-arrow.is-small{width:18px;height:18px}
+/* No data: the icon stays, muted, so nothing looks live. */
+.sea-tile.is-empty .sea-tile-icon,.sea-arrow.is-muted{color:var(--b-muted);opacity:.45}
 .sea-tile.is-empty .sea-tile-value{color:var(--b-muted)}
-.sea-tile-graphic{display:block;align-self:end;margin-top:10px}
-.sea-tile-graphic svg{display:block;width:100%;height:auto;overflow:visible}
-.sea-tile-graphic text{font:600 11px var(--b-body);fill:var(--b-ink)}
-.sea-tile-graphic .chart-tick{font-weight:400;fill:var(--b-muted)}
-/* Chart: 2.25 px ink line over a light fill, a pale band for model spread,
-   a faint scale so flat reads as steady. */
-.sea-chart .chart-base{stroke:var(--b-tint);stroke-width:2}
-.sea-chart .chart-grid{stroke:var(--b-tint);stroke-width:1;stroke-dasharray:3 3}
-.sea-chart .chart-area{fill:var(--b-ink);fill-opacity:.08;stroke:none}
-.sea-chart .chart-line{fill:none;stroke:var(--b-ink);stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}
-.sea-chart circle.chart-line{fill:var(--b-ink)}
-.sea-chart .sea-band{fill:var(--b-ink);fill-opacity:.2;stroke:none}
-.sea-chart .chart-now{stroke:var(--b-muted);stroke-width:1.5;stroke-dasharray:2 3}
-.sea-chart .chart-dot{fill:var(--b-ink);stroke:var(--b-sand);stroke-width:2}
-.sea-tile-graphic .chart-peak{font-weight:700;fill:var(--b-ink)}
-/* Beach diagram: sea with crests or streams, a sand band, a shoreline, one
-   solid-headed arrow, and a north tick. */
-.beach-diagram .diag-sea{fill:#CFE0E6}
-.beach-diagram .diag-sand{fill:#D9C296}
-.beach-diagram .diag-shore{stroke:var(--b-ink);stroke-width:2.5}
-.beach-diagram.is-empty .diag-shore{stroke:var(--b-muted);stroke-width:2;stroke-dasharray:5 4}
-.beach-diagram .diag-crests path{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round}
-.beach-diagram .diag-streams path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-dasharray:14 6}
-.beach-diagram .diag-wedge{fill:var(--b-ink);fill-opacity:.18}
-.beach-diagram .diag-shaft{fill:none;stroke:var(--b-ink);stroke-width:5;stroke-linecap:butt}
-.beach-diagram .diag-head{fill:var(--b-ink)}
-.beach-diagram .diag-north circle{fill:#fff;fill-opacity:.85}
-.beach-diagram .diag-north path{fill:var(--b-ink);stroke:none}
-.sea-tile-graphic .diag-n{font:700 10px var(--b-body);fill:var(--b-ink)}
-/* Gust meter: steady wind dark, gust reach lighter, plain numbers at both ends. */
-.gust-meter .meter-track{fill:var(--b-tint)}
-.gust-meter .meter-gust{fill:var(--b-muted);fill-opacity:.5}
-.gust-meter .meter-wind{fill:var(--b-ink)}
-.sea-tile-graphic .meter-label{font:600 12px var(--b-body);fill:var(--b-ink)}
-.storm-icon .storm-cloud{fill:none;stroke:var(--b-muted);stroke-width:2.5;stroke-linejoin:round}
-.storm-icon.is-storm .storm-cloud{fill:var(--b-ink);stroke:var(--b-ink)}
-.storm-icon .storm-bolt{fill:#fff;stroke:var(--b-ink);stroke-width:1.5;stroke-linejoin:round}
-.storm-icon.is-unknown .storm-cloud{stroke-dasharray:4 4}
 .sheet .sea-more{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin-top:8px;padding:0 4px;
   background:none;border:0;color:var(--b-focus);font:600 16px var(--b-body);cursor:pointer}
 .sea-more svg{width:18px;height:18px}
@@ -273,9 +249,9 @@ body .map-key,body .map-key:not(.is-open),body .map-key .key-toggle,body .map-ke
   background:transparent;color:var(--b-muted);font:700 13px/1 var(--b-body);letter-spacing:.04em}
 .topbar .lang button[aria-pressed=true]{background:#fff;color:var(--b-ink);box-shadow:0 1px 2px #0d1f2d26}
 .topbar .sos{position:relative;height:32px;min-height:32px;min-width:0;padding:0 12px;gap:6px;border:0;border-radius:999px;
-  background:#b3261e;color:#fff;box-shadow:none;font:800 15px/1 var(--b-disp);letter-spacing:.04em}
+  background:#A9372C;color:#fff;box-shadow:none;font:800 15px/1 var(--b-disp);letter-spacing:.04em}
 .topbar .sos .word{font:600 13px/1 var(--b-body);letter-spacing:0;text-transform:none;color:#fff}
-.topbar .sos:hover{background:#9c2019}
+.topbar .sos:hover{background:#94302A}
 /* The hit areas: an invisible box 44 px tall (and at least 44 wide) centred
    on each small control, so a thumb never misses what the eye sees small. */
 .topbar .lang button::after,.topbar .sos::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
@@ -323,3 +299,8 @@ body .map-key,body .map-key:not(.is-open),body .map-key .key-toggle,body .map-ke
 /* Inside Fuentes y datos the regional weather heading is a heading, not an
    eyebrow: sentence case, ink, no tracking. */
 .sheet .beach-background .sheet-weather .weather-head .eyebrow{font:600 15px/1.3 var(--b-body);text-transform:none;letter-spacing:0;color:var(--b-ink)}
+/* Tile icons are ink, never a tone colour: teal or green here could read as a
+   danger level. */
+.sea-tile .cg-icon,.sea-tile .cg-icon[data-tone]{color:var(--b-ink);--cg-symbol-ink:var(--b-ink)}
+.sea-tile.is-empty .cg-icon{color:var(--b-muted)}
+.sea-tile[data-tile="swellFrom"] .sea-arrow{width:28px;height:28px}

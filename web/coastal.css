@@ -764,7 +764,7 @@ body.map-overview .projected-marker .symbol.rescue_station{box-shadow:0 1px 4px 
 #sea .forecast-open{display:flex;align-items:center;justify-content:center;margin:0;padding:10px 12px;min-height:44px;border-radius:999px;line-height:1.4}
 #sea .foot{display:block;border:0;padding:0;margin:0;font-size:11px;line-height:1.5;white-space:normal;overflow:visible;text-align:left}
 .area-risk{border:0;padding:4px 8px;font-weight:700;background:#526675;color:#fff}
-.area-risk.high{background:#ad2439;color:#fff}
+.area-risk.high{background:#A33440;color:#fff}
 .area-risk.moderate{background:#8a5b00;color:#fff}
 .area-risk.low{background:#21664f;color:#fff}
 
