@@ -312,3 +312,9 @@ body .map-key,body .map-key:not(.is-open),body .map-key .key-toggle,body .map-ke
 .dock #sea .forecast-open{border-top:0}
 .dock .card,.dock .card.unassessed{border-bottom:0}
 .dock .dockrow{border-top:0;background:var(--b-sand)}
+/* At full height a panel meets the white top bar. Rounded corners there let
+   the dark map show through as two wedges, so the corners go square at full
+   and stay round at peek and half, where the map behind them is meant to show. */
+@media(max-width:819px){
+  .sheet[data-stop=full],.dock-full .dock,.list-expanded .dock{border-top-left-radius:0;border-top-right-radius:0}
+}
