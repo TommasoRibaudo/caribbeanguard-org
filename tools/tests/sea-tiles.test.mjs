@@ -80,7 +80,7 @@ function tiles({models = {}, windHourly = wind(), windFetchedAt = NOW, lang = 'e
   const ctx = {CGSea, CGForecast, T, lang, seaModels: models, windHourly, windFetchedAt, forecastBusy: false,
     CGSymbols: {svg: () => ''}, Date, Math, Number, JSON};
   runInNewContext(`${slice('const SEA_REL=', '\n};\n')}
-${['seaDir', 'seaModelRows', 'seaArrow', 'seaSpark', 'seaArrowStrip', 'stormStrip', 'seaTile', 'renderSeaTiles'].map(fn).join('\n')}
+${['quietDetails', 'seaDir', 'seaModelRows', 'seaArrow', 'seaSpark', 'seaArrowStrip', 'stormStrip', 'seaTile', 'renderSeaTiles'].map(fn).join('\n')}
 globalThis.out = renderSeaTiles(${JSON.stringify(id)});`, ctx);
   return ctx.out;
 }
@@ -89,13 +89,20 @@ const tileOf = (out, key) => {
   assert.ok(m, `tile ${key} rendered`);
   return {html: m[0], value: m[1].match(/<strong class="sea-tile-value">([\s\S]*?)<\/strong>/)[1]};
 };
+/* What a reader sees without opening anything: the markup minus every <details>
+   body. A warning that must stay visible has to survive this. */
+const visible = out => out.replace(/<div class="quiet-body">[\s\S]*?<\/div><\/details>/g, '</details>');
+const detailsOf = out => (out.match(/<div class="quiet-body">[\s\S]*?<\/div><\/details>/g) || []).join('');
 
-test('two models within tolerance show one value and say how many agree', () => {
+test('two models within tolerance show one value; agreement is quiet, kept in Detalles', () => {
   const out = tiles({models: {meteofrance_wave: {hourly: marine({h: 1.8}), fetchedAt: NOW}, ncep_gfswave025: {hourly: marine({h: 2.0}), fetchedAt: NOW}}});
   const swell = tileOf(out, 'swell');
   assert.match(swell.value, /^1\.9 /);
-  assert.match(swell.html, /2 modelos coinciden/);
+  assert.match(swell.html, /<span class="sea-tile-detail"><\/span>/, 'agreement adds no caption to the tile');
   assert.doesNotMatch(out, /no coinciden/);
+  // The per-model numbers are not lost, only folded away.
+  assert.match(detailsOf(out), /MFWAM 1\.8/); assert.match(detailsOf(out), /GFS-Wave 2\.0/);
+  assert.doesNotMatch(visible(out), /MFWAM|GFS-Wave/, 'model names are detail, not headline');
 });
 
 test('models past tolerance show a range and "Los modelos no coinciden"', () => {
@@ -105,6 +112,7 @@ test('models past tolerance show a range and "Los modelos no coinciden"', () => 
     assert.match(t.html, /is-disagree/);
     assert.match(t.html, /Los modelos no coinciden/);
     assert.match(t.value, / a /, `${key} shows a range`);
+    assert.match(visible(out), new RegExp(`data-tile="${key}">[\\s\\S]*?Los modelos no coinciden`), `${key}: the disagreement is never folded away`);
   }
   assert.match(tileOf(out, 'swell').value, /1\.7 a 2\.4/);
 });
@@ -114,6 +122,7 @@ test('one model failing degrades to that model, labelled as one model, never as 
   const swell = tileOf(out, 'swell');
   assert.match(swell.value, /^1\.8 /);
   assert.match(swell.html, /Solo 1 modelo respondió/);
+  assert.match(visible(out), /Solo 1 modelo respondió/, 'a degraded source is said where it is read');
   assert.doesNotMatch(swell.html, /coinciden/);
   assert.match(out, /oleaje MFWAM ·|oleaje MFWAM,/);
   assert.doesNotMatch(out, /GFS-Wave/);
@@ -126,10 +135,11 @@ test('stale data shows dashes and "sin datos recientes", never the old numbers',
   for (const key of ['swell', 'period', 'swellFrom', 'wind', 'gust', 'storm']) {
     const t = tileOf(out, key);
     assert.match(t.value, /^-/, `${key} shows a dash`);
-    assert.match(t.html, /sin datos recientes/, `${key} says why`);
   }
-  assert.doesNotMatch(out, /3\.3|\b13\b|\b14\b|\b22\b/, 'no stale number anywhere');
-  assert.match(out, /Sin datos recientes\. No mostramos números viejos\./);
+  assert.doesNotMatch(out, /3\.3|\b13\b|\b14\b|\b22\b/, 'no stale number anywhere, not even in Detalles');
+  // One warning for the whole group, visible without opening anything.
+  assert.match(visible(out), /class="sea-stale" role="status">[^<]*No mostramos números viejos/);
+  assert.match(visible(out), /class="sea-prov">[^<]*sin datos recientes/i, 'the short line says it too');
 });
 
 test('the direction tile reads the swell against this beach, with an arrow that travels toward it', () => {
