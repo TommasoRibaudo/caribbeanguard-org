@@ -80,3 +80,19 @@ test('the site packages the map and no longer redirects to an external host', ()
   assert.match(map, /const CG_HOME = "\/";/);
   assert.match(map, /href="\$\{CG_HOME\}" target="_top"/);
 });
+
+test('beach cards carry the map level band, point to today on the map, and hold no business content', () => {
+  const $ = load(readFileSync(join(out, 'playas.html'), 'utf8'));
+  const cards = $('main .beach-card').toArray();
+  assert.equal(cards.length, 7);
+  for (const card of cards) {
+    const c = $(card);
+    assert.match(c.find('.lv-num b').text(), /^[1-5]$/);
+    assert.ok(c.find('.lv-ins .ins').text().trim(), 'instruction missing');
+    assert.match(c.find('.lv-prov').text(), /Nivel base/);
+    assert.match(c.find('a.beach-today').attr('href'), /^\/mapa\?[zb]=[a-z-]+$/);
+  }
+  const main = $('main');
+  assert.equal(main.find('a[href*="alianzas"], .ally-card, .ally-badge').length, 0);
+  assert.doesNotMatch(main.text(), /aliad|patrocin/i);
+});
