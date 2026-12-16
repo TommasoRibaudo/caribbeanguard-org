@@ -10,6 +10,7 @@ import {runInNewContext} from 'node:vm';
 await import('../../web/danger.js');
 await import('../../web/forecast.js');
 await import('../../web/lifeguard.js');
+await import('../../web/seastate.js');
 const html = readFileSync(new URL('../../web/index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const mapFunction = name => {
   const start = html.indexOf(`function ${name}(`);
@@ -26,13 +27,15 @@ function context(status, extra = {}) {
     lang: 'es', T, CGDanger: globalThis.CGDanger, CGForecast: globalThis.CGForecast,
     ratingDays: () => [{status}, {status}], bandZone: null,
     ZONES: [{id: ID, character: {}}], UNASSESSED_BEACHES: [], CGLifeguard: globalThis.CGLifeguard,
-    hoursLine: () => '',
+    hoursLine: () => '', CGSea: globalThis.CGSea, TODAY_VALID_HOURS: 12,
     windFetchedAt: status === 'unknown' ? 0 : 1765900000, forecastBusy: false,
     ratingStyle: level => `style="--rating:${globalThis.CGDanger.colors[level - 1]}"`,
     ...extra
   };
 }
-const run = (names, call, ctx) => runInNewContext(names.map(mapFunction).join('\n') + '\n' + call, ctx);
+// Every status surface reads shownStatus(), so every run carries it.
+const TONE = (html.includes('const INSTRUCTION_TONE') ? html.slice(html.indexOf('const INSTRUCTION_TONE'), html.indexOf('\n', html.indexOf('const INSTRUCTION_TONE')) + 1) : '');
+const run = (names, call, ctx) => runInNewContext(TONE + (html.includes('function shownStatus(') ? mapFunction('shownStatus') : '') + '\n' + names.map(mapFunction).join('\n') + '\n' + call, ctx);
 
 test('an unknown day draws a different band from a checked baseline day', () => {
   const style = status => run(['bandStyle'], `bandStyle(${JSON.stringify(ID)}, ${JSON.stringify(status)})`, context(status));

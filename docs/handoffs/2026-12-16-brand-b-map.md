@@ -40,6 +40,15 @@ Knock-on effects for CG to review:
 - The legend ladder now labels every row with its instruction; the note reads "El número es el nivel y la instrucción lo sigue."
 - Asset version 84 to 85, cache `cg-map-v85-level-instruction`.
 
+## One shown status for every surface, guard raise, "No prevista" (2026-12-16, part 5)
+
+- **`shownStatus(id, status)`** in `web/index.html` is the one function every status surface calls. It returns the instruction `key`, the level number, and a `tone`: the level whose colour, pattern and weight draw the status, never milder than the instruction (NO ENTRES draws as 5). Surfaces that read the tone: the map band (`bandStyle`), the dock pill and the pin label (`ratingBadge`), the beach list row, the safety block (`ratingColor`) and the sheet band (`ratingDetail`). The zone stroke and the advisory read the key through `beachClass`. The legend ladder is a fixed 1 to 5 scale and shows no beach status.
+- **Puerto Viejo** is now red on the map band, the pin label, the dock pill and the list. The pill keeps "2/5" with a stop mark (a ring with a bar), so a red 2 cannot be misread as a 5. The mark sits on the corner in the list and beside the pill on the map label.
+- **Guard reports raise, never lower.** A signed, current report with `notice:"no-swim"` raises the instruction to NO ENTRES AL AGUA with the same treatment as the no-swimming override. The number stays, labelled "nivel base N de 5", with "Reporte de guardavidas de hoy" as the reason. `care` and `normal` never change the instruction, and an expired report changes nothing. `refreshBeachRatings` now keys on every beach's shown instruction, so a report expiring re-renders every surface on the next minute tick.
+- **Storm tile**: a bare "NO" read as an all-clear. It now says "No prevista" / "Not forecast" at the same size, with the caveat line under it.
+- **Tests**: `tools/tests/status-surfaces.test.mjs` walks every surface for every beach, in baseline, storm and unknown weather, with and without a guard report. It fails if any surface is milder than the instruction shown. It fails 3 of 5 on `e546484` (Puerto Viejo's pill, list row, map band, pin label and safety block were all drawn at 2). With the guard clause removed, the raise test fails. The band test in `legend-map-continuity` used to assert Puerto Viejo's storm colour was level 3; that was the inversion, and it now asserts 5.
+- Screenshots retaken in `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\map\v2\`: all normal, disagree, stale and report sets (the report fixture is now `no-swim` with a red flag, to show the raise), plus `m390-puerto-viejo-peek`, `m390-dock-list` and `d1440-puerto-viejo`. Asset version 88.
+
 ## No-swimming override (Daniel, 2026-12-16, part 4)
 
 A beach Caribbean Guard marks as no swimming always shows NO ENTRES AL AGUA, whatever its level, and always triggers the standing "no swimming" swim advisory. The level still drives the instruction on every other beach.
@@ -55,7 +64,7 @@ A beach Caribbean Guard marks as no swimming always shows NO ENTRES AL AGUA, wha
 | Chiquita | caveat: "Con marea baja esta playa no es un lugar para entrar al agua" | No: low tide only, and already level 5 |
 | Playa Negra, Cocles, Playa Grande, Manzanillo | none | No |
 
-- Still level-coloured: the dock pill (2/5) and the map band. They show the level, not the instruction. CG to decide whether a prohibited beach's map colour should change too.
+- The dock pill and map band were still level-coloured here; fixed in part 5.
 - Test: `tools/tests/prohibited-override.test.mjs` finds prohibited beaches from their own whole-beach copy, not from the flag. Under baseline, storm and unknown weather, each one must show no-swim in the band and on the dock card, a level-5 band, its level number, and the standing advisory. It fails 2 of 4 tests on `5f90da6` (12 findings: instruction, band, card and advisory). `instruction-follows-level` now expects no-swim for flagged beaches.
 - Screenshots: `m390-26` (peek), `m390-27` (full) and `m390-28` (advisory open) in `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\map\`. Asset version 87.
 
@@ -72,7 +81,7 @@ New order under the level band: **Hoy en la playa**, **Mar y viento**, **Estacio
 - Asset version 86, cache `cg-map-v86-beach-sheet`; `seastate.js` is precached.
 - Screenshots (390x844 and 1440x900; normal, disagree, stale, report; plus EN and one-model-failed) are in `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\map\v2\`. The report state uses an injected fixture, and the model states use saved Open-Meteo answers served by Playwright. Neither ships.
 - Tests: `tools/tests/sea-tiles.test.mjs` (18). Seven mutations of the guards (expiry, future date, single-model agreement, shore-relative cut, two freshness checks, storm gap) each turn it red.
-- Open for CG: whether a current guard report of "no entres" should also lift the level band (it does not today; it only sits above the data); the 12 h validity is still a placeholder for the real shift length; station hours other than Estaciones 19, 23 and 24.
+- Settled in part 5: a current guard report can raise the band, never lower it. Open for CG: the 12 h validity is still a placeholder for the real shift length; station hours other than Estaciones 19, 23 and 24.
 
 ## Why
 

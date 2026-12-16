@@ -228,3 +228,11 @@ body .map-key,body .map-key:not(.is-open),body .map-key .key-toggle,body .map-ke
 /* No-swimming override: the band reads at the strength of its words. */
 .lv-prohibited{margin:10px 0 0;font:700 15px/1.25 var(--b-body);color:#fff}
 .lv.is-prohibited .lv-num>span:last-child{display:none}
+/* A raised pill: tone colour plus a stop mark (a ring with a bar), drawn in
+   CSS so it needs no glyph from the font subset. */
+/* A corner badge, so the pill keeps its width and the list stays aligned. */
+.rating-pill.is-raised{position:relative;overflow:visible}
+.rating-pill.is-raised::before{content:"";position:absolute;top:-7px;left:-7px;width:16px;height:16px;border-radius:50%;box-sizing:border-box;
+  border:2px solid #fff;background:linear-gradient(135deg,transparent 41%,#fff 41% 59%,transparent 59%),var(--rating);box-shadow:0 0 0 1px var(--b-ink)}
+.sea-tile[data-tile="storm"] .sea-tile-value{white-space:normal}
+.area-risk.rating-pill.is-raised::before{width:12px;height:12px;top:50%;left:-15px;transform:translateY(-50%);border-width:1.5px}

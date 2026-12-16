@@ -152,7 +152,7 @@ test('wind is read relative to the shore and converted in English', () => {
 
 test('a thunderstorm code in the next 3 hours says yes; a gap is never read as no', () => {
   assert.match(tileOf(tiles({windHourly: wind(95)}), 'storm').value, /Sí/);
-  assert.match(tileOf(tiles({windHourly: wind(2)}), 'storm').value, /^No$/);
+  assert.match(tileOf(tiles({windHourly: wind(2)}), 'storm').value, /^No prevista$/, 'never a bare NO');
   const gap = wind(2); gap.weather_code[gap.time.indexOf(Math.floor(NOW / 3600) * 3600 + 3600)] = null;
   assert.equal(CGSea.stormSoon(gap, NOW, 3), null);
   assert.match(tileOf(tiles({windHourly: gap}), 'storm').value, /^-$/);

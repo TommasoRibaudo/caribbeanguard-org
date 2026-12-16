@@ -13,6 +13,7 @@ import {runInNewContext} from 'node:vm';
 await import('../../web/danger.js');
 await import('../../web/forecast.js');
 await import('../../web/lifeguard.js');
+await import('../../web/seastate.js');
 const html = readFileSync(new URL('../../web/index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const slice = (from, to) => {
   const start = html.indexOf(from);
@@ -41,11 +42,12 @@ function load(status) {
     CGLifeguard: globalThis.CGLifeguard, CGSymbols: {svg: () => ''},
     ratingDays: () => [{status}, {status}], bandZone: null,
     hoursLine: () => '', ratingBadge: () => '', windFetchedAt: 1765900000, forecastBusy: false,
-    ratingStyle: () => '', Date
+    ratingStyle: () => '', Date, CGSea: globalThis.CGSea, TODAY_VALID_HOURS: 12
   };
-  const names = ['beachClass', 'instructionKey', 'ratingDetail', 'cardHTML'].filter(has);
+  const names = ['shownStatus', 'beachClass', 'instructionKey', 'ratingDetail', 'cardHTML'].filter(has);
   runInNewContext(`${slice('const ZONES = [', '\n];\n')}
 ${slice('const UNASSESSED_BEACHES = [', '\n];\n')}
+${(html.includes('const INSTRUCTION_TONE') ? html.slice(html.indexOf('const INSTRUCTION_TONE'), html.indexOf('\n', html.indexOf('const INSTRUCTION_TONE')) + 1) : '')}
 ${names.map(fn).join('\n')}
 globalThis.ZONES = ZONES; globalThis.UNASSESSED_BEACHES = UNASSESSED_BEACHES;`, ctx);
   return ctx;

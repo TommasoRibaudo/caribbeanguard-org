@@ -38,8 +38,11 @@ test('all mapped danger bands appear before selection and update together withou
   }}};
  const danger=fs.readFileSync(new URL('../../web/danger.js',import.meta.url),'utf8');
  const geometry=fs.readFileSync(new URL('../../web/geometry.js',import.meta.url),'utf8');
- const functions=['bandStyle','restyleBands','drawBands','showBand','clearBand'].map(fn).join('\n');
- vm.runInNewContext(danger+'\n'+geometry+'\n'+functions+'\ndrawBands(data);',ctx);
+ const functions=['shownStatus','bandStyle','restyleBands','drawBands','showBand','clearBand'].map(fn).join('\n');
+ const seastate=fs.readFileSync(new URL('../../web/seastate.js',import.meta.url),'utf8');
+ const tone=source.slice(source.indexOf('const INSTRUCTION_TONE'),source.indexOf('\n',source.indexOf('const INSTRUCTION_TONE'))+1);
+ Object.assign(ctx,{ZONES:[],UNASSESSED_BEACHES:[],TODAY_VALID_HOURS:12});
+ vm.runInNewContext(danger+'\n'+geometry+'\n'+seastate+'\n'+tone+functions+'\ndrawBands(data);',ctx);
  const expected=data.features.filter(feature=>feature.properties.kind==='band');
  assert.deepEqual(paths.map(path=>path.feature),expected);
  assert.equal(shorelines.length,expected.length);
@@ -59,7 +62,10 @@ test('all mapped danger bands appear before selection and update together withou
  assert.ok(paths.filter(path=>path!==puertoViejo).every(path=>path.style.fillOpacity===ambientOpacity));
  status='storm';
  vm.runInNewContext('restyleBands(); clearBand();',ctx);
- assert.equal(puertoViejo.style.fillColor,ctx.CGDanger.colors[2]);
+ // Puerto Viejo is a no-swimming beach: drawn as its instruction (5), not its level, in any weather.
+ assert.equal(puertoViejo.style.fillColor,ctx.CGDanger.colors[4]);
+ const playaNegra=paths.find(path=>path.feature.properties.id==='cg:zone/playa-negra');
+ assert.equal(playaNegra.style.fillColor,ctx.CGDanger.colors[3],'a storm lifts Playa Negra from 3 to 4');
  assert.ok(paths.every(path=>path.style.fillOpacity===ambientOpacity));
  assert.deepEqual(paths.map(path=>path.feature),expected);
 });
