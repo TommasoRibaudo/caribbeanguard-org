@@ -872,10 +872,10 @@
     .leaflet-bottom.leaflet-left{bottom:0;left:360px}
   }
 </style>
-<link rel="stylesheet" href="coastal.css?v=90">
-<link rel="stylesheet" href="coastal-panels.css?v=90">
-<link rel="stylesheet" href="review.css?v=90">
-<link rel="stylesheet" href="brand-b.css?v=90">
+<link rel="stylesheet" href="coastal.css?v=91">
+<link rel="stylesheet" href="coastal-panels.css?v=91">
+<link rel="stylesheet" href="review.css?v=91">
+<link rel="stylesheet" href="brand-b.css?v=91">
 </head>
 <body>
 
@@ -993,18 +993,18 @@
      AFTER Leaflet and BEFORE this file. Stroke widths, dash ratios, the 40 m end
      shoreline strokes, rip arrows and label collision live in there now, so
      the card swatch and the map read ONE table instead of two copies. -->
-<script src="geometry.js?v=90"></script>
-<script src="panel-gesture.js?v=90"></script>
-<script src="forecast.js?v=90"></script>
-<script src="seastate.js?v=90"></script>
-<script src="advisory.js?v=90"></script>
-<script src="danger.js?v=90"></script>
-<script src="stations.js?v=90"></script>
-<script src="analytics.js?v=90" data-surface="coastal_map" data-project-token="" data-region=""></script>
+<script src="geometry.js?v=91"></script>
+<script src="panel-gesture.js?v=91"></script>
+<script src="forecast.js?v=91"></script>
+<script src="seastate.js?v=91"></script>
+<script src="advisory.js?v=91"></script>
+<script src="danger.js?v=91"></script>
+<script src="stations.js?v=91"></script>
+<script src="analytics.js?v=91" data-surface="coastal_map" data-project-token="" data-region=""></script>
 <!-- The lifeguard post clock, in Costa Rica time whatever the phone says. -->
-<script src="lifeguard.js?v=90"></script>
-<script src="symbols.js?v=90"></script>
-<script src="signposts.js?v=90"></script>
+<script src="lifeguard.js?v=91"></script>
+<script src="symbols.js?v=91"></script>
+<script src="signposts.js?v=91"></script>
 <script>document.body.insertAdjacentHTML("afterbegin",CGSymbols.haloDefinitions);</script>
 <script>
 /* ============================================================
@@ -3750,7 +3750,7 @@ function drawProvisionalTargets(){
       .on('click',()=>openBeach(z)));
   });
 }
-fetch('data/coast-bands.geojson?v=90')
+fetch('data/coast-bands.geojson?v=91')
   .then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(drawBands)
   .catch(error=>{console.warn('[cg] coast bands did not load:',error);say(T[lang].bandFailed,60000);});
@@ -5419,79 +5419,112 @@ const SEA_REL={
    group line. Sources, models and caveats live in "Fuentes y datos". */
 const SEA_SVG_W=140;
 const svgText=(x,y,text,cls='',anchor='middle')=>`<text class="${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}">${text}</text>`;
-/* 24 h mini chart. One line, the models' mean hour by hour; when the models
-   disagree a band runs from the lower model to the higher. Zero-based, so a
-   flat sea looks flat. "Ahora" marks the current hour; the next peak, if it is
-   higher than now, is labelled with its value and time. */
+/* 24 h mini chart. One line, the models' mean hour by hour, with a light fill
+   under it; when the models disagree a band runs from the lower model to the
+   higher. Zero-based with a small scale on the left (0 and the top value), so
+   a flat line reads as steady, not as missing. "Ahora" marks the current hour;
+   the next peak, if higher than now, is labelled with its value and time. */
 function seaChart(series,key,band){
-  const W=SEA_SVG_W, H=72, X0=4, X1=W-4, TOP=16, BOT=58;
+  const W=SEA_SVG_W, H=74, X0=24, X1=W-4, TOP=18, BOT=58;
   const byTime=new Map();
   series.forEach(rows=>rows.forEach(r=>{if(!Number.isFinite(r.time))return;if(!byTime.has(r.time))byTime.set(r.time,[]);if(Number.isFinite(r[key]))byTime.get(r.time).push(r[key]);}));
   const times=[...byTime.keys()].sort((a,b)=>a-b);
   const mean=times.map(t=>{const v=byTime.get(t);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;});
   const trend=CGForecast.trend(times.map((time,i)=>({time,[key]:mean[i]})),key,lang);
   const base=`<path class="chart-base" d="M${X0} ${BOT}H${X1}"/>`;
-  const empty=`<svg class="sea-chart" viewBox="0 0 ${W} ${H}" aria-hidden="true">${base}</svg>`;
-  if(!trend)return empty;
+  if(!trend)return `<svg class="sea-chart" viewBox="0 0 ${W} ${H}" aria-hidden="true">${base}</svg>`;
   const conv=v=>CGForecast.measure(v,key,lang).value;
+  const fmt=v=>{const d=CGForecast.measure(v,key,lang);return CGForecast.format(d.value,'',d.digits);};
   const X=f=>X0+(X1-X0)*f, Y=v=>BOT-(BOT-TOP)*Math.min(1,v/trend.ceiling);
   const xOf=t=>X(trend.end===trend.start?.5:(t-trend.start)/(trend.end-trend.start));
+  const P=(x,y)=>`${x.toFixed(1)},${y.toFixed(1)}`;
+  // Scale: a faint top line and two small numbers in the left gutter.
+  const digits=CGForecast.measure(1,key,lang).digits;
+  const scale=`<path class="chart-grid" d="M${X0} ${TOP}H${X1}"/>${svgText(X0-5,TOP+4,CGForecast.format(trend.ceiling,'',trend.ceiling%1?digits:0),'chart-tick','end')}${svgText(X0-5,BOT+4,'0','chart-tick','end')}`;
   let bandPath='';
   if(band){
     const pts=times.map(t=>{const v=byTime.get(t);return v.length>1?{x:xOf(t),lo:Y(conv(Math.min(...v))),hi:Y(conv(Math.max(...v)))}:null;}).filter(Boolean);
-    if(pts.length>1)bandPath=`<path class="sea-band" d="M${pts.map(p=>`${p.x.toFixed(1)},${p.hi.toFixed(1)}`).join(' L')} L${pts.slice().reverse().map(p=>`${p.x.toFixed(1)},${p.lo.toFixed(1)}`).join(' L')} Z"/>`;
+    if(pts.length>1)bandPath=`<path class="sea-band" d="M${pts.map(p=>P(p.x,p.hi)).join(' L')} L${pts.slice().reverse().map(p=>P(p.x,p.lo)).join(' L')} Z"/>`;
   }
+  const area=trend.segments.filter(s=>s.length>1).map(seg=>`<path class="chart-area" d="M${P(xOf(seg[0].time),BOT)} ${seg.map(p=>`L${P(xOf(p.time),Y(p.value))}`).join(' ')} L${P(xOf(seg[seg.length-1].time),BOT)} Z"/>`).join('');
   const line=trend.segments.map(seg=>seg.length===1
     ?`<circle class="chart-line" cx="${xOf(seg[0].time).toFixed(1)}" cy="${Y(seg[0].value).toFixed(1)}" r="1.5"/>`
-    :`<path class="chart-line" d="${seg.map((p,j)=>`${j?'L':'M'}${xOf(p.time).toFixed(1)},${Y(p.value).toFixed(1)}`).join(' ')}"/>`).join('');
-  const shown=v=>{const d=CGForecast.measure(v,key,lang);return CGForecast.format(d.value,'',d.digits);};
+    :`<path class="chart-line" d="${seg.map((p,j)=>`${j?'L':'M'}${P(xOf(p.time),Y(p.value))}`).join(' ')}"/>`).join('');
   const unit=CGForecast.measure(null,key,lang).unit;
-  // Now: the current hour, drawn whether or not it has a value.
   const nowY=Number.isFinite(mean[0])?Y(conv(mean[0])):null;
-  const nowMark=`<path class="chart-now" d="M${X0} ${TOP-2}V${BOT}"/>${nowY!==null?`<circle class="chart-dot" cx="${X0}" cy="${nowY.toFixed(1)}" r="4"/>`:''}${svgText(X0,H-2,lang==='es'?'ahora':'now','chart-tick','start')}${svgText(X1,H-2,'24 h','chart-tick','end')}`;
-  // Next peak: the highest later hour, labelled only if it beats now.
-  let peak='';
-  let best=-1;
+  const nowMark=`<path class="chart-now" d="M${X0} ${TOP}V${BOT}"/>${nowY!==null?`<circle class="chart-dot chart-dot-now" cx="${X0}" cy="${nowY.toFixed(1)}" r="5"/>`:''}${svgText(X0,H-2,lang==='es'?'ahora':'now','chart-tick','start')}${svgText(X1,H-2,'24 h','chart-tick','end')}`;
+  let peak='', best=-1;
   mean.forEach((v,i)=>{if(i>0&&Number.isFinite(v)&&(best<0||v>mean[best]))best=i;});
-  if(best>0&&(!Number.isFinite(mean[0])||shown(mean[best])!==shown(mean[0]))&&mean[best]>(mean[0]??-Infinity)){
+  if(best>0&&(!Number.isFinite(mean[0])||fmt(mean[best])!==fmt(mean[0]))&&mean[best]>(mean[0]??-Infinity)){
     const px=xOf(times[best]), py=Y(conv(mean[best]));
-    const lx=Math.min(X1-34,Math.max(X0+34,px));
-    peak=`<circle class="chart-dot" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4"/>${svgText(lx,Math.max(10,py-7),`${shown(mean[best])} ${unit} · ${CGForecast.clock(times[best])}`,'chart-peak')}`;
+    const lx=Math.min(X1-32,Math.max(X0+32,px));
+    peak=`<circle class="chart-dot" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4"/>${svgText(lx,Math.max(11,py-8),`${fmt(mean[best])} ${unit} · ${CGForecast.clock(times[best])}`,'chart-peak')}`;
   }
-  return `<svg class="sea-chart" viewBox="0 0 ${W} ${H}" aria-hidden="true">${base}${bandPath}${line}${nowMark}${peak}</svg>`;
+  return `<svg class="sea-chart" viewBox="0 0 ${W} ${H}" aria-hidden="true">${scale}${base}${bandPath}${area}${line}${nowMark}${peak}</svg>`;
 }
-/* Top-down beach: sea above, sand below, this beach's shoreline across the
-   middle. The arrow shows where the water or air TRAVELS at its true angle to
-   this shore: straight down onto the sand is head-on. When the models
-   disagree a pale wedge spans both directions. */
-function beachDiagram(from,normal,spread=null){
-  const W=SEA_SVG_W, H=58, SHORE=42, cx=W/2, cy=22, L=30;
+/* Top-down beach: sea above, a sand band below, this beach's shoreline across.
+   Swell: crest lines square to the direction of travel, spaced by period.
+   Wind: stream lines along it, and an arrow whose length steps with speed.
+   The arrow has a solid head; onshore it lands square on the shoreline. A
+   small N tick gives true north. No data: the shoreline alone, no sea, so
+   nothing looks live. When the models disagree a pale fan spans both. */
+const WIND_STEPS=[[10,16],[20,24],[30,32],[Infinity,40]];   // km/h below which, arrow length
+function beachDiagram(from,normal,{kind='swell',spread=null,period=null,speed=null}={}){
+  const W=SEA_SVG_W, H=64, SHORE=46, cx=W/2;
+  const shore=`<path class="diag-shore" d="M0 ${SHORE}H${W}"/>`;
+  if(!Number.isFinite(from)||!Number.isFinite(normal))return `<svg class="beach-diagram is-empty" viewBox="0 0 ${W} ${H}" aria-hidden="true">${shore}</svg>`;
   const rotOf=f=>((f-normal+180)%360+360)%360;
-  const ground=`<rect class="diag-sea" x="0" y="0" width="${W}" height="${SHORE}" rx="3"/><rect class="diag-sand" x="0" y="${SHORE}" width="${W}" height="${H-SHORE}" rx="3"/><path class="diag-shore" d="M0 ${SHORE}H${W}"/>`;
-  if(!Number.isFinite(from)||!Number.isFinite(normal))return `<svg class="beach-diagram" viewBox="0 0 ${W} ${H}" aria-hidden="true">${ground}</svg>`;
+  const rot=rotOf(from), rad=rot*Math.PI/180, vx=Math.sin(rad), vy=-Math.cos(rad);
+  const clip=`cg-sea-${kind}`;
+  const ground=`<defs><clipPath id="${clip}"><rect x="0" y="0" width="${W}" height="${SHORE}"/></clipPath></defs>
+    <rect class="diag-sea" x="0" y="0" width="${W}" height="${SHORE}"/><rect class="diag-sand" x="0" y="${SHORE}" width="${W}" height="${H-SHORE}"/>`;
+  // Texture in the arrow's own frame (local up = direction of travel), clipped to the sea.
+  const mid=SHORE/2;
+  let texture='';
+  if(kind==='swell'){
+    const gap=Math.max(9,Math.min(18,(Number.isFinite(period)?period:8)*1.3));
+    texture=[-1.5,-0.5,0.5,1.5].map(k=>`<path d="M-90 ${(k*gap).toFixed(1)}Q0 ${(k*gap-5).toFixed(1)} 90 ${(k*gap).toFixed(1)}"/>`).join('');
+  }else{
+    texture=[-60,-40,-20,20,40,60].map((x,i)=>`<path d="M${x} ${i%2?-70:-60}V${i%2?60:70}"/>`).join('');
+  }
+  const tex=`<g class="diag-${kind==='swell'?'crests':'streams'}" clip-path="url(#${clip})"><g transform="translate(${cx} ${mid}) rotate(${rot.toFixed(0)})">${texture}</g></g>`;
   let wedge='';
   if(spread&&spread.length===2&&spread.every(Number.isFinite)){
     const vec=r=>[Math.sin(r*Math.PI/180),-Math.cos(r*Math.PI/180)];
     const [a,b]=spread.map(rotOf), [ax,ay]=vec(a), [bx,by]=vec(b);
-    const R=L*0.75, d=((b-a)%360+360)%360, sweep=d<=180?1:0;
-    // A fan behind the arrow's middle, opening toward where the swell comes from.
-    wedge=`<path class="diag-wedge" d="M${cx},${cy} L${(cx-ax*R).toFixed(1)},${(cy-ay*R).toFixed(1)} A${R} ${R} 0 0 ${sweep} ${(cx-bx*R).toFixed(1)},${(cy-by*R).toFixed(1)} Z"/>`;
+    const R=26, d=((b-a)%360+360)%360, sweep=d<=180?1:0;
+    wedge=`<path class="diag-wedge" clip-path="url(#${clip})" d="M${cx},${SHORE-2} L${(cx-ax*R).toFixed(1)},${(SHORE-2-ay*R).toFixed(1)} A${R} ${R} 0 0 ${sweep} ${(cx-bx*R).toFixed(1)},${(SHORE-2-by*R).toFixed(1)} Z"/>`;
   }
-  const arrow=`<g class="diag-arrow" transform="rotate(${rotOf(from).toFixed(0)} ${cx} ${cy})"><path d="M${cx} ${cy+L/2}V${cy-L/2}M${cx-7} ${cy-L/2+8}L${cx} ${cy-L/2}L${cx+7} ${cy-L/2+8}"/></g>`;
-  return `<svg class="beach-diagram" viewBox="0 0 ${W} ${H}" aria-hidden="true">${ground}${wedge}${arrow}</svg>`;
+  // Arrow length: fixed for swell, stepped by wind speed.
+  const L=kind==='wind'&&Number.isFinite(speed)?WIND_STEPS.find(([max])=>speed<max)[1]:34;
+  // Anchor: onshore lands its tip on the shoreline; offshore leaves from it;
+  // along the shore it runs through the middle of the sea.
+  let tipX, tipY;
+  if(vy>0.25){tipX=cx; tipY=SHORE-1;}
+  else if(vy<-0.25){tipX=cx+vx*L; tipY=SHORE-2+vy*L;}
+  else{tipX=cx+vx*L/2; tipY=SHORE-16;}
+  const arrow=`<g class="diag-arrow" transform="translate(${tipX.toFixed(1)} ${tipY.toFixed(1)}) rotate(${rot.toFixed(0)})"><path class="diag-shaft" d="M0 ${L}V9"/><path class="diag-head" d="M0 0L8 11H-8Z"/></g>`;
+  // True north: a short tick and N in the top-right corner.
+  const nr=(-normal)%360, nx=W-10, ny=10;
+  const north=`<g class="diag-north"><circle cx="${nx}" cy="${ny}" r="8"/><g transform="rotate(${nr.toFixed(0)} ${nx} ${ny})"><path d="M${nx} ${ny-6}L${nx+4} ${ny+5}L${nx} ${ny+2.5}L${nx-4} ${ny+5}Z"/></g>${svgText(nx-12,ny+4,'N','diag-n','end')}</g>`;
+  return `<svg class="beach-diagram" viewBox="0 0 ${W} ${H}" aria-hidden="true">${ground}${tex}${wedge}${shore}${arrow}${north}</svg>`;
 }
-/* Gusts over sustained wind on one fixed scale (0 to 50 km/h, wider if a gust
-   needs it): the dark bar is the steady wind, the lighter run beyond it is how
-   far gusts reach. */
+/* Gusts over sustained wind on one fixed track (0 to 50 km/h, wider if a gust
+   needs it). Dark bar: the steady wind, its number under its end. Lighter run:
+   how far gusts reach, the gust number with its unit above its end. */
 function gustMeter(wind,gust){
-  const W=SEA_SVG_W, H=38;
-  if(!Number.isFinite(gust))return `<svg class="gust-meter" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect class="meter-track" x="0" y="8" width="${W}" height="14" rx="2"/></svg>`;
-  const ceil=Math.max(50,gust*1.1), w=v=>Math.max(2,W*Math.min(1,v/ceil));
-  const d=CGForecast.measure(wind,'wind',lang), windTxt=`${lang==='es'?'viento':'wind'} ${CGForecast.format(d.value,'',d.digits)}`;
-  const ws=Number.isFinite(wind)?w(wind):0;
-  return `<svg class="gust-meter" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect class="meter-track" x="0" y="8" width="${W}" height="14" rx="2"/>
-    <rect class="meter-gust" x="0" y="8" width="${w(gust).toFixed(1)}" height="14" rx="2"/>
-    ${ws?`<rect class="meter-wind" x="0" y="8" width="${ws.toFixed(1)}" height="14" rx="2"/>${svgText(Math.min(W-2,Math.max(2,ws)),H-2,windTxt,'chart-tick',ws>W/2?'end':'start')}`:''}</svg>`;
+  const W=SEA_SVG_W, H=56, Y0=20, BH=18;
+  const track=`<rect class="meter-track" x="0" y="${Y0}" width="${W}" height="${BH}" rx="3"/>`;
+  if(!Number.isFinite(gust))return `<svg class="gust-meter" viewBox="0 0 ${W} ${H}" aria-hidden="true">${track}</svg>`;
+  const ceil=Math.max(50,gust*1.1), w=v=>Math.max(3,W*Math.min(1,v/ceil));
+  const num=v=>{const d=CGForecast.measure(v,'wind',lang);return CGForecast.format(d.value,'',d.digits);};
+  const unit=CGForecast.measure(null,'wind',lang).unit;
+  const gw=w(gust), ws=Number.isFinite(wind)?w(wind):0;
+  const gustLabel=svgText(gw<56?0:gw,Y0-6,`${num(gust)} ${unit}`,'meter-label',gw<56?'start':'end');
+  const windLabel=ws?svgText(ws<16?0:ws,Y0+BH+14,num(wind),'meter-label',ws<16?'start':'end'):'';
+  return `<svg class="gust-meter" viewBox="0 0 ${W} ${H}" aria-hidden="true">${track}
+    <rect class="meter-gust" x="0" y="${Y0}" width="${gw.toFixed(1)}" height="${BH}" rx="3"/>
+    ${ws?`<rect class="meter-wind" x="0" y="${Y0}" width="${ws.toFixed(1)}" height="${BH}" rx="3"/>`:''}${gustLabel}${windLabel}</svg>`;
 }
 /* Thunderstorm in the next 3 hours: a cloud with a bolt, a plain cloud, or an
    empty outline when we cannot tell. */
@@ -5534,11 +5567,11 @@ function renderSeaTiles(beachId){
   const dir=S.dir, rel=dir.n?CGSea.relation(dir.mid,normal):null;
   const dirTile=seaTile({key:'swellFrom',label:es?'Dirección del oleaje':'Swell direction',
     value:rel?SEA_REL.swell[rel][lang]:'-',
-    graphic:beachDiagram(rel?dir.mid:null,normal,dir.disagree?per.map(p=>p.rows[0]?.swellFrom).filter(Number.isFinite):null),
+    graphic:beachDiagram(rel?dir.mid:null,normal,{kind:'swell',period:S.period.mid,spread:dir.disagree?per.map(p=>p.rows[0]?.swellFrom).filter(Number.isFinite):null}),
     flag:!rel?'is-empty':dir.disagree?'is-disagree':''});
   const windOk=Number.isFinite(w0.wind);
   const windTile=seaTile({key:'wind',label:es?'Viento':'Wind',value:windOk?shown(w0.wind,'wind'):'-',unit:unitOf('wind'),
-    graphic:beachDiagram(windOk?w0.windFrom:null,normal),flag:windOk?'':'is-empty'});
+    graphic:beachDiagram(windOk?w0.windFrom:null,normal,{kind:'wind',speed:w0.wind}),flag:windOk?'':'is-empty'});
   const gustOk=Number.isFinite(w0.gust);
   const gustTile=seaTile({key:'gust',label:es?'Ráfagas':'Gusts',value:gustOk?shown(w0.gust,'gust'):'-',unit:unitOf('gust'),
     graphic:gustMeter(gustOk?w0.wind:null,gustOk?w0.gust:null),flag:gustOk?'':'is-empty'});

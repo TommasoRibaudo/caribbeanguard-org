@@ -85,6 +85,7 @@ function context({models = {}, windHourly = wind(), windFetchedAt = NOW, lang = 
 }
 const prelude = `${slice('const SEA_SVG_W=', ';\n')}
 ${slice('const svgText=', ';\n')}
+${slice('const WIND_STEPS=', ';')}
 ${slice('const SEA_REL=', '\n};\n')}
 ${TILE_FNS.map(fn).join('\n')}`;
 function tiles(opts = {}) {
@@ -143,10 +144,16 @@ test('disagreeing models show a range in the number and a band in the chart, wit
 test('the chart marks now and labels a later peak with its value and time', () => {
   const g = tileOf(tiles({models: {meteofrance_wave: {hourly: marine({h: 1.0, rise: 0.1}), fetchedAt: NOW}}}), 'swell').graphic;
   assert.match(g, /class="chart-now"/);
+  assert.match(g, /class="chart-area"/, 'a light fill under the line');
+  assert.match(g, /class="chart-dot chart-dot-now"[^>]*r="5"/, 'a larger now dot');
   assert.match(g, />ahora</);
   assert.match(g, /class="chart-peak"[^>]*>\d+\.\d m · \d\d:\d\d</, 'peak: value, unit and time');
   const flat = tileOf(tiles({models: {meteofrance_wave: {hourly: marine({h: 1.8}), fetchedAt: NOW}}}), 'swell').graphic;
   assert.doesNotMatch(flat, /chart-peak/, 'a flat sea has no peak to label');
+  // A flat line still sits on a scale (0 and a top value), so it reads as steady, not missing.
+  assert.match(flat, /class="chart-grid"/);
+  assert.match(flat, /class="chart-tick"[^>]*>0</);
+  assert.match(flat, /class="chart-line"/);
 });
 
 test('one model failing still shows that model, never a range or band', () => {
@@ -166,6 +173,8 @@ test('stale data shows dashes and exactly one visible group line, never an old n
   const seen = `${words(staleOut)} ${(staleOut.match(/<text[^>]*>[^<]*<\/text>/g) || []).join(' ')}`;
   assert.doesNotMatch(seen, /3\.3|\b13\b|\b14\b|\b22\b/, 'no stale number anywhere');
   assert.doesNotMatch(staleOut, /chart-line|diag-arrow|meter-wind/, 'no stale line, arrow or bar either');
+  assert.doesNotMatch(staleOut, /diag-sea|diag-crests|diag-streams/, 'blank diagrams are the shoreline alone, no sea');
+  assert.match(tileOf(staleOut, 'swellFrom').graphic, /class="beach-diagram is-empty"[^>]*><path class="diag-shore"/);
   assert.equal((words(staleOut).match(/sin datos recientes/gi) || []).length, 1, 'said once, for the group');
   assert.match(staleOut, /<p class="sea-stale" role="status">Sin datos recientes<\/p>/);
   assert.doesNotMatch(staleOut, /<details/, 'never folded away');
@@ -177,10 +186,18 @@ test('the direction diagram turns the arrow to the true angle against this beach
   const head = tileOf(at(cocles), 'swellFrom');
   assert.match(head.value, /De frente/);
   assert.match(head.graphic, /class="diag-shore"/);
-  assert.match(head.graphic, /rotate\(180 /, 'head-on travels straight down onto the sand');
+  assert.match(head.graphic, /class="diag-arrow" transform="translate\(70\.0 45\.0\) rotate\(180\)"/, 'head-on travels straight down and its head lands on the shoreline');
+  assert.match(head.graphic, /class="diag-head" d="M0 0L/, 'a solid head');
+  assert.match(head.graphic, /class="diag-crests"[\s\S]*rotate\(180\)/, 'crests turn with the swell, square to its travel');
+  assert.match(head.graphic, /class="diag-north"/, 'a north tick');
   const side = tileOf(at(cocles + 90), 'swellFrom');
   assert.match(side.value, /De lado/);
-  assert.match(side.graphic, /rotate\(270 /);
+  assert.match(side.graphic, /rotate\(270\)/);
+  // Crest spacing follows the period: a longer period spreads the crests.
+  const crests = g => g.match(/<g class="diag-crests"[\s\S]*?<\/g><\/g>/)[0].match(/M-90 (-?[\d.]+)/g).map(m => Number(m.slice(4)));
+  const spacing = g => { const c = crests(g); return c[1] - c[0]; };
+  const longP = tileOf(tiles({models: {meteofrance_wave: {hourly: marine({d: cocles, p: 13}), fetchedAt: NOW}}}), 'swellFrom').graphic;
+  assert.ok(spacing(longP) > spacing(head.graphic), 'longer period, wider crest spacing');
   const en = tiles({lang: 'en', models: {meteofrance_wave: {hourly: marine({d: cocles}), fetchedAt: NOW}}});
   assert.match(tileOf(en, 'swellFrom').value, /Head-on/);
   // Disagreeing directions draw a wedge between them.
@@ -194,7 +211,16 @@ test('wind draws the same beach with its own arrow, and converts in English', ()
   const w = tileOf(out, 'wind');
   assert.match(w.graphic, /class="diag-shore"/);
   const rot = (((40 - CGSea.normals['cg:zone/cocles'] + 180) % 360) + 360) % 360;
-  assert.match(w.graphic, new RegExp(`rotate\\(${rot} `));
+  assert.match(w.graphic, new RegExp(`class="diag-arrow" transform="[^"]*rotate\\(${rot}\\)"`));
+  assert.match(w.graphic, /class="diag-streams"/, 'wind draws stream lines, not crests');
+  assert.doesNotMatch(w.graphic, /diag-crests/);
+  // Arrow length steps with speed: 14 km/h is the 10 to 20 step.
+  const len = g => Number(g.match(/class="diag-shaft" d="M0 ([\d.]+)V9"/)[1]);
+  assert.equal(len(w.graphic), 24);
+  const gale = wind(); gale.wind_speed_10m = gale.wind_speed_10m.map(() => 35);
+  assert.equal(len(tileOf(tiles({windHourly: gale}), 'wind').graphic), 40);
+  const calm = wind(); calm.wind_speed_10m = calm.wind_speed_10m.map(() => 5);
+  assert.equal(len(tileOf(tiles({windHourly: calm}), 'wind').graphic), 16);
   const en = tiles({lang: 'en', models: {meteofrance_wave: {hourly: marine({h: 1.8}), fetchedAt: NOW}}});
   assert.match(tileOf(en, 'wind').value, /9 <small>mph/);       // 14 km/h
   assert.match(tileOf(en, 'swell').value, /5\.9 <small>ft/);     // 1.8 m
@@ -205,6 +231,9 @@ test('gusts draw as a bar over the sustained wind on one scale', () => {
   const width = cls => Number(g.match(new RegExp(`class="${cls}"[^>]*width="([\\d.]+)"`))[1]);
   assert.ok(width('meter-gust') > width('meter-wind'), 'gust reaches past the steady wind');
   assert.ok(Math.abs(width('meter-gust') / width('meter-wind') - 22 / 14) < 0.01, 'same scale');
+  const labels = [...g.matchAll(/class="meter-label"[^>]*>([^<]+)</g)].map(m => m[1]);
+  assert.deepEqual(labels, ['22 km/h', '14'], 'plain numbers at both ends, unit once');
+  assert.doesNotMatch(labels.join(' '), /viento|wind/i, 'no word on the bar');
 });
 
 test('a thunderstorm code in the next 3 hours says yes; a gap is never read as no', () => {

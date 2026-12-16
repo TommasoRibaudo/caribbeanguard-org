@@ -197,23 +197,36 @@ body .map-key,body .map-key:not(.is-open),body .map-key .key-toggle,body .map-ke
 .sea-tile-graphic svg{display:block;width:100%;height:auto;overflow:visible}
 .sea-tile-graphic text{font:600 11px var(--b-body);fill:var(--b-ink)}
 .sea-tile-graphic .chart-tick{font-weight:400;fill:var(--b-muted)}
-/* Chart: 2 px ink line, a pale band for model spread, recessive base. */
+/* Chart: 2.25 px ink line over a light fill, a pale band for model spread,
+   a faint scale so flat reads as steady. */
 .sea-chart .chart-base{stroke:var(--b-tint);stroke-width:2}
-.sea-chart .chart-line{fill:none;stroke:var(--b-ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sea-chart .chart-grid{stroke:var(--b-tint);stroke-width:1;stroke-dasharray:3 3}
+.sea-chart .chart-area{fill:var(--b-ink);fill-opacity:.08;stroke:none}
+.sea-chart .chart-line{fill:none;stroke:var(--b-ink);stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}
 .sea-chart circle.chart-line{fill:var(--b-ink)}
-.sea-chart .sea-band{fill:var(--b-ink);fill-opacity:.22;stroke:none}
+.sea-chart .sea-band{fill:var(--b-ink);fill-opacity:.2;stroke:none}
 .sea-chart .chart-now{stroke:var(--b-muted);stroke-width:1.5;stroke-dasharray:2 3}
 .sea-chart .chart-dot{fill:var(--b-ink);stroke:var(--b-sand);stroke-width:2}
-/* Beach diagram: sea, shoreline, sand, and one travelling arrow. */
-.beach-diagram .diag-sea{fill:#D6E4E8}
-.beach-diagram .diag-sand{fill:#E4D4B4}
-.beach-diagram .diag-shore{stroke:var(--b-ink);stroke-width:2}
-.beach-diagram .diag-wedge{fill:var(--b-ink);fill-opacity:.16}
-.beach-diagram .diag-arrow path{fill:none;stroke:var(--b-ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-/* Gust meter: steady wind dark, gust reach lighter, on one fixed track. */
+.sea-tile-graphic .chart-peak{font-weight:700;fill:var(--b-ink)}
+/* Beach diagram: sea with crests or streams, a sand band, a shoreline, one
+   solid-headed arrow, and a north tick. */
+.beach-diagram .diag-sea{fill:#CFE0E6}
+.beach-diagram .diag-sand{fill:#D9C296}
+.beach-diagram .diag-shore{stroke:var(--b-ink);stroke-width:2.5}
+.beach-diagram.is-empty .diag-shore{stroke:var(--b-muted);stroke-width:2;stroke-dasharray:5 4}
+.beach-diagram .diag-crests path{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round}
+.beach-diagram .diag-streams path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-dasharray:14 6}
+.beach-diagram .diag-wedge{fill:var(--b-ink);fill-opacity:.18}
+.beach-diagram .diag-shaft{fill:none;stroke:var(--b-ink);stroke-width:5;stroke-linecap:butt}
+.beach-diagram .diag-head{fill:var(--b-ink)}
+.beach-diagram .diag-north circle{fill:#fff;fill-opacity:.85}
+.beach-diagram .diag-north path{fill:var(--b-ink);stroke:none}
+.sea-tile-graphic .diag-n{font:700 10px var(--b-body);fill:var(--b-ink)}
+/* Gust meter: steady wind dark, gust reach lighter, plain numbers at both ends. */
 .gust-meter .meter-track{fill:var(--b-tint)}
-.gust-meter .meter-gust{fill:var(--b-muted);fill-opacity:.55}
+.gust-meter .meter-gust{fill:var(--b-muted);fill-opacity:.5}
 .gust-meter .meter-wind{fill:var(--b-ink)}
+.sea-tile-graphic .meter-label{font:600 12px var(--b-body);fill:var(--b-ink)}
 .storm-icon .storm-cloud{fill:none;stroke:var(--b-muted);stroke-width:2.5;stroke-linejoin:round}
 .storm-icon.is-storm .storm-cloud{fill:var(--b-ink);stroke:var(--b-ink)}
 .storm-icon .storm-bolt{fill:#fff;stroke:var(--b-ink);stroke-width:1.5;stroke-linejoin:round}

@@ -40,6 +40,13 @@ Knock-on effects for CG to review:
 - The legend ladder now labels every row with its instruction; the note reads "El número es el nivel y la instrucción lo sigue."
 - Asset version 84 to 85, cache `cg-map-v85-level-instruction`.
 
+## Graphics polish (v4 review, 2026-12-16, part 7b)
+
+- **Beach diagrams** now have white crest lines square to the swell's travel (spacing grows with period) or dashed stream lines along the wind. They also have a darker sand band, a 2.5 px shoreline, and a 5 px arrow with a solid head. Onshore, the head lands on the shoreline; offshore, the arrow leaves from it; along the shore, it runs mid-sea. A small north arrow sits top right. Wind arrow length steps with speed: 16, 24, 32 or 40 (cut at 10, 20 and 30 km/h). With no data, only a dashed grey shoreline shows, no sea.
+- **Charts**: a 2.25 px line over an 8% fill, a 5 px "ahora" dot, the peak label in bold ink, and a left gutter scale ("0" and the top value) with a faint top gridline, so a flat Período reads as steady.
+- **Ráfagas**: an 18 px bar labelled with plain numbers: the gust with its unit above its end, the steady wind under its end.
+- Tests cover each of these. All 6 deliberate breaks I tried were caught: sea on stale, fixed wind length, crests ignoring period, floating arrow, no scale, the word on the bar. Asset version 91. Screenshots: `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\map\v4b\`.
+
 ## Mar y viento graphics, one Fuentes y datos, beige blocks (Daniel, 2026-12-16, part 7)
 
 - **Tiles carry meaning in the graphic, no captions.** Every tile is label, big number, graphic. Oleaje and Período: a 24 h chart (2 px ink line, zero-based), a dashed "ahora" marker, and the next peak labelled with value and time when it beats now. Dirección del oleaje and Viento: a top-down beach (sea, shoreline, sand) with an arrow at its true angle to this shore; the one-word label stays on Dirección. Ráfagas: a meter on a fixed 0 to 50 km/h track, dark bar the steady wind, lighter run the gust reach. Tormenta: a cloud with a bolt, a plain cloud, or a dashed cloud when unknown.
