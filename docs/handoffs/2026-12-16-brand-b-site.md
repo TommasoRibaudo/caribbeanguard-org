@@ -5,9 +5,22 @@ Branch `feat/brand-b-site`, based on `cca4c96` (draft PR #7). Local commits only
 ## What changed
 
 - **Type.** Barlow (400, 500, 600) for reading and actions, Barlow Condensed (700, 800) for titles and figures. Self-hosted through `next/font/local`; SIL OFL in `site/src/app/fonts/OFL-barlow.txt`. Zilla Slab and Source Sans 3 are removed from the website (the map in `web/` still ships its own copies).
-- **Colour tokens** at the top of `site/src/app/globals.css`: `--cg-night #0D1F2D` (text, bands, main button), `--cg-sand #F3EBDC` (page), `--cg-card #FFFDF8` (raised surfaces), `--cg-muted #46525C`, `--cg-tint #E8DDC8`, `--cg-focus #0B6E99` (focus and selection only), `--cg-on-night #D6DDE3`. The legacy `--background`, `--foreground`, `--accent`, `--panel-blue` and pill radius now resolve to these, and 52 hardcoded pale blues and grey blues in the older layers were rewritten to the tokens.
+- **Colour tokens** at the top of `site/src/app/globals.css`: `--cg-night #0D1F2D` (text, bands, main button), `--cg-page #FFFFFF` (page; was `--cg-sand #F3EBDC` before the third pass), `--cg-card #FFFFFF` (raised surfaces), `--cg-muted #46525C`, `--cg-tint #F3F5F6`, `--cg-focus #0B6E99` (focus and selection only), `--cg-on-night #D6DDE3`. The legacy `--background`, `--foreground`, `--accent`, `--panel-blue` and pill radius now resolve to these, and 52 hardcoded pale blues and grey blues in the older layers were rewritten to the tokens.
 - **Components.** Noche header and footer with the unchanged logo on a white square plate; condensed capital titles; 4 px buttons (Noche, or Arena on a Noche band); 6 px cards on Arena with a low lift; Noche support band. One layer at the end of `globals.css` holds all of it, using `:root :is(...)` so it outranks the older per-section heading rules without editing each.
 - **Pages.** Home and `/playas` restyle through the tokens; `/playas` beaches are signage cards with a large index figure. `/donar` shows each payment method as a card (`parseDonationCopy` in `site/src/lib/donation.ts` splits the organisation's own copy; any unexpected shape falls back to the old rich text). `/alianzas` gains the **Aliados** section (`site/src/components/AlliesSection.tsx`). The home map overview (`site/public/mapa/overview.html`) uses Noche square pins and condensed labels.
+
+## Third pass: white, not beige (Daniel's review, 2026-12-16)
+
+Daniel kept Direction B but rejected the beige: white is "part of the Caribbean".
+
+- **Tokens.** `--cg-sand` is renamed `--cg-page` and is `#FFFFFF`; `--cg-card` is `#FFFFFF`; `--cg-tint` is cool grey `#F3F5F6` and is the only section fill besides Noche bands. CMS `theme-light` sections use Tint. The home map overview follows. A test fails if `#F3EBDC`, `#E8DDC8` or `#FFFDF8` reappear in built CSS, the overview or inline styles.
+- **Header.** White with Noche type. The logo PNG already has an alpha background (77% transparent pixels, checked), so it shows with no plate; the artwork is unchanged. A soft shade fades in over the first 48 px of scroll (`animation-timeline: scroll()`, no script; browsers without it show no shade). The open mobile menu fills the screen so its items never mix with page content.
+- **Footer** stays Noche. Its logo keeps the white plate, because the mark's black lettering disappears on Noche.
+- **Actions.** Buttons weight 500, 10 px corners; pills (search suggestions, ally links, "ver más") fully round; underlined links 1.5 px. Every button, pill, summary and nav link is at least 44 px tall (the desktop nav links were 41 px and were fixed).
+- **Less text.** On `/playas` each card has one line under the band: "Nivel base" and "Revisa el mapa para hoy"; "Prohibido nadar" moved to the card head next to the area. `site/src/components/Fold.tsx` is a quiet disclosure (native `<details>`, one chevron row, no border) that folds the `/donar` intro ("Qué hace tu donación") and the `/alianzas` callout paragraph. All of CG's copy is still in the page. Safety text is never folded, and a test enforces it. Home had no long paragraph to fold.
+- Contrast on white: Noche 16.8:1, muted 8.0:1 (7.3:1 on Tint), Foco 5.7:1. A browser check of all 20 routes at 390 and 1440 found no text below AA.
+
+Screenshots, header close-ups and presses (folds opened by keyboard, mobile menu): `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\site\v3\`.
 
 ## Why
 
@@ -111,7 +124,7 @@ npm --prefix site run test:levels
 # CG_MAP_DANGER_JS=../../caribbean-guard--brand-b-map/web/danger.js npm --prefix site run test:levels
 ```
 
-Screenshots (390 and 1440) and button presses: `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\site\`. Contrast: muted on Arena 6.8:1, on Tint 6.0:1; Foco on Arena 4.8:1; on-night text 12.2:1.
+Screenshots (390 and 1440) and button presses: `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\site\`. Contrast (third pass, on white): muted 8.0:1, on Tint 7.3:1; Foco 5.7:1; on-night text 12.2:1. Latest shots: `build\site\v3\`.
 
 ## What's left
 
@@ -121,4 +134,4 @@ Screenshots (390 and 1440) and button presses: `C:\Users\danie\scratch\2026-12-1
 
 ## Files touched
 
-`site/src/app/globals.css`, `site/src/app/layout.tsx`, `site/src/app/fonts/*`, `site/src/app/donar/page.tsx`, `site/src/app/alianzas/page.tsx`, `site/src/components/AlliesSection.tsx`, `site/src/lib/donation.ts`, `site/tests/donation.test.mjs`, `site/package.json`, `site/public/mapa/overview.html`, `site/public/mapa/fonts/*`, `site/src/lib/levels.ts`, `site/src/lib/directory.ts`, `site/src/app/playas/page.tsx`, `site/src/components/sections/*`, `site/tests/levels.test.mjs`, `site/tests/site-export.test.mjs`, `docs/design/2026-10-26-website-type-system.md` (superseded note).
+`site/src/app/globals.css`, `site/src/app/layout.tsx`, `site/src/app/fonts/*`, `site/src/app/donar/page.tsx`, `site/src/app/alianzas/page.tsx`, `site/src/components/AlliesSection.tsx`, `site/src/lib/donation.ts`, `site/tests/donation.test.mjs`, `site/package.json`, `site/public/mapa/overview.html`, `site/public/mapa/fonts/*`, `site/src/lib/levels.ts`, `site/src/lib/directory.ts`, `site/src/app/playas/page.tsx`, `site/src/components/sections/*`, `site/tests/levels.test.mjs`, `site/tests/site-export.test.mjs`, `docs/design/2026-10-26-website-type-system.md` (superseded note), `site/src/components/Fold.tsx`.
