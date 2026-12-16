@@ -664,8 +664,6 @@ body.map-overview .projected-marker .symbol.rescue_station{box-shadow:0 1px 4px 
 .area-risk{display:block;width:max-content;max-width:190px;margin:2px auto 0;padding:3px 7px;border-radius:6px;background:#fff;color:#213d4a;font-size:10px;line-height:14px;text-shadow:none;border-left:5px solid #687f8d;box-shadow:0 1px 4px #10232e55}
 .area-risk.high,.access-risk.high{border-color:#bb263e}.area-risk.moderate,.access-risk.moderate{border-color:#d09527}.area-risk.low,.access-risk.low{border-color:#25795e}
 .access-marker{display:grid;place-items:center;background:transparent;border:0;color:#fff}
-.access-marker span{display:grid;place-items:center;width:24px;height:24px;box-sizing:border-box;background:#176582;border:1.5px solid white;border-radius:50%;box-shadow:0 1px 3px #071d2d66}
-.access-marker svg{display:block;width:16px;height:16px}
 .access-marker:focus-visible{outline:2px solid #fff;outline-offset:-5px;border-radius:50%}
 .access-note,.forecast-scope{font-size:12px;line-height:1.6;color:#4a6572;margin:10px 0}
 .access-risk{border-left:5px solid #687f8d;background:#edf5f8;border-radius:10px;padding:12px 15px;margin:16px 0}
@@ -770,8 +768,6 @@ body.map-overview .projected-marker .symbol.rescue_station{box-shadow:0 1px 4px 
 
 /* Slightly larger icon artwork; anchors and control hit areas stay stable. */
 .symbol{scale:1.12}
-.access-marker span{width:27px;height:27px}
-.access-marker svg{width:18px;height:18px}
 .fab svg,.compass svg,.forecast-refresh svg,.dockrow .rf svg,.locate-first svg,.cg-gps-marker svg{scale:1.12;transform-origin:center}
 .card:after{width:8px;height:8px}
 .sheet .close{font-size:24px}
@@ -940,7 +936,7 @@ body.map-overview .projected-marker .symbol.rescue_station{box-shadow:0 1px 4px 
 #map .station-marker{width:44px;height:44px;transform:none}
 #map .cg-gps-marker{--cg-marker-disc:34px;--cg-marker-glyph:26px;position:absolute;isolation:isolate}
 #map .projected-marker .symbol,#map .station-marker .symbol,
-#map .access-marker span,#map .rip-reference-marker .symbol{
+#map .rip-reference-marker .symbol{
  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);scale:1;margin:0;padding:0;
  display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
  width:var(--cg-marker-disc);height:var(--cg-marker-disc);box-sizing:border-box;
@@ -957,7 +953,7 @@ body.map-overview #map .station-marker{--cg-marker-disc:32px;--cg-marker-glyph:2
 /* Separate nearby station symbols. The dot marks the medical station's coordinates. */
 #map .projected-medical.medical-offset{translate:var(--medical-offset-x) var(--medical-offset-y)}
 #map .projected-medical.medical-offset::before,#map .projected-medical.medical-offset::after{
- content:'';position:absolute;z-index:-1;pointer-events:none;background:#146650
+ content:'';position:absolute;z-index:-1;pointer-events:none;background:#A9372C
 }
 #map .projected-medical.medical-offset::before{
  top:calc(50% - 1px);left:50%;width:var(--medical-leader-length);height:2px;
@@ -986,9 +982,6 @@ body.map-overview #map .station-marker{--cg-marker-disc:32px;--cg-marker-glyph:2
 /* Rescue groups stay at a member's source coordinate. The count replaces the
    station number, and grows within the reserved 56 px collision envelope. */
 #map .rescue-group .number,#map .rescue-group .projected-number{display:none}
-#map .rescue-count{position:absolute;right:-4px;top:-3px;min-width:20px;height:20px;padding:0 4px;
- box-sizing:border-box;display:grid;place-items:center;border:2px solid #fff;border-radius:12px;
- background:#b74427;color:#fff;font:600 11px/1 Arial,sans-serif;box-shadow:0 1px 3px #17344024}
 .rescue-chooser{display:grid;gap:4px;min-width:170px}
 .rescue-chooser button{min-height:44px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
 

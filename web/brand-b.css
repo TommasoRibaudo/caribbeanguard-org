@@ -108,28 +108,43 @@ html,body{font-family:var(--b-body);font-variant-numeric:tabular-nums}
 .topbar .lang button{border-radius:2px;font-family:var(--b-disp);font-weight:800;letter-spacing:.06em}
 .sos{font-family:var(--b-disp);font-weight:800;letter-spacing:.04em}
 
-/* ---------- STATION: pennant marker and card ----------
-   A numbered pennant, easier to find on imagery than a disc. The sand halo is
-   drawn by the parent's filter because a clipped shape cannot carry a stroke. */
-.pennant{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;
-  width:40px;height:46px;padding-bottom:8px;box-sizing:border-box;background:var(--b-ink);color:#fff;
-  clip-path:polygon(0 0,100% 0,100% 74%,50% 100%,0 74%);--cg-symbol-ink:#fff}
-.pennant b{font:800 20px/1 var(--b-disp);letter-spacing:.02em}
-.pennant svg.cg-icon{width:26px;height:26px;color:#fff}
-.pennant.has-num svg{display:none}
-.pennant.planned{background:#5E6B72}
-#map .station-marker,#map .projected-rescue{filter:drop-shadow(0 0 1.2px var(--b-sand)) drop-shadow(0 0 1.2px var(--b-sand)) drop-shadow(0 2px 3px rgba(0,0,0,.45))}
-#map .station-marker .pennant,#map .projected-rescue .pennant{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-/* Below zoom 15 the number is unreadable at this size: the glyph stands in. */
-body.map-overview #map .pennant{width:32px;height:37px;padding-bottom:6px}
-body.map-overview #map .pennant.has-num b{display:none}
-body.map-overview #map .pennant.has-num svg{display:block;width:21px;height:21px}
-#map .rescue-count{border-radius:3px;font-family:var(--b-disp);font-weight:800}
+/* ---------- ONE MARKER SYSTEM (Daniel, 2026-12-16) ----------
+   Every point marker is one rounded shield (CGSymbols.marker). Types differ by
+   size, fill and icon only:
+     rescue    largest, night fill, white lifebuoy
+     proposed  same size, white fill, dashed night outline: never solid
+     medical   middle, pale red fill, red first-aid kit (distinct from rescue)
+     places    smallest, white fill, ink icon (stay, eat, shop, landmark,
+               other, trail access, reference image)
+   A station group is the same shield stacked; no count badge, no digits.
+   The location dot is not a place and stays a dot. */
+.mk{position:relative;display:inline-block;flex:none;width:var(--mk-w);height:calc(var(--mk-w) * 1.15);
+  --mk-w:40px;--mk-fill:var(--b-ink);--mk-line:#fff;--mk-icon:#fff}
+.mk-shape{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mk-body,.mk-stack{fill:var(--mk-fill);stroke:var(--mk-line);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.mk-stack{display:none}
+.rescue-group .mk-stack{display:inline}
+.mk svg.cg-icon,.mk svg.cg-icon[data-tone],#map .leaflet-marker-pane .mk svg.cg-icon[data-tone]{position:absolute;left:20%;top:12%;width:60%;height:52%;
+  color:var(--mk-icon);--cg-symbol-ink:var(--mk-icon);scale:1;transform:none;margin:0}
+.mk-proposed{--mk-fill:#fff;--mk-line:var(--b-ink);--mk-icon:var(--b-muted)}
+.mk-proposed .mk-body{stroke-dasharray:4 3}
+.mk-medical{--mk-w:34px;--mk-fill:#FBE9E7;--mk-line:#A9372C;--mk-icon:#A9372C}
+.mk-place{--mk-w:26px;--mk-fill:#fff;--mk-line:#7F97A1;--mk-icon:var(--b-ink)}
+#map .mk{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+#map :is(.station-marker,.projected-marker,.access-marker,.rip-reference-marker) .mk{position:absolute;left:50%;top:50%;translate:-50% -50%}
+/* Overview: safety marks shrink a little but stay above every place. */
+body.map-overview #map :is(.mk-rescue,.mk-proposed){--mk-w:32px}
+body.map-overview #map .mk-medical{--mk-w:28px}
+.lg-st .mk,.station-row .mk{--mk-w:30px}
+.lg-st .mk-medical,.station-row .mk-medical{--mk-w:26px}
+.source-layer-grid .mk{--mk-w:24px}
+.source-layer-grid .mk-place{--mk-w:22px}
+.chip.title .mk{--mk-w:20px;margin-right:6px;vertical-align:-4px}
 
 .st-head{display:flex;gap:14px;align-items:center;margin:0 calc(-1 * var(--b-bleed)) 16px;padding:20px;background:var(--b-ink);color:#fff}
-.st-head .pennant{width:52px;height:60px;padding-bottom:10px;background:#fff;color:var(--b-ink);--cg-symbol-ink:var(--b-ink)}
-.st-head .pennant b{font-size:26px}
-.st-head .pennant svg{width:32px;height:32px;color:var(--b-ink)}
+/* On the night head the station mark inverts: white shield, night lifebuoy. */
+.st-head .mk{--mk-w:48px;--mk-fill:#fff;--mk-line:#fff;--mk-icon:var(--b-ink)}
+.st-head .mk-proposed{--mk-fill:transparent;--mk-line:#fff;--mk-icon:#fff}
 .sheet .st-head h2{margin:0;font:800 30px/.98 var(--b-disp);text-transform:uppercase;color:#fff}
 .st-head h2 span{display:block}
 .sheet .st-head p{margin:6px 0 0;font:500 15px/1.3 var(--b-body);color:#D6DDE3}
@@ -151,8 +166,6 @@ body.map-overview #map .pennant.has-num svg{display:block;width:21px;height:21px
 .ladder li.l1 span:last-child{font-weight:700}
 .ladder-unknown,.lg-st{display:flex;align-items:center;gap:14px;margin:12px 0 0;font:600 15px/1.3 var(--b-body);color:var(--b-ink)}
 .pat-unknown{display:block;width:34px;height:22px;flex:none;border:3px dashed var(--b-ink);border-radius:2px;background:#825B1F}
-.lg-st .pennant{width:34px;height:40px;padding-bottom:7px}
-.lg-st .pennant b{font-size:17px}
 
 /* ---------- DOCK: map-wide unknown warning ---------- */
 .summary-unknown{margin:10px 0 0;padding:10px 12px;border-radius:4px;background:var(--b-ink);color:#fff;font:500 14px/1.3 var(--b-body)}
@@ -214,8 +227,6 @@ body .map-key,body .map-key:not(.is-open),body .map-key .key-toggle,body .map-ke
 .beach-stations ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .station-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 10px;background:var(--b-sand);border:0;
   border-radius:var(--b-r);color:var(--b-ink);text-align:left;cursor:pointer;font:inherit}
-.station-row .pennant{width:34px;height:40px;padding-bottom:7px}
-.station-row .pennant b{font-size:17px}
 .station-row-copy{display:flex;flex-direction:column;min-width:0;flex:1}
 .station-row-copy b{font:800 19px/1.1 var(--b-disp);text-transform:uppercase}
 .station-row-copy span{font:400 14px/1.3 var(--b-body);color:var(--b-muted)}
