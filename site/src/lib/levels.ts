@@ -27,10 +27,43 @@ export const LEVEL_INSTRUCTION: Record<number, InstructionKey> = {
 export type Danger = {
   beaches: Record<string, number>;
   colors: string[];
-  instruction?: (level: number) => string | null;
+  instruction?: (level: number, featureId?: string) => string | null;
+  prohibited?: unknown;
 };
 
-export type BaseLevel = { level: number; color: string; key: InstructionKey; es: string; en: string };
+export type BaseLevel = {
+  level: number; color: string; key: InstructionKey; es: string; en: string;
+  /** Caribbean Guard marks the beach as no-swimming: NO ENTRES AL AGUA whatever the level. */
+  prohibited: boolean;
+  /** Level whose band treatment (colour, pattern, weight) the band uses: 5 when prohibited. */
+  treatment: number;
+};
+
+// Wording in the map's beach detail copy that means swimming is not allowed.
+const PROHIBITION = /prohibido\s+(?:nadar|el\s+ba[ñn]o|ba[ñn]arse)|no\s+se\s+permite\s+nadar|\bno\s+nadar\b|\bno\s+swimming\b|swimming\s+(?:is\s+)?(?:prohibited|not\s+allowed)/i;
+
+/** The map's detail block for one beach in web/index.html, or null if it is not there. */
+export function beachCopy(mapHtml: string, featureId: string): string | null {
+  const start = mapHtml.indexOf(`id:"${featureId}"`);
+  if (start < 0) return null;
+  const next = mapHtml.indexOf('id:"cg:', start + 4);
+  return mapHtml.slice(start, next < 0 ? start + 6000 : Math.min(next, start + 6000));
+}
+
+/** Every signal the map gives that a beach is no-swimming. Any one of them is enough. */
+export function isProhibited(danger: Danger, featureId: string, mapHtml?: string): boolean {
+  const flag = danger.prohibited;
+  // Duck-typed: values made inside the vm sandbox come from another realm.
+  if (flag && typeof (flag as Set<string>).has === "function" && (flag as Set<string>).has(featureId)) return true;
+  if (Array.isArray(flag) && flag.includes(featureId)) return true;
+  if (typeof flag === "function" && flag(featureId)) return true;
+  if (flag && typeof flag === "object" && !Array.isArray(flag) && (flag as Record<string, unknown>)[featureId]) return true;
+  const level = danger.beaches[featureId];
+  if (danger.instruction && Number.isInteger(level) && danger.instruction(level, featureId) === "no-swim" && level < 5) return true;
+  // Fail closed on the copy: a no-swim class or prohibition wording wins.
+  const copy = mapHtml ? beachCopy(mapHtml, featureId) : null;
+  return !!copy && (/class:\s*"no-swim"/.test(copy) || PROHIBITION.test(copy));
+}
 
 export function loadDanger(source: string): Danger {
   const sandbox: { CGDanger?: Danger } = {};
@@ -43,11 +76,20 @@ export function readDanger(root = resolve(process.cwd(), "..")): Danger {
   return loadDanger(readFileSync(resolve(root, "web/danger.js"), "utf8"));
 }
 
-export function baseLevel(danger: Danger, featureId: string): BaseLevel | null {
+export function readMapCopy(root = resolve(process.cwd(), "..")): string {
+  return readFileSync(resolve(root, "web/index.html"), "utf8");
+}
+
+export function baseLevel(danger: Danger, featureId: string, mapHtml?: string): BaseLevel | null {
   const level = danger.beaches[featureId];
   if (!Number.isInteger(level) || level < 1 || level > 5) return null;
-  const key = (danger.instruction?.(level) ?? LEVEL_INSTRUCTION[level]) as InstructionKey;
+  const prohibited = isProhibited(danger, featureId, mapHtml);
+  const ruled = (danger.instruction?.(level, featureId) ?? LEVEL_INSTRUCTION[level]) as InstructionKey;
+  const key: InstructionKey = prohibited ? "no-swim" : ruled;
   const words = INSTRUCTIONS[key];
   if (!words) return null;
-  return { level, color: danger.colors[level - 1], key, ...words };
+  // The loudest mark is the most dangerous: NO ENTRES AL AGUA always takes
+  // the level-5 band, so a prohibited level-2 beach never looks mild.
+  const treatment = key === "no-swim" ? 5 : level;
+  return { level, color: danger.colors[treatment - 1], key, ...words, prohibited, treatment };
 }

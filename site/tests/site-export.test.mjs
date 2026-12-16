@@ -96,3 +96,12 @@ test('beach cards carry the map level band, point to today on the map, and hold 
   assert.equal(main.find('a[href*="alianzas"], .ally-card, .ally-badge').length, 0);
   assert.doesNotMatch(main.text(), /aliad|patrocin/i);
 });
+
+test('Puerto Viejo, marked no-swimming, renders NO ENTRES AL AGUA with the level-5 band', () => {
+  const $ = load(readFileSync(join(out, 'playas.html'), 'utf8'));
+  const card = $('main .beach-card').filter((_, el) => $(el).find('h2').text().trim() === 'Puerto Viejo');
+  assert.equal(card.length, 1);
+  assert.equal(card.find('.lv-ins .ins').text().trim(), 'NO ENTRES AL AGUA');
+  assert.ok(card.find('.lv').hasClass('l5') && card.find('.lv').hasClass('is-prohibited'));
+  assert.match(card.find('.lv').attr('style'), /--rating:\s*#ad2439/i);
+});

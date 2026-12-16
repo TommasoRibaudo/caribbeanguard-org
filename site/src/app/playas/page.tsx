@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { beaches, beachFeatureId, beachHref } from "@/lib/directory";
-import { baseLevel, readDanger } from "@/lib/levels";
+import { baseLevel, readDanger, readMapCopy } from "@/lib/levels";
 
 export const metadata = { title: "Playas y mapa" };
 
@@ -10,6 +10,7 @@ export const metadata = { title: "Playas y mapa" };
 // only; today's conditions are on the map. Nothing commercial sits on this page.
 export default function BeachesPage() {
   const danger = readDanger();
+  const mapCopy = readMapCopy();
   return <div className="page-width directory-page">
     <div className="page-heading">
       <h1>Tu próxima playa,<br/><span>un poco más cerca.</span></h1>
@@ -17,18 +18,18 @@ export default function BeachesPage() {
       <Link className="button-primary" href="/mapa">Abrir el mapa completo </Link>
     </div>
     <div className="beach-directory">{beaches.map(beach => {
-      const base = baseLevel(danger, beachFeatureId(beach));
+      const base = baseLevel(danger, beachFeatureId(beach), mapCopy);
       return <article className="beach-card" key={beach.id} aria-labelledby={`playa-${beach.id}`}>
         <div className="beach-card-head">
           <h2 id={`playa-${beach.id}`}>{beach.name}</h2><small>{beach.area}</small>
         </div>
-        {base && <div className={`lv l${base.level}`} style={{ "--rating": base.color } as CSSProperties}>
+        {base && <div className={`lv l${base.treatment}${base.prohibited ? " is-prohibited" : ""}`} style={{ "--rating": base.color } as CSSProperties}>
           <div className="lv-band">
             <p className="lv-num"><span className="sr-only">Nivel de peligro </span><b>{base.level}</b><span>de 5</span></p>
             <div className="lv-ins"><p className="ins">{base.es}</p><p className="ins-en" lang="en">{base.en}</p></div>
           </div>
           <span className="lv-edge" aria-hidden="true" />
-          <p className="lv-prov"><b>Nivel base</b>, no las condiciones de hoy.</p>
+          <p className="lv-prov"><b>Nivel base</b>, no las condiciones de hoy.{base.prohibited && <> <b>Prohibido nadar.</b></>}</p>
         </div>}
         <Link className="beach-today" href={beachHref(beach)}>Revisa el mapa para hoy<span className="sr-only">: {beach.name}</span></Link>
       </article>;
