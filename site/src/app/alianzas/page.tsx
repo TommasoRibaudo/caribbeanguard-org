@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { programaPlayaOrganizadaContent } from "@/content/programa-playa-organizada";
 import { lifesavingClubContent } from "@/content/lifesaving-club";
+import AlliesSection from "@/components/AlliesSection";
 
 export const metadata = { title: "Alianzas" };
 const communityPhoto = programaPlayaOrganizadaContent.list.items[3].image;
@@ -34,6 +35,7 @@ export default function PartnersPage() {
         <Link href="/organizacion#equipo" className="text-link">Conocer al equipo</Link>
       </article>
     </div>
+    <AlliesSection />
     <div className="feature-callout">
       <h2>Una base clara para colaborar.</h2>
       <p>La organización debe confirmar el alcance operativo, los resultados y la documentación de cada propuesta. Esta web no acredita presencia de guardavidas en tiempo real ni presenta un informe institucional verificado.</p>
