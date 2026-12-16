@@ -1,14 +1,13 @@
-/* The verdict keeps one short who-and-when line beside it (the standing safety
-   rule), and every source sits in ONE place: "Fuentes y datos" at the bottom of
-   the beach sheet (Daniel, 2026-12-16, v4). No per-section disclosures. */
+/* Beside the verdict: only the time, "Actualizado HH:MM" (Daniel, 2026-12-16,
+   v4). Who reviewed the beach, the source and the base level live in ONE place,
+   "Fuentes y datos" at the bottom of the beach sheet. No per-section folds. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 await import('../../web/forecast.js');
-await import('../../web/danger.js');
-const {CGForecast, CGDanger} = globalThis;
+const {CGForecast} = globalThis;
 const html = readFileSync(new URL('../../web/index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const fn = name => {
   const start = html.indexOf(`function ${name}(`);
@@ -17,25 +16,26 @@ const fn = name => {
 };
 
 const FETCHED = Date.parse('2026-12-16T19:08:00Z') / 1000;   // 13:08 in Costa Rica
-function prov({status = 'ok', reviewed = null, lang = 'es', id = 'cg:zone/cocles'} = {}) {
-  const ctx = {CGForecast, CGDanger, lang, windFetchedAt: FETCHED, ZONES: [{id, character: {reviewed}}], CHARACTER_VALID_DAYS: 365,
-    ratingDays: () => [{status}], Date, Math};
-  runInNewContext(`${['localDate', 'fmtDate', 'characterState', 'verdictWho', 'verdictProv'].map(fn).join('\n')}
-globalThis.out = verdictProv(${JSON.stringify(id)});`, ctx);
+function prov({lang = 'es', fetched = FETCHED} = {}) {
+  const ctx = {CGForecast, lang, windFetchedAt: fetched};
+  runInNewContext(`${fn('verdictProv')}\nglobalThis.out = verdictProv('cg:zone/cocles');`, ctx);
   return ctx.out;
 }
 
-test('who and when sit beside the verdict as one short line, with nothing folded there', () => {
-  const out = prov();
-  assert.equal(out, '<p class="prov-short">Sin revisión en la playa · 13:08</p>');
-  assert.doesNotMatch(out, /<details/);
+test('beside the verdict: the update time and nothing else', () => {
+  assert.equal(prov(), '<p class="prov-short">Actualizado 13:08</p>');
+  assert.equal(prov({lang: 'en'}), '<p class="prov-short">Updated 13:08</p>');
+  // Every sheet that shows a verdict shows this line right under the beach name.
+  for (const name of ['openZone', 'openUnassessedBeach']) {
+    assert.match(fn(name), /<h2 id="sheet-title"[^>]*>[^\n]*<\/h2>\s*<div class="prov" data-rating-prov="[^"]+">\$\{verdictProv\(/, name);
+  }
 });
 
-test('a named reviewer, a storm and unconfirmed weather are all said in that line', () => {
-  assert.match(prov({reviewed: {by: 'Guardavidas Cocles', on: new Date().toISOString().slice(0, 10)}}), /Revisado por Guardavidas Cocles, \d/);
-  assert.match(prov({status: 'storm'}), /tormentas previstas · 13:08/);
-  assert.match(prov({status: 'unknown'}), /clima sin confirmar/);
-  assert.match(prov({lang: 'en'}), /Not reviewed on the beach · 13:08/);
+test('the time line never carries the review status, the source or the level', () => {
+  const out = prov();
+  assert.doesNotMatch(out, /revisi|Revisado|Guía|Nivel|base|Open-Meteo|<details/i);
+  // And when nothing has been fetched it says so instead of inventing a time.
+  assert.equal(prov({fetched: 0}), '<p class="prov-short">Sin actualizar</p>');
 });
 
 test('both beach sheets carry exactly one sources disclosure, Fuentes y datos, holding the data', () => {

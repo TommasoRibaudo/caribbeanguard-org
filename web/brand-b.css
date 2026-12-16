@@ -273,9 +273,9 @@ body .map-key,body .map-key:not(.is-open),body .map-key .key-toggle,body .map-ke
   .topbar .sos{padding:0 12px;min-width:0}
 }
 
-/* Who and when, one short line beside the verdict. */
-.sheet .prov{display:block;margin:6px 0 10px}
-.sheet .prov .prov-short{margin:0;font:600 15px/1.35 var(--b-body);color:var(--b-ink)}
+/* The time, one small line beside the verdict. */
+.sheet .prov{display:block;margin:4px 0 10px}
+.sheet .prov .prov-short{margin:0;font:400 14px/1.35 var(--b-body);color:var(--b-muted)}
 /* Fuentes y datos: the one sources disclosure, a beige block at the bottom. */
 .sheet .beach-background{background:var(--b-sand);border-radius:var(--b-r)}
 .sheet .beach-background summary{font:600 16px var(--b-body);color:var(--b-ink)}

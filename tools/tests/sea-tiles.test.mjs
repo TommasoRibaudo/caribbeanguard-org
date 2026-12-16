@@ -77,10 +77,10 @@ const wind = (code = 2) => ({time: series(48, i => HOUR0 + i * 3600), wind_speed
   wind_direction_10m: series(48, () => 40), wind_gusts_10m: series(48, () => 22), weather_code: series(48, () => code)});
 const T = {es: {seaDirs: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']}, en: {seaDirs: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']}};
 const TILE_FNS = ['seaDir', 'seaModelRows', 'seaChart', 'beachDiagram', 'gustMeter', 'stormIcon', 'seaTile', 'seaState', 'renderSeaTiles'];
-function context({models = {}, windHourly = wind(), windFetchedAt = NOW, lang = 'es', today = null, status = 'ok'} = {}) {
+function context({models = {}, windHourly = wind(), windFetchedAt = NOW, lang = 'es', today = null, status = 'ok', reviewed = null} = {}) {
   return {CGSea, CGForecast, CGDanger, T, lang, seaModels: models, windHourly, windFetchedAt, forecastBusy: false,
     CGSymbols: {svg: () => ''}, Date, Math, Number, JSON, TODAY_VALID_HOURS: 12, CHARACTER_VALID_DAYS: 365,
-    ZONES: [{id: 'cg:zone/cocles', character: {reviewed: null}, today}], UNASSESSED_BEACHES: [],
+    ZONES: [{id: 'cg:zone/cocles', character: {reviewed}, today}], UNASSESSED_BEACHES: [],
     ratingDays: () => [{status}]};
 }
 const prelude = `${slice('const SEA_SVG_W=', ';\n')}
@@ -234,6 +234,12 @@ test('every source the tiles used is named in Fuentes y datos, with its time', (
   }
   assert.match(out, /\d\d:\d\d/, 'an update time');
   assert.match(out, /Los modelos coinciden/);
+});
+
+test('the review status moved off the verdict line and into Fuentes y datos', () => {
+  assert.match(sources(), /<li><b>Guía de Caribbean Guard · sin revisión en la playa<\/b><\/li>/, 'first item: who stands behind the verdict');
+  const on = new Date().toISOString().slice(0, 10);
+  assert.match(sources({reviewed: {by: 'Guardavidas Cocles', on}}), /<li><b>Revisado por Guardavidas Cocles · \d/);
 });
 
 test('Fuentes y datos says when the models disagree, which ones answered, and what a report is worth', () => {

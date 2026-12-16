@@ -5266,9 +5266,9 @@ function ratingScale(current){
     return `<span class="rating-pill l${n}" style="--rating:${color}" ${n===current?'aria-current="true"':''}>${n}</span>`;
   }).join('')}</div>`;
 }
-/* WHO AND WHEN, under every verdict: who set the instruction, and when the
-   weather step was last checked. The level is Caribbean Guard's standing
-   scale; nobody on the sand has signed it unless `reviewed` says so. */
+/* WHO set the instruction, said first in Fuentes y datos. The level is
+   Caribbean Guard's standing scale; nobody on the sand has signed it unless
+   `reviewed` says so. */
 function verdictSource(id){
   const es=lang==='es', zone=ZONES.find(z=>z.id===id);
   if(!zone?.character) return es?'Sin evaluación local de Caribbean Guard':'No local Caribbean Guard assessment';
@@ -5276,23 +5276,15 @@ function verdictSource(id){
   if(c.gap==='never') return es?'Guía de Caribbean Guard · sin revisión en la playa':'Caribbean Guard guidance · not reviewed on the beach';
   return `${es?'Revisado por':'Reviewed by'} ${c.reviewed.by} · ${fmtDate(c.on)}${c.gap==='expired'?(es?' · revisión vencida':' · review expired'):''}`;
 }
-/* WHO AND WHEN, SHORT, NEXT TO THE VERDICT (Daniel, 2026-12-16: softer, less
-   text at once). One line stays visible: who stands behind the verdict and the
-   time of the weather check, which is the standing rule. Everything else
-   (source, model, base level, time zone) sits in a quiet "Detalles". */
-function verdictWho(id){
-  const es=lang==='es', zone=ZONES.find(z=>z.id===id);
-  if(!zone?.character) return es?'Sin evaluación local':'No local assessment';
-  const c=characterState(zone);
-  if(c.gap==='never') return es?'Sin revisión en la playa':'Not reviewed on the beach';
-  return `${es?'Revisado por':'Reviewed by'} ${c.reviewed.by}, ${fmtDate(c.on)}${c.gap==='expired'?(es?', vencida':', expired'):''}`;
-}
-function verdictProv(id){
-  const es=lang==='es', day=ratingDays()[0];
-  const at=windFetchedAt>0?CGForecast.clock(windFetchedAt):'';
-  const when=day.status==='unknown'?(es?'clima sin confirmar':'weather unconfirmed')
-    : day.status==='storm'?(es?`tormentas previstas · ${at}`:`thunderstorms forecast · ${at}`):at;
-  return `<p class="prov-short">${verdictWho(id)}${when?` · ${when}`:''}</p>`;
+/* THE TIME, BESIDE THE VERDICT (Daniel, 2026-12-16, v4). One small line: when
+   the weather behind this verdict was last checked. Who reviewed the beach,
+   the source and the base level live in Fuentes y datos. A current guard
+   report keeps its own who and when inside Hoy en la playa. */
+function verdictProv(){
+  const es=lang==='es';
+  return windFetchedAt>0
+    ? `<p class="prov-short">${es?'Actualizado':'Updated'} ${CGForecast.clock(windFetchedAt)}</p>`
+    : `<p class="prov-short">${es?'Sin actualizar':'Not updated'}</p>`;
 }
 /* DIRECTION B LEVEL BAND (2026-12-16). Full width in the level colour, a big
    numeral and the instruction in condensed capitals, so it reads at three
