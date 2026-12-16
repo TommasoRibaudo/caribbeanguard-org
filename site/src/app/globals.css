@@ -709,7 +709,7 @@ h1.list-heading { font-size: var(--type-title); }
   --panel-blue: var(--cg-tint);
 }
 .theme-white { --background: var(--cg-sand); --foreground: var(--cg-night); }
-.theme-light { --background: var(--cg-card); --foreground: var(--cg-night); }
+.theme-light { --background: var(--cg-sand); --foreground: var(--cg-night); }
 .theme-black, .theme-bright { --background: var(--cg-night); --foreground: #fff; }
 .theme-black .rich-text p, .theme-bright .rich-text p,
 .theme-black .rich-text strong, .theme-bright .rich-text strong,
@@ -856,17 +856,45 @@ body {
 :root .org-team-more > summary { background: var(--cg-night); color: #fff; border-radius: var(--cg-radius-control); font-weight: 600; }
 .program-activity-description li::marker { color: var(--cg-night); }
 
-/* Beaches: one signage card per beach with a large index figure. */
-.beach-directory { gap: 12px 20px; }
-:root .beach-row {
-  background: var(--cg-card); border-radius: var(--cg-radius); box-shadow: var(--cg-lift);
-  padding: 18px 22px; gap: 20px; transition: transform .12s cubic-bezier(.2, 0, 0, 1);
-}
-:root .beach-row:active { transform: scale(.985); }
-:root .beach-number { width: auto; min-width: 48px; font: 800 40px/1 var(--font-display), sans-serif; color: var(--cg-night); font-variant-numeric: tabular-nums; }
-:root .beach-row strong { font: 800 26px/1 var(--font-display), sans-serif; text-transform: uppercase; letter-spacing: .01em; }
-.beach-row:hover strong { color: var(--cg-night); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-:root .beach-row small { font-size: 15px; color: var(--cg-muted); margin-top: 6px; }
+/* Route sweep, 2026-12-16: shared pieces the CMS pages use. */
+.hero-overlay { background: var(--cg-night); }
+:root :is(.support-band, .program-contact, .theme-black, .theme-bright) .text-link { color: #fff; }
+.search-results-head p { font-size: 14px; }
+.accordion-list { display: grid; gap: 8px; }
+.accordion-item { background: var(--cg-card); border-radius: var(--cg-radius); box-shadow: var(--cg-lift); }
+.accordion-trigger { display: flex; width: 100%; min-height: 56px; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; text-align: left; font: 800 22px/1.05 var(--font-display), sans-serif; text-transform: uppercase; letter-spacing: .01em; }
+.accordion-mark { flex: none; font: 600 28px/1 var(--font-body), sans-serif; color: var(--cg-night); transition: transform .16s cubic-bezier(.2, 0, 0, 1); }
+.accordion-panel { padding: 0 20px 20px; }
+
+/* Beaches: one card per beach carrying the map's Direction B level band.
+   Same anatomy as the map sheet: full-width band in the level colour, big
+   numeral, instruction in condensed capitals, then a pattern edge whose
+   weight grows with the level. Text never sits on the pattern. The colour
+   arrives inline as --rating from web/danger.js. */
+.beach-directory { gap: 20px; align-items: start; }
+.beach-card { background: var(--cg-card); border-radius: var(--cg-radius); box-shadow: var(--cg-lift); overflow: hidden; display: flex; flex-direction: column; }
+.beach-card-head { padding: 20px 22px 16px; }
+:root .beach-card-head h2 { font-size: 32px; line-height: 1; }
+.beach-card-head small { display: block; margin-top: 6px; font-size: 15px; color: var(--cg-muted); }
+.lv.l1 { --w: 4px; --pat: none; }
+.lv.l2 { --w: 6px; --pat: radial-gradient(rgba(255,255,255,.7) 1.4px, transparent 1.8px) 0 0 / 7px 7px; }
+.lv.l3 { --w: 9px; --pat: repeating-linear-gradient(0deg, rgba(255,255,255,.6) 0 2px, transparent 2px 6px); }
+.lv.l4 { --w: 14px; --pat: repeating-linear-gradient(45deg, rgba(255,255,255,.6) 0 3px, transparent 3px 8px); }
+.lv.l5 { --w: 20px; --pat: repeating-linear-gradient(45deg, rgba(255,255,255,.7) 0 3px, transparent 3px 7px), repeating-linear-gradient(-45deg, rgba(255,255,255,.7) 0 3px, transparent 3px 7px); }
+.lv-band { display: flex; gap: 16px; align-items: center; background: var(--rating); color: #fff; padding: 20px 22px 18px; }
+.lv.l5 .lv-band { padding-block: 28px 26px; }
+.lv-num { display: flex; flex-direction: column; align-items: center; flex: none; min-width: 56px; line-height: .8; }
+.lv-num b { font: 800 80px/.82 var(--font-display), sans-serif; }
+.lv-num > span:last-child { margin-top: 8px; font: 700 15px/1 var(--font-display), sans-serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.lv-ins { min-width: 0; }
+.lv-ins .ins { font: 800 34px/.95 var(--font-display), sans-serif; text-transform: uppercase; letter-spacing: .005em; overflow-wrap: anywhere; }
+.lv.l5 .lv-ins .ins { font-size: 38px; }
+.lv-ins .ins-en { margin-top: 8px; font-size: 15px; font-weight: 600; line-height: 1.25; }
+.lv-edge { display: block; height: var(--w); background: var(--pat), var(--rating); }
+.lv-prov { padding: 14px 22px 0; font-size: 15px; color: var(--cg-muted); }
+.lv-prov b { color: var(--cg-night); font-weight: 600; }
+:root .beach-today { align-self: flex-start; margin: 12px 22px 22px; display: inline-flex; align-items: center; min-height: 44px; color: var(--cg-night); font-weight: 600; font-size: 16px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+:root .beach-today:hover { text-decoration-thickness: 3px; }
 :root .information-note { font-size: 15px; margin-top: 32px; }
 
 /* Map entry: the full map owns the viewport; its loading state is on Arena. */
@@ -946,9 +974,11 @@ body {
   .mobile-nav a { font-size: 26px; }
   :root .footer-brand img { width: 72px; height: 72px; padding: 6px; }
   :root .footer-brand { font-size: 26px; }
-  :root .beach-number { font-size: 34px; min-width: 40px; }
-  :root .beach-row { padding: 16px 18px; gap: 16px; }
-  :root .beach-row strong { font-size: 24px; }
+  :root .beach-card-head h2 { font-size: 28px; }
+  .lv-num b { font-size: 72px; }
+  .lv-ins .ins { font-size: 30px; }
+  .lv.l5 .lv-ins .ins { font-size: 34px; }
+  .lv-band { padding-inline: 18px; }
   .allies { padding-top: 56px; }
   .allies-empty { padding: 22px; gap: 28px; margin-top: 36px; }
   .allies-empty-copy h3 { font-size: 28px; }
@@ -964,5 +994,5 @@ body {
   :root .brand-lockup img { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root :is(.button-primary, .button-block, .support-link, .beach-row):active { transform: none; }
+  :root :is(.button-primary, .button-block, .support-link):active { transform: none; }
 }

@@ -32,21 +32,21 @@ export default function Accordion({
   return (
     <section className={`theme-${theme} bg-background text-foreground`}>
       <div className="mx-auto max-w-3xl px-6 py-16 md:py-24">
-        <div className="flex flex-col divide-y divide-foreground/10 border-y border-foreground/10">
+        <div className="accordion-list">
           {items.map((item, i) => {
             const isOpen = openItems.has(i);
             return (
-              <div key={item.title + i}>
+              <div className="accordion-item" key={item.title + i}>
                 <button
                   type="button"
-                  className="flex w-full items-center justify-between gap-4 py-5 text-left"
+                  className="accordion-trigger"
                   aria-expanded={isOpen}
                   aria-controls={`${id}-${i}`}
                   onClick={() => toggle(i)}
                 >
-                  <span className="text-lg font-semibold">{item.title}</span>
+                  <span>{item.title}</span>
                   <span
-                    className={`shrink-0 text-2xl leading-none text-accent transition-transform ${
+                    className={`accordion-mark ${
                       isOpen ? "rotate-45" : ""
                     }`}
                     aria-hidden="true"
@@ -60,7 +60,7 @@ export default function Accordion({
                 >
                   <div className="overflow-hidden">
                     <div
-                      className="rich-text pb-6 text-foreground/80"
+                      className="rich-text accordion-panel"
                       dangerouslySetInnerHTML={{ __html: item.contentHtml }}
                     />
                   </div>

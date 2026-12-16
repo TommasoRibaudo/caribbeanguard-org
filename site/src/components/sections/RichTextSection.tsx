@@ -53,7 +53,7 @@ export default function RichTextSection({
             <ImageBlock
               url={image.url}
               alt={image.alt}
-              className={`aspect-[4/3] rounded-lg ${imagePosition === "left" ? "md:order-1" : ""}`}
+              className={`aspect-[4/3] rounded-[6px] ${imagePosition === "left" ? "md:order-1" : ""}`}
             />
           </div>
         ) : (

@@ -21,7 +21,7 @@ export default function ListSection({ theme = "white", title, headingLevel = 2, 
         <div className="readable-list">
           {items.map((item) => (
             <article className="readable-item" key={item.title}>
-              {item.image && <ImageBlock url={item.image.url} alt={item.title} className="aspect-[4/3] rounded-lg" />}
+              {item.image && <ImageBlock url={item.image.url} alt={item.title} className="aspect-[4/3] rounded-[6px]" />}
               <ItemHeading className="list-item-heading">{item.title}</ItemHeading>
               {item.descriptionHtml.length > 600 ? (
                 <details>
