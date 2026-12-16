@@ -40,6 +40,15 @@ Knock-on effects for CG to review:
 - The legend ladder now labels every row with its instruction; the note reads "El número es el nivel y la instrucción lo sigue."
 - Asset version 84 to 85, cache `cg-map-v85-level-instruction`.
 
+## Mar y viento graphics, one Fuentes y datos, beige blocks (Daniel, 2026-12-16, part 7)
+
+- **Tiles carry meaning in the graphic, no captions.** Every tile is label, big number, graphic. Oleaje and Período: a 24 h chart (2 px ink line, zero-based), a dashed "ahora" marker, and the next peak labelled with value and time when it beats now. Dirección del oleaje and Viento: a top-down beach (sea, shoreline, sand) with an arrow at its true angle to this shore; the one-word label stays on Dirección. Ráfagas: a meter on a fixed 0 to 50 km/h track, dark bar the steady wind, lighter run the gust reach. Tormenta: a cloud with a bolt, a plain cloud, or a dashed cloud when unknown.
+- **Uncertainty without words.** Models disagree: the number becomes a range and the chart draws a band from the lower model to the higher; split directions draw a wedge. Stale: dashes, empty graphics and one visible line, "Sin datos recientes". That is the only text the block shows besides "Cargando" while loading.
+- **One sources disclosure.** "Fuentes y datos" (was "Fuentes y revisión") at the bottom of both beach sheets holds `renderSourcesData`: verdict source, base level (and storm/unconfirmed effect), each wave model with its update time or "sin datos recientes", wind source, agree/disagree with the margins and per-model values, swell bearing vs the beach, guard-report validity, and the offshore/rip caveat. It re-renders with the tiles. The verdict line ("Sin revisión en la playa · HH:MM") stays as it was; its Detalles and the Mar y viento Detalles are gone.
+- **Beige blocks.** `--b-sand` is the board beige `#F3EBDC` again, used only for tiles, cards and grouped blocks; pages and sheets stay white. The ES/EN pill keeps `#F3F5F6`.
+- **Tests**: `sea-tiles` rewritten to properties (anatomy, range plus band, peak label, stale dashes plus exactly one line, true-angle arrow, wedge, gust scale, storm states, every source named in Fuentes y datos). `quiet-provenance` became `verdict-line-and-sources`. 8 of 9 mutations went red; the ninth was a no-op mutation, not a gap.
+- Decimals stay "1.9" to match the rest of the map (the brief's example used "1,9"; changing it is app-wide). Asset version 90, cache `cg-map-v90-sea-graphics`. Screenshots: `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\map\v4\`.
+
 ## Softer, less text at once (Daniel, 2026-12-16, part 6)
 
 - **Top bar is white.** The logo sits on it with no box (the PNG's own alpha). ES/EN is one small grey segmented pill (32 px, the pressed side white). 911 is a compact red pill (`#b3261e`, white text, 6.5:1), still "911 Emergencia" on desktop. Every top-bar control keeps a 44 px hit area through an invisible `::after` box centred on it; checked with `elementFromPoint` 21 px above and below each centre. The bar's padding still adds `--safe-top`: with 47 px simulated the controls sit below it and the bar grows white (`m390-9-topbar-safe-area-47`).
