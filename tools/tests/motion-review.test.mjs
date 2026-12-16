@@ -49,7 +49,7 @@ test('a duplicate forecast refresh makes no requests while loading',async()=>{
 test('a failed refresh preserves available readings and exits its loading state',async()=>{
  const previous={swell_wave_height:.9},updates=[];
  const ctx={forecastBusy:false,forecastFailed:false,seaData:previous,seaHourly:{time:[1]},weatherData:null,windHourly:null,
-  SEA_URL:'marine',WEATHER_URL:'wind',Date,AbortSignal,
+  SEA_URL:'marine',GFS_URL:'gfs',seaModels:{},WEATHER_URL:'wind',Date,AbortSignal,
   fetch:async()=>{throw new Error('offline');},renderSea:()=>updates.push('summary'),refreshBeachRatings(){},refreshForecastPanel:()=>updates.push('panel'),refreshWeatherPanel(){},measureDock(){}};
  const start=source.indexOf('async function refreshForecast(');
  await vm.runInNewContext(source.slice(start,source.indexOf('\n}\n',start)+3)+';refreshForecast();',ctx);

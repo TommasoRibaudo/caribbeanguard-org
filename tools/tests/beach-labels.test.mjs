@@ -39,7 +39,7 @@ test('the unreviewed beach notice is outside the collapsed sources section and a
     const noop=()=>{};
     runInNewContext(source+';openZone(z);',{
       z,lang,T:{[lang]:{}},clearAccessPath:noop,tierOf:()=>'',statusCardInner:()=>'',ratingDetail:()=>'',verdictProv:()=>'',beachClass:()=>'conditional',ratingColor:()=>'',
-      renderSwimAdvisory:()=>'',renderForecastPanel:()=>'',trustLine:()=>'',renderWeatherPanel:()=>'',
+      renderSwimAdvisory:()=>'',renderForecastPanel:()=>'',renderBeachToday:()=>'',renderSeaTiles:()=>'',renderBeachStations:()=>'',trustLine:()=>'',renderWeatherPanel:()=>'',
       reportHref:()=>'',sheetFoot:()=>'',openSheet:html=>{panel=html;},requestAnimationFrame:noop,
       fitZoneDetail:noop,markCurrent:noop,flyClear:noop,showBand:noop,sheetAddress:noop,localId:id=>id,
       L:{latLngBounds:()=>({})}

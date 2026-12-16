@@ -872,10 +872,10 @@
     .leaflet-bottom.leaflet-left{bottom:0;left:360px}
   }
 </style>
-<link rel="stylesheet" href="coastal.css?v=85">
-<link rel="stylesheet" href="coastal-panels.css?v=85">
-<link rel="stylesheet" href="review.css?v=85">
-<link rel="stylesheet" href="brand-b.css?v=85">
+<link rel="stylesheet" href="coastal.css?v=86">
+<link rel="stylesheet" href="coastal-panels.css?v=86">
+<link rel="stylesheet" href="review.css?v=86">
+<link rel="stylesheet" href="brand-b.css?v=86">
 </head>
 <body>
 
@@ -993,17 +993,18 @@
      AFTER Leaflet and BEFORE this file. Stroke widths, dash ratios, the 40 m end
      shoreline strokes, rip arrows and label collision live in there now, so
      the card swatch and the map read ONE table instead of two copies. -->
-<script src="geometry.js?v=85"></script>
-<script src="panel-gesture.js?v=85"></script>
-<script src="forecast.js?v=85"></script>
-<script src="advisory.js?v=85"></script>
-<script src="danger.js?v=85"></script>
-<script src="stations.js?v=85"></script>
-<script src="analytics.js?v=85" data-surface="coastal_map" data-project-token="" data-region=""></script>
+<script src="geometry.js?v=86"></script>
+<script src="panel-gesture.js?v=86"></script>
+<script src="forecast.js?v=86"></script>
+<script src="seastate.js?v=86"></script>
+<script src="advisory.js?v=86"></script>
+<script src="danger.js?v=86"></script>
+<script src="stations.js?v=86"></script>
+<script src="analytics.js?v=86" data-surface="coastal_map" data-project-token="" data-region=""></script>
 <!-- The lifeguard post clock, in Costa Rica time whatever the phone says. -->
-<script src="lifeguard.js?v=85"></script>
-<script src="symbols.js?v=85"></script>
-<script src="signposts.js?v=85"></script>
+<script src="lifeguard.js?v=86"></script>
+<script src="symbols.js?v=86"></script>
+<script src="signposts.js?v=86"></script>
 <script>document.body.insertAdjacentHTML("afterbegin",CGSymbols.haloDefinitions);</script>
 <script>
 /* ============================================================
@@ -3516,6 +3517,9 @@ function openZone(z){
         <div class="lv-wrap" data-rating-detail="${z.id}">${ratingDetail(z.id)}</div>
         <h2 id="sheet-title" tabindex="-1">${z.name[lang]}</h2>
         <p class="prov" data-rating-prov="${z.id}">${verdictProv(z.id)}</p>
+        ${renderBeachToday(z)}
+        ${renderSeaTiles(z.id)}
+        ${renderBeachStations(z)}
         <section class="beach-safety ${tierOf(z)}${cls==='no-swim'?' no-swim':''}" data-safety-rating="${z.id}" style="--rating:${ratingColor(z.id)}" aria-label="${lang==='es'?'Seguridad en la playa':'Beach safety'}">${cls==='lower-risk'&&z.id!=='cg:zone/playa-negra'?`<p class="beach-caution">${lang==='es'?'Menor riesgo no significa que sea seguro.':'Lower risk does not mean safe.'}</p>`:''}${caveats}${renderSwimAdvisory(z.id,true,'beach')}</section>
         <section class="beach-help" aria-labelledby="beach-help-title">
           <h3 id="beach-help-title">${lang==='es'?'Si te arrastra una corriente':'If a current pulls you out'}</h3>
@@ -3523,7 +3527,6 @@ function openZone(z){
           <a class="help-call" href="tel:911">${t.call}</a>
         </section>
       </div>
-      ${renderForecastPanel(z.id)}
       <div class="zone-lower">
         <section class="beach-overview" aria-labelledby="beach-overview-title">
           <h3 id="beach-overview-title">${lang==='es'?'Sobre esta playa':'About this beach'}</h3>
@@ -3593,9 +3596,11 @@ function openUnassessedBeach(beach){
     <div class="lv-wrap" data-rating-detail="${beach.id}">${ratingDetail(beach.id)}</div>
     <h2 id="sheet-title" tabindex="-1">${beach.name}</h2>
     <p class="prov" data-rating-prov="${beach.id}">${verdictProv(beach.id)}</p>
+    ${renderBeachToday(beach)}
+    ${renderSeaTiles(beach.id)}
+    ${renderBeachStations(beach)}
     <section class="beach-safety unassessed" data-safety-rating="${beach.id}" style="--rating:${ratingColor(beach.id)}" aria-label="${lang==='es'?'Seguridad en la playa':'Beach safety'}"><p class="safety-context">${t.unassessedWhy}</p>${renderSwimAdvisory(beach.id,true,'beach')}</section>
     <section class="beach-help" aria-labelledby="beach-help-title"><h3 id="beach-help-title">${lang==='es'?'Si te arrastra una corriente':'If a current pulls you out'}</h3><p class="escape">${t.escapeRip}</p><a class="help-call" href="tel:911">${t.call}</a></section></div>
-    ${renderForecastPanel(beach.id)}
     <div class="zone-lower"><section class="beach-overview"><h3>${lang==='es'?'Sobre esta playa':'About this beach'}</h3><p class="beach-context">${t.unassessedLocation}</p></section>
     <details class="beach-background"><summary>${lang==='es'?'Fuentes y revisión':'Sources and review'}</summary><p class="trust">${t.defer}</p></details>
     <a class="btn beach-route" href="${reportHref(t.reportSubject + ": " + beach.name)}">${t.report}</a>
@@ -3720,7 +3725,7 @@ function drawProvisionalTargets(){
       .on('click',()=>openBeach(z)));
   });
 }
-fetch('data/coast-bands.geojson?v=85')
+fetch('data/coast-bands.geojson?v=86')
   .then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(drawBands)
   .catch(error=>{console.warn('[cg] coast bands did not load:',error);say(T[lang].bandFailed,60000);});
@@ -5123,14 +5128,20 @@ fetch("data/cg-hazards.geojson")
    The experimental advisory added 2026-10-15 preserves standing restrictions
    and flags regional thunderstorm forecasts. It never grants clearance.
    See docs/handoffs/2026-10-15-live-swimming-advisory.md for policy and sources. */
-const SEA_URL = "https://marine-api.open-meteo.com/v1/marine" +
+const MARINE_BASE = "https://marine-api.open-meteo.com/v1/marine" +
   "?latitude=9.647&longitude=-82.727" +
   "&current=wave_height,wave_period,wave_direction,sea_surface_temperature,swell_wave_height,swell_wave_period,swell_wave_direction" +
   "&hourly=swell_wave_height,swell_wave_period,swell_wave_direction&timeformat=unixtime&forecast_days=2" +
   "&timezone=America%2FCosta_Rica";
+/* Two wave models, one request each, so a failure in one never blanks the
+   other (CGSea.models). MFWAM is named explicitly: it is what Open-Meteo's
+   default resolved to on 2026-12-16, and naming it keeps the label true if the
+   default ever changes. The dock summary and the 24 h panel keep reading it. */
+const SEA_URL = MARINE_BASE + "&models=meteofrance_wave";
+const GFS_URL = MARINE_BASE + "&models=ncep_gfswave025";
 const SEA_STALE_H = 3;
 const seaEl = document.getElementById("sea");
-let seaData = null, seaHourly = null, windHourly = null;
+let seaData = null, seaHourly = null, windHourly = null, seaModels = {};
 let marineFetchedAt=0, windFetchedAt=0, forecastBusy=false, forecastFailed=false, forecastAttemptAt=0;
 
 /* One land-weather model point for the region. Open-Meteo currently resolves
@@ -5325,6 +5336,187 @@ function renderSea(){
     </div><button class="forecast-open" data-forecast>${es?'Pronóstico costero · 24 horas':'Coastal forecast · 24 hours'}${CGSymbols.svg('external')}</button>${stormNotice}`;
 }
 function direction(value){return Number.isFinite(value)?seaDir(value):'-';}
+
+/* ---- THE BEACH SHEET'S MIDDLE (2026-12-16, after the BeachLens review) ----
+   Order under the level band: what a guard saw today, then the regional sea and
+   wind, then the numbered stations, then the standing safety details. A guard's
+   word outranks any model, so it sits above the numbers; the numbers are raw
+   context with no level words and no danger colours, because nobody has
+   calibrated a swell or wind threshold for this coast. Nothing in this block
+   changes a danger level. See docs/design/2026-12-16-rip-risk-hypothesis.md. */
+const SEA_FLAGS = {
+  red:{es:'roja',en:'red'}, yellow:{es:'amarilla',en:'yellow'},
+  green:{es:'verde',en:'green'}, purple:{es:'morada',en:'purple'}
+};
+function crClock(ms){ return CGForecast.clock(ms/1000); }
+function renderBeachToday(z){
+  const es=lang==='es', t=T[lang], r=CGSea.report(z.today,Date.now(),TODAY_VALID_HOURS);
+  const head=`<h3>${es?'Hoy en la playa':'Today on the beach'}</h3>`;
+  if(r.state!=='current'){
+    // An expired or malformed report never renders as today's. It says so instead.
+    return `<section class="beach-today" data-beach-today="${z.id}" aria-label="${es?'Hoy en la playa':'Today on the beach'}">${head}
+      <p class="today-empty">${es?'Sin reporte de guardavidas hoy. Si hay un guardavidas o una bandera en la playa, eso manda sobre este mapa.':'No lifeguard report today. If there is a lifeguard or a flag on the beach, that beats this map.'}</p>
+      ${r.state==='expired'?`<p class="today-old">${t.todayStale(TODAY_VALID_HOURS)}</p>`:''}</section>`;
+  }
+  const notice={'no-swim':t.todayNoSwim,care:t.todayCare,normal:t.todayNormal}[r.notice];
+  const flag=r.flag?`<p class="today-flag"><span class="flag-swatch flag-${r.flag}" aria-hidden="true"></span>${es?'Bandera en la playa':'Flag on the beach'}: ${SEA_FLAGS[r.flag][lang]}${r.flag==='green'?(es?'. Verde no quiere decir seguro.':'. Green does not mean safe.'):''}</p>`:'';
+  return `<section class="beach-today has-report" data-beach-today="${z.id}" aria-label="${es?'Hoy en la playa':'Today on the beach'}">${head}
+    <p class="today-notice">${notice}</p>
+    ${r.notice==='normal'?`<p class="today-rider">${t.todayNormalRider}</p>`:''}
+    ${r.note?.[lang]?`<p class="today-note">${sourceEsc(r.note[lang])}</p>`:''}
+    ${flag}
+    <p class="today-who">${t.todaySigned(sourceEsc(r.by),sourceEsc(r.org),`${crClock(r.at)} ${es?'hora de Costa Rica':'Costa Rica time'}`)}. ${es?'Vale hasta las':'Valid until'} ${crClock(r.expires)}.</p>
+  </section>`;
+}
+
+/* One row set per wave model, each only if fresh. A stale model is no model. */
+function seaModelRows(now){
+  return CGSea.models.map(model=>{
+    const s=seaModels[model.id];
+    return {model,rows:CGForecast.hourlyRows(CGForecast.freshHourly(s?.hourly,s?.fetchedAt,now),null,now)};
+  });
+}
+const SEA_REL={
+  swell:{onshore:{es:'De frente',en:'Head-on'},side:{es:'De lado',en:'Side-on'},offshore:{es:'Desde tierra',en:'From land'}},
+  wind:{onshore:{es:'Hacia la costa',en:'Onshore'},side:{es:'Paralelo a la costa',en:'Along the shore'},offshore:{es:'Desde tierra',en:'Offshore'}}
+};
+/* An arrow showing which way the water or air TRAVELS, drawn with the sea at
+   the top and this beach along the bottom. Straight down is head-on. */
+function seaArrow(from,normal,size=34){
+  if(!Number.isFinite(from)||!Number.isFinite(normal))return '';
+  const rot=((from-normal+180)%360+360)%360;
+  return `<svg class="sea-arrow" viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true">
+    <path class="sea-arrow-shore" d="M4 37H36"/>
+    <g transform="rotate(${rot.toFixed(0)} 20 19)"><path d="M20 6V30M12 14L20 6L28 14"/></g></svg>`;
+}
+/* Small 24 h plot: one line per model (solid, then dashed), shared zero-based
+   scale, and the gap-honest segments from CGForecast.trend. */
+function seaSpark(series,key){
+  const trends=series.map(rows=>CGForecast.trend(rows,key,lang));
+  const ceiling=Math.max(0,...trends.map(t=>t?.ceiling??0));
+  const X=f=>(2+116*f).toFixed(1), Y=v=>(32-28*v/ceiling).toFixed(1);
+  const paths=trends.map((trend,i)=>trend?trend.segments.map(points=>points.length===1
+    ?`<circle class="spark-m${i}" cx="${X(points[0].x)}" cy="${Y(points[0].value)}" r="1.8"/>`
+    :`<path class="spark-m${i}" d="${points.map((p,j)=>`${j?'L':'M'}${X(p.x)},${Y(p.value)}`).join(' ')}"/>`).join(''):'').join('');
+  if(!paths)return `<svg class="sea-spark" viewBox="0 0 120 36" aria-hidden="true"><path class="spark-base" d="M2 32H118"/></svg>`;
+  return `<svg class="sea-spark" viewBox="0 0 120 36" aria-hidden="true"><path class="spark-base" d="M2 32H118"/>${paths}</svg>`;
+}
+/* Eight arrows across 24 h, every 3 hours. A missing hour is a gap, not an arrow. */
+function seaArrowStrip(rows,key,normal){
+  const cells=Array.from({length:8},(_,i)=>rows[i*3]?.[key]);
+  return `<span class="sea-strip">${cells.map(v=>Number.isFinite(v)?seaArrow(v,normal,14):'<i class="strip-gap"></i>').join('')}</span>`;
+}
+function stormStrip(hours){
+  return `<span class="storm-strip">${hours.map(h=>`<i class="${h===true?'is-storm':h===false?'is-clear':'is-gap'}"></i>`).join('')}</span>`;
+}
+function seaTile({key,label,value,unit='',detail,trend,flag=''}){
+  return `<div class="sea-tile${flag?' '+flag:''}" data-tile="${key}">
+    <span class="sea-tile-label">${label}</span>
+    <strong class="sea-tile-value">${value}${unit?` <small>${unit}</small>`:''}</strong>
+    <span class="sea-tile-detail">${detail}</span>
+    <span class="sea-tile-trend">${trend}</span></div>`;
+}
+function renderSeaTiles(beachId){
+  const es=lang==='es', now=Date.now()/1000, normal=CGSea.normals[beachId];
+  const per=seaModelRows(now), seriesOf=key=>per.map(p=>p.rows);
+  const windFresh=CGForecast.freshHourly(windHourly,windFetchedAt,now);
+  const windRows=CGForecast.hourlyRows(null,windFresh,now), w0=windRows[0]||{};
+  const pending=forecastBusy&&!per.some(p=>p.rows.some(r=>Number.isFinite(r.swell)))&&!windFresh;
+  const none=pending?(es?'Cargando':'Loading'):(es?'sin datos recientes':'no recent data');
+  const agreement=s=>s.disagree?(es?'Los modelos no coinciden':'Models disagree')
+    :s.n===1?(es?'Solo 1 modelo respondió':'Only 1 model answered')
+    :(es?`${s.n} modelos coinciden`:`${s.n} models agree`);
+  const shown=(v,key)=>{const d=CGForecast.measure(v,key,lang);return CGForecast.format(d.value,'',d.digits);};
+  const unitOf=key=>CGForecast.measure(null,key,lang).unit;
+  const spreadTile=(key,label,measureKey)=>{
+    const s=CGSea.spread(per.map(p=>p.rows[0]?.[key]),CGSea.tolerance[key]);
+    const value=!s.n?'-':s.disagree?`${shown(s.min,measureKey)} ${es?'a':'to'} ${shown(s.max,measureKey)}`:shown(s.mid,measureKey);
+    return seaTile({key,label,value,unit:unitOf(measureKey),detail:s.n?agreement(s):none,
+      trend:seaSpark(seriesOf(key),measureKey),flag:!s.n?'is-empty':s.disagree?'is-disagree':''});
+  };
+  // Direction, relative to the way this beach faces.
+  const dir=CGSea.spread(per.map(p=>p.rows[0]?.swellFrom),CGSea.tolerance.swellFrom,true);
+  const rel=dir.n?CGSea.relation(dir.mid,normal):null;
+  const firstRows=per.find(p=>p.rows.some(r=>Number.isFinite(r.swellFrom)))?.rows||[];
+  const dirTile=seaTile({key:'swellFrom',label:es?'Dirección del oleaje':'Swell direction',
+    value:rel?`${seaArrow(dir.mid,normal)}<span>${SEA_REL.swell[rel][lang]}</span>`:'-',
+    detail:rel?`${es?'Desde':'From'} ${seaDir(dir.mid)} · ${dir.disagree?(es?'Los modelos no coinciden':'Models disagree'):agreement(dir)}`:none,
+    trend:seaArrowStrip(firstRows,'swellFrom',normal),flag:!rel?'is-empty':dir.disagree?'is-disagree':''});
+  const windRel=CGSea.relation(w0.windFrom,normal);
+  const windTile=seaTile({key:'wind',label:es?'Viento':'Wind',value:Number.isFinite(w0.wind)?shown(w0.wind,'wind'):'-',unit:unitOf('wind'),
+    detail:Number.isFinite(w0.wind)?`${windRel?SEA_REL.wind[windRel][lang]:''}${Number.isFinite(w0.windFrom)?` · ${es?'desde':'from'} ${seaDir(w0.windFrom)}`:''}`:none,
+    trend:seaSpark([windRows],'wind'),flag:Number.isFinite(w0.wind)?'':'is-empty'});
+  const gustMax=windRows.map(r=>r.gust).filter(Number.isFinite);
+  const gustTile=seaTile({key:'gust',label:es?'Ráfagas':'Gusts',value:Number.isFinite(w0.gust)?shown(w0.gust,'gust'):'-',unit:unitOf('gust'),
+    detail:gustMax.length?`${es?'Máximo en 24 h':'24 h peak'} ${shown(Math.max(...gustMax),'gust')} ${unitOf('gust')}`:none,
+    trend:seaSpark([windRows],'gust'),flag:Number.isFinite(w0.gust)?'':'is-empty'});
+  const storm=CGSea.stormSoon(windFresh,now,3);
+  const stormTile=seaTile({key:'storm',label:es?'Tormenta eléctrica, próximas 3 h':'Thunderstorm, next 3 h',
+    value:storm===true?(es?'Sí':'Yes'):storm===false?'No':'-',
+    detail:storm===true?(es?'Prevista en la región. Si oyes truenos, sal del agua.':'Forecast in the region. If you hear thunder, leave the water.')
+      :storm===false?(es?'El modelo no la prevé. No detecta rayos.':'Not in the model. It does not detect lightning.'):none,
+    trend:stormStrip(CGSea.stormHours(windFresh,now)),flag:storm===null?'is-empty':''});
+  const used=per.filter(p=>p.rows.some(r=>Number.isFinite(r.swell)));
+  const times=[...used.map(p=>seaModels[p.model.id].fetchedAt),...(windFresh?[windFetchedAt]:[])];
+  const sources=[used.length?`${es?'oleaje':'waves'} ${used.map(p=>p.model.name).join(es?' y ':' and ')}`:'',windFresh?`${es?'viento':'wind'} Open-Meteo`:''].filter(Boolean).join(', ');
+  const prov=times.length
+    ?`${es?'Pronóstico regional':'Regional forecast'} · ${sources} · ${es?'actualizado':'updated'} ${CGForecast.clock(Math.min(...times))}`
+    :`${es?'Pronóstico regional':'Regional forecast'} · ${none}`;
+  const stale=!times.length&&!pending;
+  return `<section class="sea-tiles${stale?' is-stale':''}" data-sea-tiles="${beachId}" aria-labelledby="sea-tiles-title">
+    <h3 id="sea-tiles-title">${es?'Mar y viento':'Sea and wind'}</h3>
+    <p class="sea-prov">${prov}</p>
+    ${stale?`<p class="sea-stale" role="status">${es?'Sin datos recientes. No mostramos números viejos.':'No recent data. Old numbers are not shown.'}</p>`:''}
+    <div class="sea-grid">
+      ${spreadTile('swell',es?'Oleaje':'Swell','swell')}
+      ${spreadTile('period',es?'Período':'Period','period')}
+      ${dirTile}${windTile}${gustTile}${stormTile}
+    </div>
+    <p class="sea-foot">${used.length>1?(es?`Línea continua ${used[0].model.name}, a trazos ${used[1].model.name}. `:`Solid line ${used[0].model.name}, dashed ${used[1].model.name}. `):''}${es?'Calculado mar adentro, no en esta playa. El modelo no mide resacas.':'Modelled offshore, not at this beach. The model does not measure rip currents.'}</p>
+    <button class="sea-more" type="button" data-forecast>${es?'Pronóstico costero · 24 horas':'Coastal forecast · 24 hours'}${CGSymbols.svg('next')}</button>
+  </section>`;
+}
+
+/* Numbered stations on this beach, public numbers only, with what is known of
+   their hours. Unknown hours say so; they are never guessed. */
+const STATION_BEACH={'cg:zone/playa-negra':'Playa Negra','cg:zone/salsa-brava':'Salsa Brava','cg:zone/cocles':'Cocles',
+  'cg:zone/chiquita':'Chiquita','cg:zone/punta-uva':'Punta Uva','cg:beach/playa-grande':'Playa Grande','cg:beach/manzanillo':'Manzanillo'};
+function renderBeachStations(z){
+  const es=lang==='es';
+  const rows=CGStations.rows.filter(r=>r.beach===STATION_BEACH[z.id]&&CGStations.isPublic(r));
+  const kind=r=>r.type==='medical'?(es?'Puesto médico':'Medical post'):r.type==='rescue+medical'?(es?'Rescate y puesto médico':'Rescue and medical post'):(es?'Rescate':'Rescue');
+  const hours=r=>POSTS.find(p=>r.ids.includes(p.id))?.hours[lang]||(es?'Horario sin confirmar':'Hours not confirmed');
+  return `<section class="beach-stations" aria-labelledby="beach-stations-title">
+    <h3 id="beach-stations-title">${es?'Estaciones en esta playa':'Stations on this beach'}</h3>
+    ${rows.length?`<ul>${rows.map(r=>`<li><button type="button" class="station-row" data-station-link="${r.n}">
+      <span class="pennant has-num" aria-hidden="true"><b>${r.n}</b></span>
+      <span class="station-row-copy"><b>${es?'Estación':'Station'} ${r.n}</b><span>${kind(r)} · ${hours(r)}</span></span>${CGSymbols.svg('next')}</button></li>`).join('')}</ul>`
+    :`<p class="stations-none">${es?'Sin estaciones con número público en esta playa todavía.':'No publicly numbered stations on this beach yet.'}</p>`}
+  </section>`;
+}
+document.addEventListener('click',event=>{
+  const link=event.target.closest('[data-station-link]');
+  if(link)openStationLink(link.dataset.stationLink);
+});
+/* Patch the open beach sheet in place when data or the clock moves: tiles go
+   stale, a report expires. Only sections whose markup changed are replaced. */
+const beachSectionHTML=new Map();
+function refreshBeachConditions(){
+  const swap=(el,html,key)=>{if(beachSectionHTML.get(key)===html&&el.isConnected)return;beachSectionHTML.set(key,html);el.outerHTML=html;};
+  sheetBody.querySelectorAll('[data-sea-tiles]').forEach(el=>swap(el,renderSeaTiles(el.dataset.seaTiles),'sea'));
+  sheetBody.querySelectorAll('[data-beach-today]').forEach(el=>{
+    const z=[...ZONES,...UNASSESSED_BEACHES].find(b=>b.id===el.dataset.beachToday);
+    if(z)swap(el,renderBeachToday(z),'today');
+  });
+  const advisory=sheetBody.querySelector('.zone-detail .beach-safety .swim-advisory');
+  const id=advisory?.closest('[data-safety-rating]')?.dataset.safetyRating;
+  if(advisory&&id){
+    const open=advisory.querySelector('details')?.open;
+    advisory.outerHTML=renderSwimAdvisory(id,true,'beach');
+    const details=sheetBody.querySelector('.zone-detail .beach-safety .swim-advisory details');
+    if(details)details.open=Boolean(open);
+  }
+}
 function renderSwimAdvisory(beachId,compact=false,integrated=false){
   const es=lang==='es', beach=[...ZONES,...UNASSESSED_BEACHES].find(b=>b.id===beachId);
   const a=CGAdvisory.evaluate({beachClass:beach?.character?beachClass(beach.id):null, marine:seaData,weather:weatherData,
@@ -5547,6 +5739,7 @@ function renderForecastPanel(beachId='',coast=false){
     </section>`;
 }
 function refreshForecastPanel(){
+  refreshBeachConditions();
   const panel=sheetBody.querySelector('.area-forecast');
   // Keep the native slider in place in the middle of a drag.
   if(!panel||panel.querySelector('[data-forecast-hour]:active'))return;
@@ -5598,7 +5791,9 @@ document.addEventListener('input',event=>{
 async function refreshForecast(){
   if(forecastBusy)return;
   forecastBusy=true;forecastFailed=false;forecastAttemptAt=Date.now();renderSea();refreshForecastPanel();refreshWeatherPanel();
-  const requests=[[SEA_URL,d=>{seaData=d.current;seaHourly=d.hourly;marineFetchedAt=Date.now()/1000;}],
+  const requests=[[SEA_URL,d=>{seaData=d.current;seaHourly=d.hourly;marineFetchedAt=Date.now()/1000;
+      seaModels.meteofrance_wave={hourly:d.hourly,fetchedAt:marineFetchedAt};}],
+    [GFS_URL,d=>{seaModels.ncep_gfswave025={hourly:d.hourly,fetchedAt:Date.now()/1000};}],
     [WEATHER_URL,d=>{weatherData=d.current;windHourly=d.hourly;windFetchedAt=Date.now()/1000;}]];
   const results=await Promise.allSettled(requests.map(async([url,save])=>{
     const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});
