@@ -161,7 +161,47 @@ test('page and header backgrounds are white; beige is for blocks only', () => {
   assert.ok(checked >= 3, `only ${checked} page or header backgrounds found`);
   // --background feeds body in the base layer; it must resolve to the page token.
   assert.match(sheets, /:root\{[^}]*--background:\s*var\(--cg-page\)/);
-  // Blocks keep the board's Arena beige.
-  assert.equal(token('cg-card'), '#f3ebdc');
-  assert.equal(token('cg-tint'), '#f3ebdc');
+  // Blocks use Bruma, the near-white logo-blue tint shared with the map.
+  assert.equal(token('cg-card'), '#eef6fa');
+  assert.equal(token('cg-tint'), '#eef6fa');
+});
+
+// Beige: a warm hue (20 to 60 degrees), some saturation, light. Catches the
+// board's Arena, Tarjeta and Tint and any new warm off-white, not just a list.
+function isBeige(hex) {
+  let h = hex.replace('#', '').toLowerCase();
+  if (h.length <= 4) h = h.slice(0, 3).split('').map(c => c + c).join('');
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  if (!d) return false;
+  const sat = d / (1 - Math.abs(2 * l - 1));
+  let hue = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  hue = (hue * 60 + 360) % 360;
+  return hue >= 20 && hue <= 60 && sat >= 0.15 && l >= 0.7;
+}
+
+test('no beige token or colour anywhere on the site', () => {
+  for (const hex of ['#F3EBDC', '#E8DDC8', '#FFFDF8', '#E2D5BC']) assert.ok(isBeige(hex), `${hex} should count as beige`);
+  for (const hex of ['#FFFFFF', '#EEF6FA', '#DCEBF2', '#0D1F2D', '#875900', '#b14b1d']) assert.ok(!isBeige(hex), `${hex} is not beige`);
+  const css = [];
+  const walk = dir => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.name.endsWith('.css')) css.push(path);
+    }
+  };
+  walk(join(out, '_next'));
+  const sources = css.map(path => [path, readFileSync(path, 'utf8')]);
+  sources.push(['mapa/overview.html', readFileSync(join(out, 'mapa/overview.html'), 'utf8')]);
+  for (const { file, $ } of documents) sources.push([file, $('[style]').toArray().map(el => $(el).attr('style')).join(';')]);
+  let tokens = 0;
+  for (const [name, text] of sources) {
+    for (const [, prop, value] of text.matchAll(/(--[\w-]+):\s*([^;}]+)/g)) {
+      tokens++;
+      for (const hex of value.match(/#[0-9a-f]{3,8}\b/gi) ?? []) assert.ok(!isBeige(hex), `${name}: token ${prop} is beige (${hex})`);
+    }
+    for (const hex of text.match(/#[0-9a-f]{3,8}\b/gi) ?? []) assert.ok(!isBeige(hex), `${name}: beige colour ${hex}`);
+  }
+  assert.ok(tokens > 10, `only ${tokens} tokens scanned`);
 });

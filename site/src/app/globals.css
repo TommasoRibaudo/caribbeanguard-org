@@ -2,28 +2,32 @@
 
 /*
  * Brand tokens, Direction B "Cartel de playa" (2026-12-16 brand board).
- * Daniel's reviews the same day: the page and header are white, and the
- * board's Arena beige is for blocks only (cards, tiles, grouped sections,
- * fold panels), which gives the page its depth. A card inside a beige block
- * turns Tarjeta. Noche carries text, bands and the main button. Foco is for
- * keyboard focus and selection only.
+ * Daniel's reviews the same day: the page and header are white and there is
+ * no beige anywhere. Blocks (cards, tiles, grouped sections, fold panels)
+ * use Bruma, a near-white tint of the logo's sky blue shared with the map;
+ * a card inside a Bruma block is white. Noche carries text and bands; the
+ * main button uses the softer Acción navy. Foco is for keyboard focus and
+ * selection only.
  * The logo's orange and sky blue live in the logo artwork only, and the
  * danger-scale colours belong to the map's safety levels, never to decoration.
  */
 :root {
   --cg-night: #0D1F2D;
   --cg-page: #FFFFFF;
-  --cg-card: #F3EBDC;
-  --cg-surface: #FFFDF8;
+  --cg-card: #EEF6FA;
+  --cg-surface: #FFFFFF;
   --cg-muted: #46525C;
-  --cg-tint: #F3EBDC;
-  --cg-tint-deep: #E8DDC8;
+  --cg-tint: #EEF6FA;
+  --cg-tint-deep: #DCEBF2;
+  --cg-action: #1E3A4F;
+  --cg-action-hover: #264559;
+  --cg-underline: rgba(13, 31, 45, .4);
   --cg-focus: #0B6E99;
   --cg-on-night: #D6DDE3;
   --cg-radius: 8px;
   --cg-radius-control: 10px;
   --cg-radius-pill: 999px;
-  --cg-lift: 0 1px 2px rgba(13, 31, 45, .06), 0 4px 18px rgba(13, 31, 45, .07);
+  --cg-lift: 0 1px 2px rgba(13, 31, 45, .04), 0 2px 12px rgba(13, 31, 45, .04);
 
   --background: var(--cg-page);
   --foreground: var(--cg-night);
@@ -779,8 +783,8 @@ body {
   text-decoration: none;
   transition: transform .12s cubic-bezier(.2, 0, 0, 1), background-color .16s;
 }
-:root .button-primary { background: var(--cg-night); color: #fff; }
-:root .button-primary:hover { background: #24394a; }
+:root .button-primary { background: var(--cg-action); color: #fff; }
+:root .button-primary:hover { background: var(--cg-action-hover); }
 :root :is(.button-primary, .button-block, .support-link):active { transform: scale(.97); }
 :root .text-link {
   color: var(--cg-night);
@@ -788,9 +792,10 @@ body {
   font-size: 16px;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--cg-underline);
   text-underline-offset: 5px;
 }
-:root .text-link:hover { text-decoration-thickness: 2px; }
+:root .text-link:hover { text-decoration-color: currentColor; }
 
 /* Header: white with Noche type. The logo PNG has its own transparent
    background, so it sits straight on the bar with no plate. A soft shade
@@ -806,12 +811,12 @@ body {
 :root .footer-brand img { width: 60px; height: 60px; padding: 5px; background: #fff; border-radius: var(--cg-radius); object-fit: contain; }
 .desktop-nav { gap: 28px; font: 500 16px/1.2 var(--font-body), sans-serif; }
 .desktop-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cg-night); padding: 2px 0 0; border-bottom: 2px solid transparent; }
-.desktop-nav a:hover, .desktop-nav a[aria-current=page] { color: var(--cg-night); border-color: var(--cg-night); }
+.desktop-nav a:hover, .desktop-nav a[aria-current=page] { color: var(--cg-night); border-color: var(--cg-action); }
 .header-actions { font: 500 16px/1.2 var(--font-body), sans-serif; color: var(--cg-night); }
 .header-search:hover > span:last-child { text-decoration: underline; text-underline-offset: 5px; }
-:root .support-link { background: var(--cg-night); color: #fff; min-height: 44px; padding: 10px 18px; }
-:root .support-link:hover { background: #24394a; }
-.mobile-map { color: var(--cg-night); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+:root .support-link { background: var(--cg-action); color: #fff; min-height: 44px; padding: 10px 18px; }
+:root .support-link:hover { background: var(--cg-action-hover); }
+.mobile-map { color: var(--cg-night); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1.5px; text-decoration-color: var(--cg-underline); text-underline-offset: 5px; }
 .menu-toggle { color: var(--cg-night); font-weight: 500; }
 /* Open menu fills the screen below the bar, so white on white never mixes
    menu items with page content. */
@@ -836,7 +841,7 @@ body {
 :root .search-field { background: var(--cg-page); border-radius: var(--cg-radius-control); box-shadow: inset 0 0 0 2px var(--cg-night); }
 .search-field:focus-within { outline: 3px solid var(--cg-focus); outline-offset: 2px; }
 .search-glyph { color: var(--cg-night); }
-:root .search-field > button { background: var(--cg-night); color: #fff; border-radius: 7px; font-weight: 500; }
+:root .search-field > button { background: var(--cg-action); color: #fff; border-radius: 7px; font-weight: 500; }
 .search-field input::placeholder { color: var(--cg-muted); }
 .search-results { background: var(--cg-page); border-radius: var(--cg-radius); box-shadow: 0 16px 36px rgba(13, 31, 45, .16); }
 .search-result { background: var(--cg-page); }
@@ -845,7 +850,7 @@ body {
 .search-results-head { background: var(--cg-tint); color: var(--cg-muted); }
 :root .search-suggestions button { background: var(--cg-tint); border-radius: var(--cg-radius-pill); font-weight: 500; min-height: 44px; padding-inline: 16px; }
 
-/* Cards and panels: Arena cards with a soft lift on the white page; Arena panels group sections. */
+/* Cards and panels: Bruma cards on the white page; Bruma panels group sections. */
 .program-grid { gap: 24px; }
 .program-card { display: block; background: var(--cg-card); border-radius: var(--cg-radius); overflow: hidden; box-shadow: var(--cg-lift); }
 :root .program-image { border-radius: 0; }
@@ -859,16 +864,16 @@ body {
 :root :is(.support-band, .program-contact, .theme-black, .theme-bright) .button-primary:hover { background: var(--cg-surface); }
 :root :is(.support-band, .program-contact, .theme-black, .theme-bright) :focus-visible { outline-color: #fff; }
 :root :is(.feature-callout, .org-vision) { background: var(--cg-tint); border-radius: var(--cg-radius); }
-/* A card or fold inside a beige block lifts to Tarjeta so it still reads. */
+/* A card or fold inside a Bruma block is white so it still reads. */
 :root :is(.home-map-section, .allies-empty, .feature-callout, .org-vision, .org-work-band, .theme-light) { --cg-card: var(--cg-surface); }
 .coastal-film video { background: var(--cg-night); }
-.story-links a, .story-links a:last-child { color: var(--cg-night); font-weight: 600; text-decoration-thickness: 2px; }
+.story-links a, .story-links a:last-child { color: var(--cg-night); font-weight: 500; text-decoration-thickness: 1.5px; text-decoration-color: var(--cg-underline); }
 .instagram-gallery-card > span { font-weight: 600; }
 .instagram-gallery-card:hover > span, .instagram-gallery-card:focus-visible > span { color: var(--cg-night); }
 .hero-team figcaption a, .page-context a, .rich-text a, .inline-links { color: var(--cg-night); }
-.inline-links a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.inline-links a { text-decoration: underline; text-decoration-thickness: 1.5px; text-decoration-color: var(--cg-underline); text-underline-offset: 5px; }
 .org-biography summary, .org-project-grid summary, .readable-item summary { color: var(--cg-night); font-weight: 600; }
-:root .org-team-more > summary { background: var(--cg-night); color: #fff; border-radius: var(--cg-radius-pill); font-weight: 500; }
+:root .org-team-more > summary { background: var(--cg-action); color: #fff; border-radius: var(--cg-radius-pill); font-weight: 500; }
 .program-activity-description li::marker { color: var(--cg-night); }
 
 /* Route sweep, 2026-12-16: shared pieces the CMS pages use. */
@@ -927,8 +932,8 @@ body {
 .lv-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 8px 22px 10px; font-size: 15px; }
 .lv-prov { color: var(--cg-muted); }
 .beach-card-head small b { color: var(--cg-night); font-weight: 600; }
-:root .beach-today { display: inline-flex; align-items: center; min-height: 44px; color: var(--cg-night); font-weight: 500; font-size: 15px; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
-:root .beach-today:hover { text-decoration-thickness: 2px; }
+:root .beach-today { display: inline-flex; align-items: center; min-height: 44px; color: var(--cg-night); font-weight: 500; font-size: 15px; text-decoration: underline; text-decoration-thickness: 1.5px; text-decoration-color: var(--cg-underline); text-underline-offset: 5px; }
+:root .beach-today:hover { text-decoration-color: currentColor; }
 :root .information-note { font-size: 15px; margin-top: 32px; }
 
 /* Map entry: the full map owns the viewport; its loading state is on white. */
@@ -946,7 +951,7 @@ body {
 .allies-intro p { margin-top: 18px; color: var(--cg-muted); font-size: 18px; line-height: 1.6; }
 .ally-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .ally-tier { background: var(--cg-card); border-radius: var(--cg-radius); box-shadow: var(--cg-lift); padding: 24px; }
-.ally-tier:last-child { background: var(--cg-night); color: #fff; }
+.ally-tier:last-child { background: var(--cg-action); color: #fff; }
 .ally-tier:last-child li { color: var(--cg-on-night); }
 .ally-tier h3 { font-size: 32px; margin-bottom: 16px; }
 .ally-tier ul { display: grid; gap: 10px; list-style: none; padding: 0; }
@@ -961,7 +966,7 @@ body {
 .ally-photo { position: relative; aspect-ratio: 16 / 9; background: var(--cg-tint-deep); display: grid; place-items: center; }
 .ally-photo img { width: 100%; height: 100%; object-fit: cover; }
 .ally-photo-empty { color: var(--cg-muted); font-size: 14px; font-weight: 500; }
-.ally-badge { position: absolute; left: 12px; top: 12px; padding: 4px 12px 3px; background: var(--cg-night); color: #fff; border-radius: var(--cg-radius-pill); font: 800 15px/1.1 var(--font-display), sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.ally-badge { position: absolute; left: 12px; top: 12px; padding: 4px 12px 3px; background: var(--cg-action); color: #fff; border-radius: var(--cg-radius-pill); font: 800 15px/1.1 var(--font-display), sans-serif; letter-spacing: .1em; text-transform: uppercase; }
 .ally-body { padding: 18px 20px 22px; }
 .ally-body :is(h3, h4) { font-size: 30px; }
 .ally-meta { margin-top: 4px; color: var(--cg-muted); font-size: 14px; font-weight: 500; }
