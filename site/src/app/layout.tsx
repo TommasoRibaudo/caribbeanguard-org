@@ -5,17 +5,22 @@ import Footer from "@/components/layout/SiteFooter";
 import Header from "@/components/layout/SiteHeader";
 import "./globals.css";
 
+// Direction B "Cartel de playa": Barlow for reading and actions,
+// Barlow Condensed for titles and signage numerals. Both SIL OFL 1.1.
 const bodyFont = localFont({
-  src: "./fonts/source-sans-3-latin.woff2",
-  weight: "400 700",
+  src: [
+    { path: "./fonts/barlow-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/barlow-latin-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/barlow-latin-600.woff2", weight: "600", style: "normal" },
+  ],
   variable: "--font-body",
   display: "swap",
 });
 
 const displayFont = localFont({
   src: [
-    { path: "./fonts/zilla-slab-latin-600.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/zilla-slab-latin-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/barlow-condensed-latin-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/barlow-condensed-latin-800.woff2", weight: "800", style: "normal" },
   ],
   variable: "--font-display",
   display: "swap",

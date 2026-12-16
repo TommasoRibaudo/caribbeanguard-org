@@ -7,7 +7,10 @@ export const beaches = [
   { name: "Playa Grande", id: "playa-grande", area: "Gandoca-Manzanillo" },
   { name: "Manzanillo", id: "manzanillo", area: "Manzanillo" },
 ];
-export function beachHref(beach: {id:string}) { return `/mapa?${["playa-grande","manzanillo"].includes(beach.id) ? "b" : "z"}=${beach.id}`; }
+function mapParam(beach: {id:string}) { return ["playa-grande","manzanillo"].includes(beach.id) ? "b" : "z"; }
+export function beachHref(beach: {id:string}) { return `/mapa?${mapParam(beach)}=${beach.id}`; }
+/** The map's feature id for a beach, the key web/danger.js uses for its level. */
+export function beachFeatureId(beach: {id:string}) { return `cg:${mapParam(beach) === "z" ? "zone" : "beach"}/${beach.id}`; }
 export const programs = [
   { name: "Aprender a nadar", label: "Swim Club", href: "/swim-club", description: "Natación en piscina y aguas abiertas para la comunidad.", image: "https://lh3.googleusercontent.com/d/11gUlrttl4nI2TMLWqff9ijljksfANGy7=w800", alt: "Entrenamiento del Swim Club en el mar" },
   { name: "Formarse para cuidar", label: "Lifesaving Club", href: "/lifesaving-club", description: "Educación continua, prevención y formación en salvamento acuático.", image: "https://lh3.googleusercontent.com/d/1p1pWGKu6GgP_BKFaAL6UmYxvpzYaTwPk=w800", alt: "Curso de guardavidas de Caribbean Guard" },
