@@ -5,7 +5,8 @@
   const measurements = {
     swell: {metric:'m', imperial:'ft', digits:1, convert:value=>value / 0.3048},
     wind: {metric:'km/h', imperial:'mph', digits:0, convert:value=>value / 1.609344},
-    air: {metric:'°C', imperial:'°F', digits:0, convert:value=>value * 9 / 5 + 32}
+    air: {metric:'°C', imperial:'°F', digits:0, convert:value=>value * 9 / 5 + 32},
+    period: {metric:'s', imperial:'s', digits:0, convert:value=>value}
   };
   function measure(value, key, lang = 'es') {
     const {metric, imperial, digits, convert} = measurements[key === 'gust' ? 'wind' : key];
