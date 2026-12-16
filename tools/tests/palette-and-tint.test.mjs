@@ -62,7 +62,9 @@ test('the block tint is a near-white of the logo blue, readable, and never reads
   for (const level of [0, 1]) {
     assert.ok(hueGap(t.H, oklch(CGDanger.colors[level]).H) > 30, `far from the level ${level + 1} hue`);
   }
-  for (const name of ['b-ink', 'b-muted', 'b-focus']) {
-    assert.ok(contrast(token(name), tint) >= 4.5, `${name} on the tint: ${contrast(token(name), tint).toFixed(2)}`);
+  for (const ground of ['b-sand', 'b-tint']) {   // the block tint and the pills on it, shared with the site
+    for (const name of ['b-ink', 'b-muted', 'b-focus']) {
+      assert.ok(contrast(token(name), token(ground)) >= 4.5, `${name} on ${ground}: ${contrast(token(name), token(ground)).toFixed(2)}`);
+    }
   }
 });

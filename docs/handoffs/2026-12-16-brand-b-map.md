@@ -45,7 +45,7 @@ Knock-on effects for CG to review:
 - Mar y viento tiles are basic iconography: one Phosphor duotone icon (ink), the label, the big number, at most one short word. Oleaje `waves`, Período `timer`, Dirección `arrow-up` turned to the true angle with the shore at the bottom (180 = straight at the beach), Viento `wind` plus a small turned arrow and Hacia la costa / Paralelo / Desde tierra, Ráfagas `wind`, Tormenta `cloud` or `cloud-lightning`. `wind`, `cloud`, `cloud-lightning` were vendored from the same pinned Phosphor revision, with sha256 in the manifest.
 - Charts, beach diagrams and the gust bar are gone from the tiles (`seaChart`, `beachDiagram`, `gustMeter`, `stormIcon`, `WIND_STEPS`, `SEA_REL` and their CSS). The 24 h detail stays behind "Pronóstico costero · 24 horas".
 - Disagreement is a range ("1.9 a 2.5 m"). Stale shows dashes, muted icons, no arrow angle and the one "Sin datos recientes" line.
-- Blocks: beige `#F3EBDC` became `#EDF7FB` (OKLCH L .97, C .012, hue 224, the logo's sky-blue hue). It is 1.09:1 against white. Text on it: ink 13.7:1, muted 7.4:1, link 5.2:1. Its hue is 49 degrees from level 1 (175) and 90 from level 2 (134).
+- Blocks: beige `#F3EBDC` became `#EEF6FA`, and pills on it `#DCEBF2`, the same two values as the site (hue 229, near the logo's 223). The tint is 1.09:1 against white. Text on the tint: ink 13.6:1, muted 7.3:1, link 5.2:1; on the pill: 12.2, 6.6, 4.7. Its hue is 54 degrees from level 1 (175) and 95 from level 2 (134).
 - Chrome, softened: ink `#0D1F2D` to `#192935` (16.8 to 14.9:1 on white), focus/link `#0B6E99` to `#276D92` (5.67 to 5.69:1), 911 `#b3261e` to `#A9372C` (6.54 to 6.42:1).
 - Danger palette, 15% less OKLab chroma with lightness held, patterns unchanged:
 

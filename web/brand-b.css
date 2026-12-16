@@ -21,14 +21,14 @@
   --b-ink:#192935;      /* noche, softened 2026-12-16 (was #0D1F2D): text, bands, primary button */
   /* White pages, blue-tinted blocks (Daniel, 2026-12-16, round 5). Page and
      sheet ground are white; tiles, cards and grouped blocks take a near-white
-     tint of the logo's sky blue (OKLCH L .97, C .012, hue 224, same hue as the
+     tint of the logo's sky blue (#EEF6FA, shared with the site; hue 229, near the
      logo). Far from the level-1 teal (hue 175) and level-2 green (134), so it
-     never reads as a level. Text on it: ink 13.7:1, muted 7.4:1, link 5.2:1.
+     never reads as a level. Text on it: ink 13.6:1, muted 7.3:1, link 5.2:1.
      The token keeps its old name so every older rule follows. */
-  --b-sand:#EDF7FB;     /* tint: tiles, cards, grouped blocks only */
+  --b-sand:#EEF6FA;     /* tint: tiles, cards, grouped blocks only */
   --b-surface:#FFFFFF;  /* surfaces */
   --b-muted:#46525C;
-  --b-tint:#D5E4EB;     /* tracks and base lines on the tint */
+  --b-tint:#DCEBF2;     /* tracks and base lines on the tint */
   --b-rule:#E3E8EA;
   --b-focus:#276D92;   /* softened 2026-12-16 (was #0B6E99) */
   --b-r:6px;
