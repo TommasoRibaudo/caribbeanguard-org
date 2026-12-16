@@ -872,10 +872,10 @@
     .leaflet-bottom.leaflet-left{bottom:0;left:360px}
   }
 </style>
-<link rel="stylesheet" href="coastal.css?v=92">
-<link rel="stylesheet" href="coastal-panels.css?v=92">
-<link rel="stylesheet" href="review.css?v=92">
-<link rel="stylesheet" href="brand-b.css?v=92">
+<link rel="stylesheet" href="coastal.css?v=93">
+<link rel="stylesheet" href="coastal-panels.css?v=93">
+<link rel="stylesheet" href="review.css?v=93">
+<link rel="stylesheet" href="brand-b.css?v=93">
 </head>
 <body>
 
@@ -993,18 +993,18 @@
      AFTER Leaflet and BEFORE this file. Stroke widths, dash ratios, the 40 m end
      shoreline strokes, rip arrows and label collision live in there now, so
      the card swatch and the map read ONE table instead of two copies. -->
-<script src="geometry.js?v=92"></script>
-<script src="panel-gesture.js?v=92"></script>
-<script src="forecast.js?v=92"></script>
-<script src="seastate.js?v=92"></script>
-<script src="advisory.js?v=92"></script>
-<script src="danger.js?v=92"></script>
-<script src="stations.js?v=92"></script>
-<script src="analytics.js?v=92" data-surface="coastal_map" data-project-token="" data-region=""></script>
+<script src="geometry.js?v=93"></script>
+<script src="panel-gesture.js?v=93"></script>
+<script src="forecast.js?v=93"></script>
+<script src="seastate.js?v=93"></script>
+<script src="advisory.js?v=93"></script>
+<script src="danger.js?v=93"></script>
+<script src="stations.js?v=93"></script>
+<script src="analytics.js?v=93" data-surface="coastal_map" data-project-token="" data-region=""></script>
 <!-- The lifeguard post clock, in Costa Rica time whatever the phone says. -->
-<script src="lifeguard.js?v=92"></script>
-<script src="symbols.js?v=92"></script>
-<script src="signposts.js?v=92"></script>
+<script src="lifeguard.js?v=93"></script>
+<script src="symbols.js?v=93"></script>
+<script src="signposts.js?v=93"></script>
 <script>document.body.insertAdjacentHTML("afterbegin",CGSymbols.haloDefinitions);</script>
 <script>
 /* ============================================================
@@ -3064,8 +3064,12 @@ function setSheetContent(html){
   }else sheetBody.prepend(sheetClose);
   if(panelRoute){
     const back=document.createElement('button');
+    // Icon only, named by its label (Daniel, 2026-12-16): on phones it is
+    // visually hidden until keyboard focus, since swipe-down, the handle and
+    // the system Back gesture close the sheet; on desktop a quiet chevron.
     back.className='sheet-back';back.type='button';
-    back.innerHTML=CGSymbols.svg('next')+`<span>${lang==='es'?'Volver':'Back'}</span>`;
+    back.setAttribute('aria-label',lang==='es'?'Volver':'Back');
+    back.innerHTML=CGSymbols.svg('next');
     back.onclick=()=>closeSheet();
     sheetBody.prepend(back);
   }
@@ -3750,7 +3754,7 @@ function drawProvisionalTargets(){
       .on('click',()=>openBeach(z)));
   });
 }
-fetch('data/coast-bands.geojson?v=92')
+fetch('data/coast-bands.geojson?v=93')
   .then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(drawBands)
   .catch(error=>{console.warn('[cg] coast bands did not load:',error);say(T[lang].bandFailed,60000);});
