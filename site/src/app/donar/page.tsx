@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import Fold from "@/components/Fold";
 import RichTextSection from "@/components/sections/RichTextSection";
 import { donarContent } from "@/content/donar";
 import { parseDonationCopy, type DonationGroup } from "@/lib/donation";
@@ -31,7 +32,7 @@ export default function DonarPage() {
     <div className="donate-intro">
       <div className="page-heading">
         <h1>{copy.title}</h1>
-        {copy.intro.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+        <Fold summary="Qué hace tu donación">{copy.intro.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</Fold>
         <a className="button-primary" href={intro.button.link} target="_blank" rel="noopener noreferrer">{intro.button.text}</a>
       </div>
       <figure className="donate-photo">

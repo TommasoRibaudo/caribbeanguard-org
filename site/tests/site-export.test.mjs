@@ -89,8 +89,11 @@ test('beach cards carry the map level band, point to today on the map, and hold 
     const c = $(card);
     assert.match(c.find('.lv-num b').text(), /^[1-5]$/);
     assert.ok(c.find('.lv-ins .ins').text().trim(), 'instruction missing');
-    assert.match(c.find('.lv-prov').text(), /Nivel base/);
-    assert.match(c.find('a.beach-today').attr('href'), /^\/mapa\?[zb]=[a-z-]+$/);
+    // One short line under the band: the base-level label and the link to today.
+    const foot = c.find('.lv-foot');
+    assert.equal(foot.length, 1);
+    assert.match(foot.find('.lv-prov').text(), /^Nivel base/);
+    assert.match(foot.find('a.beach-today').attr('href'), /^\/mapa\?[zb]=[a-z-]+$/);
   }
   const main = $('main');
   assert.equal(main.find('a[href*="alianzas"], .ally-card, .ally-badge').length, 0);
@@ -104,4 +107,45 @@ test('Puerto Viejo, marked no-swimming, renders NO ENTRES AL AGUA with the level
   assert.equal(card.find('.lv-ins .ins').text().trim(), 'NO ENTRES AL AGUA');
   assert.ok(card.find('.lv').hasClass('l5') && card.find('.lv').hasClass('is-prohibited'));
   assert.match(card.find('.lv').attr('style'), /--rating:\s*#ad2439/i);
+  assert.match(card.find('.beach-card-head small').text(), /Prohibido nadar/);
+});
+
+test('folded copy stays in the page, and safety text is never folded', () => {
+  const folded = {
+    'donar.html': 'Tu donación nos ayuda a salvar vidas',
+    'alianzas.html': 'La organización debe confirmar el alcance operativo',
+  };
+  for (const [file, phrase] of Object.entries(folded)) {
+    const $ = load(readFileSync(join(out, file), 'utf8'));
+    const fold = $('main details.fold').filter((_, el) => $(el).text().includes(phrase));
+    assert.equal(fold.length, 1, `${file}: "${phrase}" is not in a fold`);
+    assert.ok(fold.children('summary').text().trim(), `${file}: fold has no summary`);
+  }
+  for (const { file, $ } of documents) {
+    $('main details.fold').each((_, el) => {
+      assert.doesNotMatch($(el).text(), /NO ENTRES|GUARDAVIDAS|Nivel base|tienen prioridad|no confirma las condiciones/, `${file}: safety text folded away`);
+    });
+  }
+  const $ = load(readFileSync(join(out, 'playas.html'), 'utf8'));
+  assert.equal($('main details').length, 0);
+});
+
+test('no beige survives: the page is white and sections separate in cool grey', () => {
+  const beige = /#(?:f3ebdc|e8ddc8|fffdf8)\b|rgb\(\s*(?:243,\s*235,\s*220|232,\s*221,\s*200|255,\s*253,\s*248)\s*\)/i;
+  const css = [];
+  const walk = dir => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.name.endsWith('.css')) css.push(path);
+    }
+  };
+  walk(join(out, '_next'));
+  assert.ok(css.length > 0, 'no built stylesheet found');
+  const sheets = css.map(path => readFileSync(path, 'utf8')).join('\n');
+  assert.doesNotMatch(sheets, beige);
+  assert.match(sheets, /--cg-page:\s*#fff(?:fff)?\b/i);
+  assert.match(sheets, /--cg-tint:\s*#f3f5f6\b/i);
+  assert.doesNotMatch(readFileSync(join(out, 'mapa/overview.html'), 'utf8'), beige);
+  for (const { file, $ } of documents) assert.doesNotMatch($('[style]').toArray().map(el => $(el).attr('style')).join(';'), beige, file);
 });

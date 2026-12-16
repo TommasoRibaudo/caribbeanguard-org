@@ -7,7 +7,7 @@ export const metadata = { title: "Playas y mapa" };
 
 // Each beach card carries the map's Direction B level band: numeral, pattern
 // edge and instruction, from web/danger.js. It is the standing base level
-// only; today's conditions are on the map. Nothing commercial sits on this page.
+// only (one short line under the band); today's conditions are on the map. Nothing commercial sits on this page.
 export default function BeachesPage() {
   const danger = readDanger();
   const mapCopy = readMapCopy();
@@ -21,7 +21,7 @@ export default function BeachesPage() {
       const base = baseLevel(danger, beachFeatureId(beach), mapCopy);
       return <article className="beach-card" key={beach.id} aria-labelledby={`playa-${beach.id}`}>
         <div className="beach-card-head">
-          <h2 id={`playa-${beach.id}`}>{beach.name}</h2><small>{beach.area}</small>
+          <h2 id={`playa-${beach.id}`}>{beach.name}</h2><small>{beach.area}{base?.prohibited && <> · <b>Prohibido nadar</b></>}</small>
         </div>
         {base && <div className={`lv l${base.treatment}${base.prohibited ? " is-prohibited" : ""}`} style={{ "--rating": base.color } as CSSProperties}>
           <div className="lv-band">
@@ -29,9 +29,11 @@ export default function BeachesPage() {
             <div className="lv-ins"><p className="ins">{base.es}</p><p className="ins-en" lang="en">{base.en}</p></div>
           </div>
           <span className="lv-edge" aria-hidden="true" />
-          <p className="lv-prov"><b>Nivel base</b>, no las condiciones de hoy.{base.prohibited && <> <b>Prohibido nadar.</b></>}</p>
         </div>}
-        <Link className="beach-today" href={beachHref(beach)}>Revisa el mapa para hoy<span className="sr-only">: {beach.name}</span></Link>
+        <p className="lv-foot">
+          {base && <span className="lv-prov">Nivel base</span>}
+          <Link className="beach-today" href={beachHref(beach)}>Revisa el mapa para hoy<span className="sr-only">: {beach.name}</span></Link>
+        </p>
       </article>;
     })}</div>
     <p className="information-note">La señalización y los guardavidas en la playa tienen prioridad sobre esta guía. Las posiciones provisionales no sirven para navegación ni despacho de rescates.</p>
