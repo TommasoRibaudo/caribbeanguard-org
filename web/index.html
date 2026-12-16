@@ -872,10 +872,10 @@
     .leaflet-bottom.leaflet-left{bottom:0;left:360px}
   }
 </style>
-<link rel="stylesheet" href="coastal.css?v=93">
-<link rel="stylesheet" href="coastal-panels.css?v=93">
-<link rel="stylesheet" href="review.css?v=93">
-<link rel="stylesheet" href="brand-b.css?v=93">
+<link rel="stylesheet" href="coastal.css?v=94">
+<link rel="stylesheet" href="coastal-panels.css?v=94">
+<link rel="stylesheet" href="review.css?v=94">
+<link rel="stylesheet" href="brand-b.css?v=94">
 </head>
 <body>
 
@@ -993,18 +993,18 @@
      AFTER Leaflet and BEFORE this file. Stroke widths, dash ratios, the 40 m end
      shoreline strokes, rip arrows and label collision live in there now, so
      the card swatch and the map read ONE table instead of two copies. -->
-<script src="geometry.js?v=93"></script>
-<script src="panel-gesture.js?v=93"></script>
-<script src="forecast.js?v=93"></script>
-<script src="seastate.js?v=93"></script>
-<script src="advisory.js?v=93"></script>
-<script src="danger.js?v=93"></script>
-<script src="stations.js?v=93"></script>
-<script src="analytics.js?v=93" data-surface="coastal_map" data-project-token="" data-region=""></script>
+<script src="geometry.js?v=94"></script>
+<script src="panel-gesture.js?v=94"></script>
+<script src="forecast.js?v=94"></script>
+<script src="seastate.js?v=94"></script>
+<script src="advisory.js?v=94"></script>
+<script src="danger.js?v=94"></script>
+<script src="stations.js?v=94"></script>
+<script src="analytics.js?v=94" data-surface="coastal_map" data-project-token="" data-region=""></script>
 <!-- The lifeguard post clock, in Costa Rica time whatever the phone says. -->
-<script src="lifeguard.js?v=93"></script>
-<script src="symbols.js?v=93"></script>
-<script src="signposts.js?v=93"></script>
+<script src="lifeguard.js?v=94"></script>
+<script src="symbols.js?v=94"></script>
+<script src="signposts.js?v=94"></script>
 <script>document.body.insertAdjacentHTML("afterbegin",CGSymbols.haloDefinitions);</script>
 <script>
 /* ============================================================
@@ -2548,7 +2548,7 @@ function placeBeachLabels(){
   leaders.replaceChildren();leaders.setAttribute('viewBox',`0 0 ${mapBox.width} ${mapBox.height}`);
   // No label layout is useful when the reading panel covers the map.
   if(bounds.bottom-bounds.top<100)return;
-  const icons=[...document.querySelectorAll('.leaflet-marker-pane .leaflet-marker-icon:not(.lbl),.rescue-count')].filter(visible).map(rect);
+  const icons=[...document.querySelectorAll('.leaflet-marker-pane .leaflet-marker-icon:not(.lbl)')].filter(visible).map(rect);
   const chrome=[...document.querySelectorAll('.map-key,.fab,.compass,.leaflet-control-scale')].filter(visible).map(rect);
   const entries=[];
   [...zoneLabels,...unassessedLabels].forEach(marker=>{
@@ -2738,19 +2738,20 @@ const geomReady = fetch("data/zones-geometry.json")
    This file had turned them into blue numbered circles, which hat 5 named as
    the map having stopped being theirs, and hat 1 as four marks meaning nothing
    until tapped. The shape and the colour are both theirs. See .po. */
-/* DIRECTION B (2026-12-16): the station is a numbered pennant, easier to pick
-   out on imagery than a disc. The public number shows from zoom 15 in (see
-   brand-b.css, body.map-overview); further out, or with no public number, the
-   pennant carries the lifebuoy so it still reads as rescue equipment. */
-function stationPennant(id, proposed=false){
-  const row = CGStations.byId(id);
-  const n = CGStations.isPublic(row) ? row.n : "";
-  return `<span class="pennant${proposed?' planned':''}${n?' has-num':''}" aria-hidden="true">${n?`<b>${n}</b>`:''}${CGSymbols.svg(proposed?'proposed_rescue_station':'rescue_station')}</span>`;
+/* ONE MARKER SYSTEM (Daniel, 2026-12-16): a station is the shield marker
+   with the lifebuoy, never a number. The public number stays in text only:
+   the card title, the station list, deep links (?p=) and the registry. */
+/* Stacking: Leaflet orders markers by screen y plus this offset, so a place
+   lower on screen would sit on top of a station. Safety tiers get offsets far
+   larger than any map height; places stay near 0; the reader's dot is above all. */
+const MARKER_Z = {me:30000, rescue:20000, medical:19000};
+function stationMark(id, proposed=false){
+  return CGSymbols.marker(proposed ? 'proposed' : 'rescue');
 }
 function stationTitle(id, fallback){
   return CGStations.label(CGStations.byId(id), lang) || fallback;
 }
-/* The station card opens on a night-blue head: the selected pennant, then the
+/* The station card opens on a night-blue head: the selected marker, then the
    number and the beach on two lines, so "Estación 19" reads before anything
    else. With no public number the head names what the record is instead. */
 function stationHead(id, fallback, proposed=false){
@@ -2762,13 +2763,13 @@ function stationHead(id, fallback, proposed=false){
   const kind = proposed ? (es?'Propuesta en el mapa fuente':'Proposed in the source map')
     : row && !pub ? (es?'Sin número público todavía':'No public number yet')
     : (es?'Equipo de rescate · Caribbean Guard':'Rescue equipment · Caribbean Guard');
-  return `<header class="st-head">${stationPennant(id, proposed).replace('class="pennant','class="pennant sel')}
+  return `<header class="st-head">${stationMark(id, proposed).replace('class="mk ','class="mk mk-sel ')}
     <div><h2 id="sheet-title" tabindex="-1">${title}</h2><p>${kind}</p></div></header>`;
 }
 POSTS.forEach(p=>{
-  const icon = L.divIcon({className:"", html:`<div class="station-marker ${p.proposed?'planned':''}">${stationPennant(p.id,p.proposed)}</div>`,
+  const icon = L.divIcon({className:"", html:`<div class="station-marker ${p.proposed?'planned':''}">${stationMark(p.id,p.proposed)}</div>`,
     iconSize:[44,44], iconAnchor:[22,22]});
-  postMarkers[p.id] = L.marker(p.ll,{icon, keyboard:true,
+  postMarkers[p.id] = L.marker(p.ll,{icon, keyboard:true, zIndexOffset:MARKER_Z.rescue,
     alt:stationTitle(p.id,T[lang].legendStation)}).addTo(map).on("click",()=>openPost(p));
 });
 
@@ -3754,7 +3755,7 @@ function drawProvisionalTargets(){
       .on('click',()=>openBeach(z)));
   });
 }
-fetch('data/coast-bands.geojson?v=93')
+fetch('data/coast-bands.geojson?v=94')
   .then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(drawBands)
   .catch(error=>{console.warn('[cg] coast bands did not load:',error);say(T[lang].bandFailed,60000);});
@@ -3851,11 +3852,11 @@ let hasLocations = false;
    The station's dark outline is the one the marker carries: #f39c12 alone does
    not clear 3:1 over Caribbean water. */
 const markRip = () => CGSymbols.badge("rip_current");
-const markReference = () => CGSymbols.badge("source_image");
-const markStation = () => CGSymbols.badge("rescue_station");
+const markReference = () => CGSymbols.marker("reference");
+const markStation = () => CGSymbols.marker("rescue");
 const markArea = () => CGSymbols.badge("strong_current_area");
 const markMe = () => CGSymbols.badge("me");
-const markPlaces = () => CGSymbols.badge("location");
+const markPlaces = () => CGSymbols.marker("place_other");
 
 function legendHTML(){
   const t = T[lang], o = lang === "es" ? "en" : "es", u = T[o];
@@ -3896,6 +3897,10 @@ const sourceLayerDefs = [
   ['places_other','place_other','Otros lugares','Other places','places'],
   ['access','pedestrian','Caminos y senderos','Roads and paths','access']
 ];
+/* Point layers show the exact marker the map draws for them; bands and arrows
+   are lines, not markers, and keep their own swatch. */
+const LEGEND_MARKER = {references:'reference',rescue:'rescue',medical:'medical',
+  places_stay:'place_stay',places_eat:'place_eat',places_shop:'place_shop',places_landmark:'place_landmark',places_other:'place_other'};
 const LEGEND_SECTIONS = [['safety','Seguridad costera','Coastal safety'],['places','Lugares','Places'],['access','Acceso y referencias','Access & references']];
 
 const sourceLayerState = Object.fromEntries(sourceLayerDefs.map(([id])=>[id,true]));
@@ -3921,7 +3926,7 @@ function openRipReference(ref){
         : 'The dotted line in this image represents a large rope with flotation devices. It is intended as a last point to hold for someone pulled by a rip current and marks a boundary not to swim beyond. It does not define a safe swimming area. The image does not confirm that it is installed or usable today.'}</p>
     </section>` : '';
     return `<h2 id="sheet-title" tabindex="-1">${sourceEsc(ref.name[lang])}</h2>
-      ${titleChip(CGSymbols.badge('source_image'), es?'Imagen de referencia':'Reference image')}
+      ${titleChip(CGSymbols.marker('reference'), es?'Imagen de referencia':'Reference image')}
       <figure class="rip-reference-figure">
         <a class="reference-media is-loading" aria-busy="true" style="aspect-ratio:${Number(ref.width)||4}/${Number(ref.height)||3}" href="${sourceEsc(ref.image)}" target="_blank" rel="noopener" aria-label="${es?'Abrir imagen completa':'Open full image'}"><span class="reference-image-status" role="status">${es?'Cargando imagen…':'Loading image…'}</span><img width="${Number(ref.width)||4}" height="${Number(ref.height)||3}" src="${sourceEsc(ref.image)}" alt="${sourceEsc(ref.survivor_line
           ? (es?'Imagen aérea con corrientes de resaca rojas y una línea de supervivencia punteada':'Aerial image with red rip currents and a dotted survivor line')
@@ -3946,7 +3951,7 @@ function drawRipReferences(data){
     const marker = L.marker([lat,lon], {
       title:ref.name[lang], keyboard:true, zIndexOffset:-100,
       icon:L.divIcon({className:'rip-reference-marker', iconSize:[44,44], iconAnchor:[22,22],
-        html:CGSymbols.badge('source_image')})
+        html:CGSymbols.marker('reference')})
     }).on('click',()=>openRipReference(ref));
     ripReferenceMarkers.push({marker,ref});
   });
@@ -3975,7 +3980,7 @@ function legendLadder(){
     <ul class="ladder">${CGDanger.colors.map((color,i)=>`<li class="l${i+1}" style="--rating:${color}"><span class="pat" aria-hidden="true"></span><b>${i+1}</b><span>${t[CGDanger.instruction(i+1)]}</span></li>`).join('')}</ul>
     <p class="rating-note">${es?'El número es el nivel y la instrucción lo sigue. Más fuerte significa más peligro.':'The number is the level and the instruction follows it. Louder means more danger.'}</p>
     <p class="ladder-unknown"><span class="pat-unknown" aria-hidden="true"></span><span>${es?'Borde a trazos: clima sin confirmar. El nivel puede ser mayor.':'Dashed edge: weather unconfirmed. The level may be higher.'}</span></p>
-    <p class="lg-st"><span class="pennant has-num" aria-hidden="true"><b>19</b></span><span>${es?'Estación de rescate con su número':'Rescue station and its number'}</span></p>
+    <p class="lg-st">${CGSymbols.marker('rescue')}<span>${es?'Estación de rescate. Su número está en la ficha.':'Rescue station. Its number is on its card.'}</span></p>
     <p class="rating-note">${es?'Las franjas son aproximadas.':'Danger bands are approximate.'}</p></div>`;
 }
 function legendLayerContent(){
@@ -3984,7 +3989,7 @@ function legendLayerContent(){
       <h3 class="key-section-label">${es?esSec:enSec}</h3>
       <div class="source-layer-grid">${sourceLayerDefs.filter(d=>d[4]===sec).map(([id,icon,esName,enName])=>`<label>
       <input type="checkbox" data-source-layer="${id}" ${sourceLayerState[id]?'checked':''}>
-      ${id==='access'?'<span class="legend-road" aria-hidden="true"><svg viewBox="0 0 32 28"><path d="M3 8h26M3 20h26" stroke="#314e5b" stroke-width="4"/><path d="M3 8h26" stroke="#deedf0" stroke-width="2"/><path d="M3 20h26" stroke="#f3f6f5" stroke-width="2" stroke-dasharray="4 5"/></svg></span>':CGSymbols.badge(icon, id.startsWith('places_')?'place-badge':'')}<span>${es?esName:enName}</span></label>`).join('')}</div>
+      ${id==='access'?'<span class="legend-road" aria-hidden="true"><svg viewBox="0 0 32 28"><path d="M3 8h26M3 20h26" stroke="#314e5b" stroke-width="4"/><path d="M3 8h26" stroke="#deedf0" stroke-width="2"/><path d="M3 20h26" stroke="#f3f6f5" stroke-width="2" stroke-dasharray="4 5"/></svg></span>'+CGSymbols.marker('access'):(LEGEND_MARKER[id]?CGSymbols.marker(LEGEND_MARKER[id]):CGSymbols.badge(icon))}<span>${es?esName:enName}</span></label>`).join('')}</div>
       ${sec==='safety'?legendLadder():''}</section>`).join('')}
     <details class="key-data"><summary><span>${es?'Ver fuentes y precisión':'View sources & accuracy'}</span>${CGSymbols.svg('next')}</summary>
       <p>${es?'Lugares y caminos: datos de OpenStreetMap; algunos lugares aún son estimados. Las flechas se ajustan a la costa GPS desde el documento original, pero no indican corrientes actuales. Los puntos de equipo aportados por AJ fueron reportados como instalados; no se verificó su disponibilidad actual. Los caminos no confirman acceso.':'Places and roads: OpenStreetMap data; some places remain estimated. Arrows follow the GPS coast from the source document, but do not show live currents. Equipment pins supplied by AJ were reported as installed; current availability was not verified. Roads do not confirm access.'} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>.</p>
@@ -4373,7 +4378,7 @@ function doLocate(){
     const mapErr = lo < GEO_EAST_OF ? GEO_ACCURACY_EAST_M : GEO_ACCURACY_M;
     const shown  = Math.sqrt(acc*acc + mapErr*mapErr);
     meCircle=L.circle(ll,{radius:shown,color:"#1565c0",weight:1,fillOpacity:.14}).addTo(map);
-    meMarker=L.marker(ll,{icon:L.divIcon({className:"cg-gps-marker",iconSize:[36,36],iconAnchor:[18,18],
+    meMarker=L.marker(ll,{zIndexOffset:MARKER_Z.me,icon:L.divIcon({className:"cg-gps-marker",iconSize:[36,36],iconAnchor:[18,18],
       html:CGSymbols.svg('me')})}).addTo(map);
     meMarker.bindTooltip(lang === "es" ? "Tu ubicación GPS" : "Your GPS location");
     if(!L.latLngBounds(IMG_BOUNDS).contains(ll)){ say(t.outside,6000); map.fitBounds(IMG_BOUNDS); return; }
@@ -4649,9 +4654,10 @@ function updateAccessMarkers(){
 const accessReady=fetch('data/access-points.json').then(r=>{if(!r.ok)throw new Error('Access registry unavailable');return r.json();}).then(data=>{
   accessPoints.push(...data.entries);
   for(const point of accessPoints){
-    const marker=L.marker([point.point[1],point.point[0]],{zIndexOffset:600,title:accessName(point),
+    // A place tier: rescue and medical (MARKER_Z) always sit on top.
+    const marker=L.marker([point.point[1],point.point[0]],{zIndexOffset:100,title:accessName(point),
       icon:L.divIcon({className:'access-marker',iconSize:[44,44],iconAnchor:[22,22],
-        html:`<span aria-hidden="true">${CGSymbols.svg('trailhead')}</span>`})
+        html:CGSymbols.marker('access')})
     }).addTo(sourceLayers.access).bindTooltip(()=>accessName(point),{direction:'top'}).on('click',()=>openAccess(point));
     accessMarkers.push(marker);
   }
@@ -4684,7 +4690,6 @@ function scheduleMarkerLayout(){
     const representatives=new Set(rescueGroups.map(g=>g.anchor.id));
     for(const entry of rescueEntries){
       const node=entry.id;
-      node.querySelector('.rescue-count')?.remove();
       node.classList.remove('rescue-group');node.cgRescueGroup=null;
       node.setAttribute('aria-label',lang==='es'?'Estación de rescate':'Rescue station');
     }
@@ -4692,9 +4697,9 @@ function scheduleMarkerLayout(){
       if(group.members.length<2)continue;
       const node=group.anchor.id;
       node.cgRescueGroup=group.members.map(e=>e.marker).filter(Boolean);
+      // A group is the same shield, stacked: no count badge, no digits on the
+      // map. The count is spoken, and a tap expands the group.
       node.classList.add('rescue-group');
-      const badge=document.createElement('span');badge.className='rescue-count';
-      badge.textContent=group.members.length;badge.setAttribute('aria-hidden','true');node.append(badge);
       node.setAttribute('aria-label',lang==='es'?`${group.members.length} estaciones de rescate. Ampliar`:`${group.members.length} rescue stations. Expand`);
     }
     const candidates=entries.filter(e=>!e.rescue||representatives.has(e.id));
@@ -4876,9 +4881,9 @@ function drawProjectedAnnotations(gj){
       const markerClass=rescue?'projected-rescue':medical?'projected-medical':kind==='location'?'projected-place':'';
       const unnumbered=rescue && f.properties.registration==='aj_google_maps_pin' && !number;
       const marker=L.marker([lat,lon],{title:markerTitle,
-        zIndexOffset:rescue?500:medical?450:0,
+        zIndexOffset:rescue?MARKER_Z.rescue:medical?MARKER_Z.medical:0,
         icon:L.divIcon({className:`projected-marker ${markerClass}${unnumbered?' aj-unnumbered':''}`,
-          iconSize:[44,44],iconAnchor:[22,22],html:rescue?stationPennant(f.id):CGSymbols.badge(symbol)+(number?`<span class="projected-number">${sourceEsc(number)}</span>`:'')})
+          iconSize:[44,44],iconAnchor:[22,22],html:CGSymbols.marker(rescue?'rescue':medical?'medical':symbol)})
       }).on('add',({target})=>target.getElement()?.setAttribute('aria-label',target.options.title))
         .on('click',()=>openSourceFeature(f));
       marker.addTo(group);
@@ -5537,7 +5542,7 @@ function renderBeachStations(z){
   return `<section class="beach-stations" aria-labelledby="beach-stations-title">
     <h3 id="beach-stations-title">${es?'Estaciones en esta playa':'Stations on this beach'}</h3>
     ${rows.length?`<ul>${rows.map(r=>`<li><button type="button" class="station-row" data-station-link="${r.n}">
-      <span class="pennant has-num" aria-hidden="true"><b>${r.n}</b></span>
+      ${CGSymbols.marker(r.type==='medical'?'medical':'rescue')}
       <span class="station-row-copy"><b>${es?'Estación':'Station'} ${r.n}</b><span>${kind(r)} · ${hours(r)}</span></span>${CGSymbols.svg('next')}</button></li>`).join('')}</ul>`
     :`<p class="stations-none">${es?'Sin estaciones con número público en esta playa todavía.':'No publicly numbered stations on this beach yet.'}</p>`}
   </section>`;

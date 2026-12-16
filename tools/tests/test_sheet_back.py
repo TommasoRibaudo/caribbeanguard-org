@@ -7,38 +7,12 @@ only when it takes keyboard focus. Desktop: a small icon-only chevron.
 Runs the real page in Chromium against web/ served from a local port, with
 every outside request refused, so it needs no network and no dev server.
 """
-import functools
-import http.server
-import pathlib
-import threading
-
 import pytest
 
-sync_api = pytest.importorskip("playwright.sync_api")
+pytest.importorskip("playwright.sync_api")   # browser and base_url: conftest.py
 
-WEB = pathlib.Path(__file__).resolve().parents[2] / "web"
 PHONE = {"width": 390, "height": 844}
 DESKTOP = {"width": 1440, "height": 900}
-
-
-@pytest.fixture(scope="module")
-def base_url():
-    class Quiet(http.server.SimpleHTTPRequestHandler):
-        def log_message(self, *args):
-            pass
-    handler = functools.partial(Quiet, directory=str(WEB))
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_address[1]}/"
-    server.shutdown()
-
-
-@pytest.fixture(scope="module")
-def browser():
-    with sync_api.sync_playwright() as p:
-        b = p.chromium.launch()
-        yield b
-        b.close()
 
 
 def open_beach(browser, base_url, viewport):

@@ -116,7 +116,7 @@ test('the Playa Negra hatch reaches the reviewed location at its northwest cap',
 test('the projected marker has its label when Leaflet fires add synchronously',()=>{
  const added=[];
  const ctx={sourceLayers:{medical:{}},map:{on(){},fire(){}},projectedDetail:[],lang:'en',
-  projectedNames:{medical_station:['Estación médica','Medical station']},sourceEsc:String,CGSymbols:{badge:()=>''},
+  projectedNames:{medical_station:['Estación médica','Medical station']},sourceEsc:String,CGSymbols:{badge:()=>'',marker:()=>''},MARKER_Z:{rescue:20000,medical:19000},
   // Medical kit carries the public number of the station it sits beside (stations.js).
   CGStations:{byId:()=>({n:'05',status:'installed_reported'}),isPublic:row=>!!row},
   L:{divIcon:options=>options,marker(coordinates,options){

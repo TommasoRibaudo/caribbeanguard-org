@@ -40,6 +40,37 @@ Knock-on effects for CG to review:
 - The legend ladder now labels every row with its instruction; the note reads "El número es el nivel y la instrucción lo sigue."
 - Asset version 84 to 85, cache `cg-map-v85-level-instruction`.
 
+## One marker system (Daniel, 2026-12-16, part 10)
+
+Every point marker is one rounded shield from `CGSymbols.marker(type)` (web/symbols.js). Types differ by size, fill and icon only. Every icon is Phosphor duotone on the 256 grid, so strokes match. Medical moved from a hand-drawn kit to the pinned `first-aid-kit` duotone.
+
+Audit, before and after (widths in px; height is 1.15 x width; overview is below zoom 15):
+
+| Marker | Before | After |
+|---|---|---|
+| Rescue station (registry and source map) | Square-cut pennant 40 (32 overview), night fill, public number from zoom 15, lifebuoy below | Shield 40 (32), night fill, white outline, white lifebuoy, never a number |
+| Station group | Same pennant plus a red 20 px count badge | Same shield, stacked one step behind; count only in the spoken label |
+| Proposed station | Pennant, solid grey `#5E6B72` | Shield 40, white fill, dashed night outline, muted lifebuoy. None drawn on the map today, so not in the legend |
+| Medical | White disc 40 (32), hand-drawn kit, navy number pill | Shield 34 (28), pale red `#FBE9E7`, red outline and first-aid kit, no number |
+| Places: stay, eat, shop, landmark, other | White disc 26, teal icon | Shield 26, white fill, grey outline, ink icon; from zoom 15.5 |
+| Trail access | Solid blue disc 24 to 27, white walker | Shield 26, as places; from zoom 14.5 |
+| Reference image | White disc 32, image icon | Shield 26, as places; from zoom 15 |
+| Your location | White disc 34, location icon | Unchanged: a dot, not a place. Now stacks above everything |
+| Beach name pills | Name plus level chip | Unchanged: labels, not markers |
+| Signposts | No marker of their own; open through their access point | Unchanged |
+| Review pin | Review mode only | Unchanged |
+
+- Station numbers stay in text only: the card title, the beach station list, deep links (`?p=`) and the registry.
+- Stacking: Leaflet orders markers by screen y plus an offset, so a place lower on screen used to sit over a station. Rescue now has +20000, medical +19000, places about 0, and your location +30000.
+- Legend: the rescue, medical, place and reference rows draw the map's own marker. The access row shows the road swatch plus the access marker. The ladder note reads "Estación de rescate. Su número está en la ficha."
+- On the dev navy ground, the night shield reads mostly by its white outline. On satellite imagery it reads as a solid shield. Check it on a phone outdoors.
+- Tests:
+  - `marker-system.test.mjs`: every point divIcon uses the factory; one shape; no digits; duotone on the 256 grid; proposed dashed and not solid; the legend covers every type.
+  - `test_markers.py`: browser checks at zoom 13, 15.4 and 17.2 for one shield per marker, no digits on station pins, safety above places, no places at overview, the size order, proposed not solid, medical distinct, and every drawn type in the legend.
+  - `conftest.py` now holds the shared browser fixtures.
+  - Mutations: 6 of 6 went red.
+- Asset version v94. Screenshots in `build\map\v7\`.
+
 ## Quiet back (Daniel, 2026-12-16, part 9)
 
 - Phones (bottom-sheet layout, under 820 px): no visible Volver row. The sheet already owns one history entry, so the system Back gesture closes it; swipe-down, the handle and Escape do too. The handle is now 44 x 5 at 3:1 on white (`#7F97A1`, was `#b7c7cf` at 1.7:1). The back button stays in the DOM, icon only with `aria-label`, visually hidden until keyboard focus, then a 44 px chip top-left.

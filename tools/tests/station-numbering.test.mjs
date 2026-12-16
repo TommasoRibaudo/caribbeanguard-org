@@ -84,5 +84,5 @@ test('both deep-link routers go through the number line, never straight to POSTS
 });
 
 test('no station sheet or marker shows the old print-map X.Y number', () => {
-  for (const name of ['openPost', 'stationHead', 'stationPennant']) assert.doesNotMatch(mapFunction(name), /\bp\.n\b|\.source\b/);
+  for (const name of ['openPost', 'stationHead', 'stationMark']) assert.doesNotMatch(mapFunction(name), /\bp\.n\b|\.source\b/);
 });
