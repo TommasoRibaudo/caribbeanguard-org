@@ -174,6 +174,24 @@
       "file": "phosphor-duotone/user-circle-duotone.svg",
       "source": "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/duotone/user-circle-duotone.svg",
       "sha256": "45c7d9ed8c175d9d1767c9d187c5d86a33b6e874cc1fb93c6d20f1a23019164a"
+    },
+    {
+      "family": "phosphor-duotone",
+      "file": "phosphor-duotone/wind-duotone.svg",
+      "source": "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/duotone/wind-duotone.svg",
+      "sha256": "b980894921d4062d3806f11fb10fd3672c9dc7367c39bdccc71e8f74908fd217"
+    },
+    {
+      "family": "phosphor-duotone",
+      "file": "phosphor-duotone/cloud-duotone.svg",
+      "source": "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/duotone/cloud-duotone.svg",
+      "sha256": "d1a4338eccb1f8ea3353303980f15859a0a1bbc6af9d1546613182705a9b5c16"
+    },
+    {
+      "family": "phosphor-duotone",
+      "file": "phosphor-duotone/cloud-lightning-duotone.svg",
+      "source": "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/duotone/cloud-lightning-duotone.svg",
+      "sha256": "fd71cd76fd067cc726614ca17508b0cf036ae63c5ac5d029bad74998d960904f"
     }
   ]
 }

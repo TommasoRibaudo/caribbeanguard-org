@@ -11,13 +11,20 @@ runInNewContext(read('web/symbols.js'),context);
 const symbols=context.window.CGSymbols;
 
 test('every semantic symbol renders offline, decorative, and without active SVG content',()=>{
-  assert.equal(symbols.kinds.length,39);
+  assert.equal(symbols.kinds.length,42);   // 39 plus wind, cloud, cloud_lightning for the sea tiles (2026-12-16)
   assert.notEqual(symbols.svg('medical_station'),symbols.svg('rescue_station'));
   for(const kind of symbols.kinds){
     const svg=symbols.svg(kind);
     assert.match(svg,/<svg[^>]+aria-hidden="true"[^>]+focusable="false"/);
     assert.match(svg,/<(?:path|circle) /);
     assert.doesNotMatch(svg,/<(?:script|image|use|foreignObject)\b|\bon\w+=|\bhref=/i);
+  }
+});
+
+test('the sea tile icons are the pinned Phosphor duotone files, path for path',()=>{
+  for(const [kind,file] of [['wind','wind'],['cloud','cloud'],['cloud_lightning','cloud-lightning']]){
+    const paths=read(`web/icons/phosphor-duotone/${file}-duotone.svg`).match(/<svg\b[^>]*>(.*)<\/svg>/s)[1];
+    assert.ok(symbols.svg(kind).includes(paths),kind);
   }
 });
 

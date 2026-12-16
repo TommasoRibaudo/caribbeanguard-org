@@ -51,7 +51,7 @@ export default function GalleryGrid({ theme = "white", images }: GalleryGridProp
               key={image.url}
               type="button"
               onClick={() => setActiveIndex(i)}
-              className="group relative aspect-square overflow-hidden rounded-lg"
+              className="group relative aspect-square overflow-hidden rounded-[6px]"
               aria-label={`Ver imagen ${i + 1}`}
             >
               <Image

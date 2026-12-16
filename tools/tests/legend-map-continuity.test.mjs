@@ -38,8 +38,11 @@ test('all mapped danger bands appear before selection and update together withou
   }}};
  const danger=fs.readFileSync(new URL('../../web/danger.js',import.meta.url),'utf8');
  const geometry=fs.readFileSync(new URL('../../web/geometry.js',import.meta.url),'utf8');
- const functions=['bandStyle','restyleBands','drawBands','showBand','clearBand'].map(fn).join('\n');
- vm.runInNewContext(danger+'\n'+geometry+'\n'+functions+'\ndrawBands(data);',ctx);
+ const functions=['shownStatus','bandStyle','restyleBands','drawBands','showBand','clearBand'].map(fn).join('\n');
+ const seastate=fs.readFileSync(new URL('../../web/seastate.js',import.meta.url),'utf8');
+ const tone=source.slice(source.indexOf('const INSTRUCTION_TONE'),source.indexOf('\n',source.indexOf('const INSTRUCTION_TONE'))+1);
+ Object.assign(ctx,{ZONES:[],UNASSESSED_BEACHES:[],TODAY_VALID_HOURS:12});
+ vm.runInNewContext(danger+'\n'+geometry+'\n'+seastate+'\n'+tone+functions+'\ndrawBands(data);',ctx);
  const expected=data.features.filter(feature=>feature.properties.kind==='band');
  assert.deepEqual(paths.map(path=>path.feature),expected);
  assert.equal(shorelines.length,expected.length);
@@ -59,7 +62,10 @@ test('all mapped danger bands appear before selection and update together withou
  assert.ok(paths.filter(path=>path!==puertoViejo).every(path=>path.style.fillOpacity===ambientOpacity));
  status='storm';
  vm.runInNewContext('restyleBands(); clearBand();',ctx);
- assert.equal(puertoViejo.style.fillColor,ctx.CGDanger.colors[2]);
+ // Puerto Viejo is a no-swimming beach: drawn as its instruction (5), not its level, in any weather.
+ assert.equal(puertoViejo.style.fillColor,ctx.CGDanger.colors[4]);
+ const playaNegra=paths.find(path=>path.feature.properties.id==='cg:zone/playa-negra');
+ assert.equal(playaNegra.style.fillColor,ctx.CGDanger.colors[3],'a storm lifts Playa Negra from 3 to 4');
  assert.ok(paths.every(path=>path.style.fillOpacity===ambientOpacity));
  assert.deepEqual(paths.map(path=>path.feature),expected);
 });
@@ -89,10 +95,30 @@ test('reference-image pins yield to rescue and medical stations and return when 
  vm.runInNewContext('scheduleMarkerLayout();',ctx);
  assert.equal(reference.getAttribute('aria-hidden'),null);assert.equal(reference.x,220);
 });
+
+test('the Playa Negra hatch reaches the reviewed location at its northwest cap',()=>{
+ const {features}=JSON.parse(fs.readFileSync(new URL('../../web/data/coast-bands.geojson',import.meta.url),'utf8'));
+ const playaNegra=features.filter(feature=>feature.properties.id==='cg:zone/playa-negra');
+ const cap=playaNegra.find(feature=>feature.properties.side==='west').geometry.coordinates;
+ const band=playaNegra.find(feature=>feature.properties.kind==='band').geometry.coordinates[0];
+ const offshore=playaNegra.find(feature=>feature.properties.kind==='offshore').geometry.coordinates;
+ const reviewed=[-82.77498,9.66099];
+ const [shore,sea]=cap;
+ const at=(reviewed[0]-shore[0])/(sea[0]-shore[0]);
+ assert.ok(at>0 && at<1);
+ assert.ok(Math.abs(shore[1]+at*(sea[1]-shore[1])-reviewed[1])<0.00003);
+ assert.deepEqual(offshore[0],sea);
+ const capStart=band.findIndex(point=>point[0]===shore[0] && point[1]===shore[1]);
+ assert.ok(capStart>=0);
+ assert.deepEqual(band[capStart+1],sea);
+});
+
 test('the projected marker has its label when Leaflet fires add synchronously',()=>{
  const added=[];
  const ctx={sourceLayers:{medical:{}},map:{on(){},fire(){}},projectedDetail:[],lang:'en',
-  projectedNames:{medical_station:['Estación médica','Medical station']},sourceEsc:String,CGSymbols:{badge:()=>''},
+  projectedNames:{medical_station:['Estación médica','Medical station']},sourceEsc:String,CGSymbols:{badge:()=>'',marker:()=>''},MARKER_Z:{rescue:20000,medical:19000},
+  // Medical kit carries the public number of the station it sits beside (stations.js).
+  CGStations:{byId:()=>({n:'05',status:'installed_reported'}),isPublic:row=>!!row},
   L:{divIcon:options=>options,marker(coordinates,options){
    const handlers={};
    return {options,on(type,callback){handlers[type]=callback;return this;},
@@ -101,7 +127,7 @@ test('the projected marker has its label when Leaflet fires add synchronously',(
   }}};
  const data={features:[{id:'test:medical',properties:{kind:'medical_station',number:1},geometry:{coordinates:[-82.7,9.6]}}]};
  vm.runInNewContext(fn('medicalStationLabel')+'\n'+fn('drawProjectedAnnotations')+'\n'+'drawProjectedAnnotations(data);',{...ctx,data});
- assert.equal(added[0].value,'Medical station 1');
+ assert.equal(added[0].value,'Medical station 05');
  assert.deepEqual(Array.from(added[0].coordinates),[9.6,-82.7]);
 });
 test('the visible Legend launcher opens the shared sheet rather than a capped separate tray',()=>{

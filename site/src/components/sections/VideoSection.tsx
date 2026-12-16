@@ -35,7 +35,7 @@ export default function VideoSection({
             {title}
           </h2>
         )}
-        <div className="relative aspect-video overflow-hidden rounded-lg bg-black">
+        <div className="relative aspect-video overflow-hidden rounded-[6px] bg-[var(--cg-night)]">
           {src && (
             <>
               <video

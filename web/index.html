@@ -30,27 +30,21 @@
      A fallback would put the CDN back in the threat model to buy nothing: if the
      local copy is shipped anyway, ship only the local copy. -->
 <link rel="stylesheet" href="vendor/leaflet.css">
-<!-- Approved website/map pairing. The Latin subsets include Spanish accents
-     and inverted punctuation. Source Sans 3 handles every safety instruction;
-     Zilla Slab marks identity and title levels only. Both are local offline
-     assets, with OFL licenses in fonts/. -->
-<link rel="preload" href="fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/zilla-slab-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Brand Direction B, "Cartel de playa" (Daniel, 2026-12-16). Barlow
+     Condensed 800 carries instructions, level numerals and station numbers;
+     Barlow carries reading text. They replace Source Sans 3 and Zilla Slab on
+     the map. Local offline assets, OFL license in fonts/OFL-barlow.txt. The
+     two files preloaded are the ones the first screen cannot draw without. -->
+<link rel="preload" href="fonts/Barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/BarlowCondensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* Keep the title family out of functional safety text. Source Sans 3's
-     variable file supplies 400 to 700 without synthetic bolding. */
-  @font-face{
-    font-family:"Source Sans 3"; font-style:normal; font-weight:400 700;
-    font-display:swap; src:url(fonts/source-sans-3-latin.woff2) format("woff2");
-  }
-  @font-face{
-    font-family:"Zilla Slab"; font-style:normal; font-weight:600;
-    font-display:swap; src:url(fonts/zilla-slab-latin-600.woff2) format("woff2");
-  }
-  @font-face{
-    font-family:"Zilla Slab"; font-style:normal; font-weight:700;
-    font-display:swap; src:url(fonts/zilla-slab-latin-700.woff2) format("woff2");
-  }
+  /* Direction B. Condensed 800 is for instructions, numerals and station
+     numbers only; Barlow 400/500/600 is for everything a reader reads. */
+  @font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Barlow-400.woff2) format("woff2")}
+  @font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/Barlow-500.woff2) format("woff2")}
+  @font-face{font-family:"Barlow";font-style:normal;font-weight:600 700;font-display:swap;src:url(fonts/Barlow-600.woff2) format("woff2")}
+  @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/BarlowCondensed-700.woff2) format("woff2")}
+  @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:800 900;font-display:swap;src:url(fonts/BarlowCondensed-800.woff2) format("woff2")}
   :root{
     /* Two tiers on purpose.
        The plain tokens are for GRAPHICS on the map, where the bar is 3:1 and
@@ -115,7 +109,7 @@
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;
-    font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
+    font-family:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
                 "Helvetica Neue",sans-serif;
     font-size:var(--t-body); line-height:1.3;
     -webkit-font-smoothing:antialiased;
@@ -223,12 +217,12 @@
      controls on the right are the ones a reader needs in a hurry, and the
      tagline is the only thing on this bar that nothing depends on. */
   .brand{pointer-events:auto;text-decoration:none;
-    font-family:"Zilla Slab",Georgia,serif;font-weight:700;
+    font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;
     letter-spacing:.01em;color:var(--ink);font-size:var(--t-body);
     line-height:1.15;white-space:nowrap;
     min-width:0;overflow:hidden;
     padding:4px 0;min-height:44px;display:flex;flex-direction:column;justify-content:center}
-  .brand small{display:block;font-family:"Source Sans 3",Arial,sans-serif;
+  .brand small{display:block;font-family:"Barlow",Arial,sans-serif;
     font-weight:600;font-size:var(--t-min);
     color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
   @media (max-width:429px){
@@ -475,7 +469,7 @@
      target is not a target. */
   .draghead{flex:0 0 auto;padding-bottom:4px;cursor:grab;touch-action:none}
   .sheet-body{overflow-y:auto;padding:4px var(--gut) 24px;-webkit-overflow-scrolling:touch}
-  .sheet h2{margin:4px 0 1px;font-family:"Zilla Slab",Georgia,serif;
+  .sheet h2{margin:4px 0 1px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
     font-size:var(--t-h2);line-height:1.08;font-weight:600;
     letter-spacing:-.025em;padding-right:56px}
   /* THE HEADING TAKES FOCUS AND DRAWS NO RING, and those are two decisions.
@@ -878,9 +872,10 @@
     .leaflet-bottom.leaflet-left{bottom:0;left:360px}
   }
 </style>
-<link rel="stylesheet" href="coastal.css?v=82">
-<link rel="stylesheet" href="coastal-panels.css?v=82">
-<link rel="stylesheet" href="review.css?v=82">
+<link rel="stylesheet" href="coastal.css?v=94">
+<link rel="stylesheet" href="coastal-panels.css?v=94">
+<link rel="stylesheet" href="review.css?v=94">
+<link rel="stylesheet" href="brand-b.css?v=94">
 </head>
 <body>
 
@@ -986,7 +981,7 @@
      when it opens: hat 4 tapped a card, the panel opened, and TalkBack said
      nothing at all. -->
 <div class="sheet" id="sheet" role="dialog" aria-modal="false"
-     aria-labelledby="sheet-title" data-stop="peek" hidden inert>
+     aria-labelledby="sheet-title" aria-describedby="sheet-verdict" data-stop="peek" hidden inert>
   <button class="sheet-expand" id="sheet-expand" aria-expanded="false">Ver más</button>
   <button class="close" id="sheet-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
   <div class="sheet-body" id="sheet-body"></div>
@@ -998,16 +993,18 @@
      AFTER Leaflet and BEFORE this file. Stroke widths, dash ratios, the 40 m end
      shoreline strokes, rip arrows and label collision live in there now, so
      the card swatch and the map read ONE table instead of two copies. -->
-<script src="geometry.js?v=82"></script>
-<script src="panel-gesture.js?v=82"></script>
-<script src="forecast.js?v=82"></script>
-<script src="advisory.js?v=82"></script>
-<script src="danger.js?v=82"></script>
-<script src="analytics.js?v=82" data-surface="coastal_map" data-project-token="" data-region=""></script>
+<script src="geometry.js?v=94"></script>
+<script src="panel-gesture.js?v=94"></script>
+<script src="forecast.js?v=94"></script>
+<script src="seastate.js?v=94"></script>
+<script src="advisory.js?v=94"></script>
+<script src="danger.js?v=94"></script>
+<script src="stations.js?v=94"></script>
+<script src="analytics.js?v=94" data-surface="coastal_map" data-project-token="" data-region=""></script>
 <!-- The lifeguard post clock, in Costa Rica time whatever the phone says. -->
-<script src="lifeguard.js?v=82"></script>
-<script src="symbols.js?v=82"></script>
-<script src="signposts.js?v=82"></script>
+<script src="lifeguard.js?v=94"></script>
+<script src="symbols.js?v=94"></script>
+<script src="signposts.js?v=94"></script>
 <script>document.body.insertAdjacentHTML("afterbegin",CGSymbols.haloDefinitions);</script>
 <script>
 /* ============================================================
@@ -1063,7 +1060,8 @@ const GEO_EAST_OF = -82.699;    // longitude where confidence drops
    of who said what. That is the one migration this system must never perform.
 
    The `local` part is what the QR deep links carry (?z=cocles, ?p=est2), so it
-   stays short and stays stable. Do not renumber est1..est4.
+   stays short and stays stable. Do not renumber est1..est4: they are the
+   permanent aliases of Estación 19, 20, 23 and 24 in stations.js (2026-12-16).
 
    ---- TWO AXES, NOT ONE --------------------------------------------------
    `status` used to be one word carrying two different claims: that Cocles is the
@@ -1080,8 +1078,11 @@ const GEO_EAST_OF = -82.699;    // longitude where confidence drops
      today      what a guard signed about  Changes in hours.   Never touches the stroke.
                 it right now.
 
-   character.class is one of four, mapped to three visual tiers in CHARACTER
-   below. Four classes because "never swim here" (Salsa Brava) and "swim only in
+   SUPERSEDED 2026-12-16: there is no stored character.class any more. The
+   instruction is derived from the danger level (CGDanger.instruction, see
+   beachClass below), on Daniel's ruling that the instruction follows the
+   level. The class names survive as instruction keys, mapped to three visual
+   tiers in CHARACTER below. Four classes because "never swim here" (Salsa Brava) and "swim only in
    front of the guard post" (Cocles) are different instructions, and one word for
    both is the same flattening this split exists to undo. Three tiers because the
    stroke vocabulary's brightness ladder only works with three.
@@ -1127,13 +1128,16 @@ const GEO_EAST_OF = -82.699;    // longitude where confidence drops
 const CHARACTER_VALID_DAYS = 365;
 const TODAY_VALID_HOURS    = 12;
 
+/* No `class` field per beach (removed 2026-12-16, changed by Daniel): the
+   instruction follows the level. What moved, for Caribbean Guard to see:
+   Puerto Viejo (level 2) was NO ENTRES AL AGUA, now IGUAL, TEN CUIDADO;
+   Chiquita (level 5) was REVISA ANTES DE ENTRAR, now NO ENTRES AL AGUA. */
 const ZONES = [
   {
     id:"cg:zone/playa-negra",
     name:{es:"Playa Negra", en:"Playa Negra"},
     sub:{es:"Puerto Viejo oeste", en:"West of Puerto Viejo"},
     character:{
-      class:"lower-risk",
       authored:"desk", reviewed:null,
       why:{es:"Fondo de arena, pendiente suave y poca corriente. Sin arrecife cerca de la orilla.",
            en:"Sand bottom, gentle slope and little current. No reef near the shore."},
@@ -1179,12 +1183,11 @@ const ZONES = [
     name:{es:"Puerto Viejo", en:"Puerto Viejo"},
     sub:{es:"Sector Salsa Brava", en:"Salsa Brava section"},
     character:{
-      class:"no-swim",
       authored:"desk", reviewed:null,
       why:{es:"Ola de arrecife sobre coral vivo, a menos de 1 m bajo la superficie. Corta y golpea aunque el mar se vea en calma.",
-           en:"Reef break over live coral, less than 1 m below the surface. It cuts and it hits, even when the sea looks calm."},
+           en:"Reef break over live coral, less than 3.3 ft below the surface. It cuts and it hits, even when the sea looks calm."},
       facts:{es:["Prohibido nadar. Solo surfistas con experiencia","Arrecife a menos de 1 m bajo la superficie","Corriente de resaca en el canal del lado este"],
-             en:["No swimming. Experienced surfers only","Reef less than 1 m below the surface","Rip current in the channel on the east side"]}
+             en:["No swimming. Experienced surfers only","Reef less than 3.3 ft below the surface","Rip current in the channel on the east side"]}
     },
     today:null,
     /* GEOMETRY LIVES IN data/zones-geometry.json, not here, and it comes from
@@ -1210,7 +1213,6 @@ const ZONES = [
     name:{es:"Playa Cocles", en:"Playa Cocles"},
     sub:{es:"Corrientes de resaca frecuentes", en:"Frequent rip currents"},
     character:{
-      class:"high-risk",
       authored:"desk", reviewed:null,
       why:{es:"La playa con más rescates de esta costa. Los bancos de arena cambian y generan corrientes que salen mar adentro sin aviso.",
            en:"The beach with the most rescues on this coast. Shifting sandbars create currents that pull straight out with no warning."},
@@ -1257,7 +1259,6 @@ const ZONES = [
     name:{es:"Playa Chiquita", en:"Playa Chiquita"},
     sub:{es:"Depende de la marea", en:"Depends on the tide"},
     character:{
-      class:"conditional",
       authored:"desk", reviewed:null,
       why:{es:"Piscinas de arrecife protegidas con marea alta, cortantes y resbalosas con marea baja.",
            en:"Sheltered reef pools at high tide, sharp and slippery at low tide."},
@@ -1290,7 +1291,6 @@ const ZONES = [
     name:{es:"Punta Uva", en:"Punta Uva"},
     sub:{es:"Bahía protegida por arrecife", en:"Reef protected bay"},
     character:{
-      class:"lower-risk",
       authored:"desk", reviewed:null,
       why:{es:"El arrecife exterior rompe el oleaje antes de la orilla. Agua tranquila y entrada de arena.",
            en:"The outer reef breaks the swell before it reaches the shore. Calm water and a sand entry."},
@@ -1372,7 +1372,10 @@ const UNASSESSED_BEACHES = [
    not the Costa Rican term at all, plus "puesto de rescate", "puesto de
    observación P.O. 4" and "puesto de guardavidas". Caribbean Guard's own V5
    legend says ESTACIÓN DE RESCATE, so
-   that is the word. AJ requested no public station numbering on 2026-11-04.
+   that is the word. AJ requested no public station numbering on 2026-11-04;
+   Daniel approved public numbers on 2026-12-16, which supersedes that. The
+   number line, names and aliases live in stations.js (generated from
+   docs/data/station-registry.csv), never in this array.
    Hat 3 signs the Revisado line on these; a name he did not use is a thing he
    did not say. Salvamento is also not the Costa Rican term. */
 const POSTS = [
@@ -1409,7 +1412,7 @@ const CHARACTER = {
   "conditional": {tier:"moderate"},
   "lower-risk":  {tier:"low"}
 };
-const tierOf = z => CHARACTER[z.character.class].tier;
+const tierOf = z => CHARACTER[beachClass(z.id)].tier;
 
 /* The local part of a namespaced id, which is what the QR deep links carry. */
 const localId = id => id.slice(id.indexOf("/") + 1);
@@ -1559,7 +1562,7 @@ const T = {
       /* the coast this map does not describe, as a card in the picker */
       voidName:"El resto de la costa",
       voidStatus:"Sin describir",
-      voidWhy:(total,zoned,surveyed)=>`Este mapa cubre ${total} km de costa. Hay indicaciones para cinco tramos, que suman unos ${zoned} km. Playa Grande y Manzanillo aparecen como lugares, sin evaluación de seguridad. El mapa anotado de Caribbean Guard cubre ${surveyed} km. El resto de la costa sigue sin describir.`,
+      voidWhy:(total,zoned,surveyed)=>`Este mapa cubre ${total} de costa. Hay indicaciones para cinco tramos, que suman unos ${zoned}. Playa Grande y Manzanillo aparecen como lugares, sin evaluación de seguridad. El mapa anotado de Caribbean Guard cubre ${surveyed}. El resto de la costa sigue sin describir.`,
       voidRule:"Que no haya nada dibujado en un tramo no quiere decir que ese tramo sea seguro. Quiere decir que nadie lo ha mirado.",
       unassessedStatus:"Sin guía local revisada",
       unassessedWhy:"Aún no hay indicaciones de seguridad para nadar en esta playa.",
@@ -1732,14 +1735,14 @@ const T = {
       gapPartial:"Only part of this beach falls inside the stretch Caribbean Guard surveyed. Outside that stretch nothing is marked because nobody marked it.",
       voidName:"The rest of the coast",
       voidStatus:"Not described",
-      voidWhy:(total,zoned,surveyed)=>`This map covers ${total} km of coast. Five stretches have guidance, totaling about ${zoned} km. Playa Grande and Manzanillo are shown as places without a safety assessment. Caribbean Guard's annotated map covers ${surveyed} km. The remaining coast is not described.`,
+      voidWhy:(total,zoned,surveyed)=>`This map covers ${total} of coast. Five stretches have guidance, totaling about ${zoned}. Playa Grande and Manzanillo are shown as places without a safety assessment. Caribbean Guard's annotated map covers ${surveyed}. The remaining coast is not described.`,
       voidRule:"A stretch with nothing drawn on it is not a stretch that is safe. It is a stretch nobody has looked at.",
       unassessedStatus:"No reviewed local guidance",
       unassessedWhy:"No beach-specific swimming guidance has been reviewed here.",
       unassessedLocation:"The grey line is approximate: it does not mark the beach limits or a safe entry.",
       station:"Rescue Station",
       stationScope:"These four stations have detailed panels for the surveyed stretch. Other equipment symbols show locations from the 2026 map or pins supplied by AJ. AJ's pins were reported as installed; they do not confirm the equipment's contents or current availability.",
-      stationHolds:"A fixed structure holding rescue flotation: tubes and torpedoes, a 200 m rope box, a life ring, a vest and a whistle. If somebody is pulled out to sea, anyone nearby has something to help with.",
+      stationHolds:"A fixed structure holding rescue flotation: tubes and torpedoes, a 656 ft rope box, a life ring, a vest and a whistle. If somebody is pulled out to sea, anyone nearby has something to help with.",
       call:"Call 911", route:"Directions",
       locating:"Finding your location...",
       denied:"Turn on location on your phone to see where you are.",
@@ -2036,8 +2039,41 @@ function provenance(rec, inline){
    open access point sheet in
    place, only when the on duty state has actually flipped, so a reader's
    scroll position and focus are never disturbed by a repaint. */
+/* ONE SOURCE OF TRUTH (Daniel, 2026-12-16): the instruction follows the
+   effective danger level, baseline plus the storm step. On an unknown weather
+   day it follows the base level, and the band's "o más" and dashed edge say it
+   may be higher. The lifeguard clock still turns SOLO CON GUARDAVIDAS into
+   offDuty while the post is closed. */
+/* WHAT A BEACH SHOWS, ONE FUNCTION FOR EVERY SURFACE (2026-12-16).
+   key    the instruction: from the effective level, except NO ENTRES AL AGUA
+          when Caribbean Guard marks the beach no-swimming (CGDanger.prohibited)
+          or a signed, CURRENT guard report says no-swim. A report can raise
+          the instruction, never lower it; "care" and "normal" change nothing,
+          and an expired report changes nothing.
+   level  the effective level number, always shown, labelled as the base when
+          the instruction was raised past it.
+   tone   the level whose colour, pattern and weight draw the status. Never
+          milder than the instruction: NO ENTRES is drawn as 5 whatever the
+          number. The map band, the dock pill, the pin label, the list row, the
+          safety block and the sheet band all read tone, never level.
+   tools/tests/status-surfaces.test.mjs walks every surface against this. */
+const INSTRUCTION_TONE = {"no-swim":5, "high-risk":4, "conditional":3, "lower-risk":1};
+function shownStatus(id, status = ratingDays()[0].status, now = Date.now()){
+  const level = CGDanger.score(id, status);
+  if(level == null) return null;
+  const beach = [...ZONES, ...UNASSESSED_BEACHES].find(b => b.id === id);
+  const report = CGSea.report(beach?.today, now, TODAY_VALID_HOURS);
+  const guard = report.state === "current" && report.notice === "no-swim";
+  const key = guard ? "no-swim" : CGDanger.instruction(level, id);
+  const tone = Math.max(level, INSTRUCTION_TONE[key] || 1);
+  return {level, key, tone, raised: tone > level,
+    reason: CGDanger.prohibited[id] ? "prohibited" : guard ? "guard" : null};
+}
+function beachClass(id, status = ratingDays()[0].status){
+  return shownStatus(id, status).key;
+}
 function instructionKey(z, when){
-  return CGLifeguard.instructionKey(z.character.class, z.post, when);
+  return CGLifeguard.instructionKey(beachClass(z.id), z.post, when);
 }
 function hoursLine(z, when){
   const p = z.post;
@@ -2049,8 +2085,7 @@ function hoursLine(z, when){
 }
 function statusCardInner(z, when){
   const t = T[lang];
-  return `<span class="eyebrow">${lang==="es"?"Guía local":"Local guidance"}</span>
-          <span class="instr">${t[instructionKey(z, when)]}</span>${hoursLine(z, when)}`;
+  return `<span class="instr">${t[instructionKey(z, when)]}</span>${hoursLine(z, when)}`;
 }
 const postState = new Map();   // zone id -> on duty when last drawn
 function refreshPostClock(when = Date.now()){
@@ -2063,6 +2098,8 @@ function refreshPostClock(when = Date.now()){
     if(status) status.textContent = T[lang][instructionKey(z, when)];
     const card = document.querySelector(`.statuscard[data-zone="${z.id}"]`);
     if(card) card.innerHTML = statusCardInner(z, when);
+    const band = document.querySelector(`[data-rating-detail="${z.id}"]`);
+    if(band) band.innerHTML = ratingDetail(z.id, when);
   });
 }
 /* ---------- map ---------- */
@@ -2511,7 +2548,7 @@ function placeBeachLabels(){
   leaders.replaceChildren();leaders.setAttribute('viewBox',`0 0 ${mapBox.width} ${mapBox.height}`);
   // No label layout is useful when the reading panel covers the map.
   if(bounds.bottom-bounds.top<100)return;
-  const icons=[...document.querySelectorAll('.leaflet-marker-pane .leaflet-marker-icon:not(.lbl),.rescue-count')].filter(visible).map(rect);
+  const icons=[...document.querySelectorAll('.leaflet-marker-pane .leaflet-marker-icon:not(.lbl)')].filter(visible).map(rect);
   const chrome=[...document.querySelectorAll('.map-key,.fab,.compass,.leaflet-control-scale')].filter(visible).map(rect);
   const entries=[];
   [...zoneLabels,...unassessedLabels].forEach(marker=>{
@@ -2550,8 +2587,15 @@ map.on("zoomend", ()=>requestAnimationFrame(()=>requestAnimationFrame(placeBeach
    parallel to the beach" is advice that needs a sense of how far that is. */
 // Leaflet computes metres from the actual projection and zoom. A segmented,
 // horizontal ruler provides the familiar distance reference over imagery.
-L.control.scale({metric: true, imperial: false, position: "bottomleft",
-                 maxWidth: 112, updateWhenIdle:false}).addTo(map);
+let scaleControl;
+function updateScale(){
+  const metric = lang === 'es';
+  if(scaleControl?.options.metric === metric) return;
+  scaleControl?.remove();
+  scaleControl = L.control.scale({metric, imperial: !metric, position: 'bottomleft',
+                                   maxWidth: 112, updateWhenIdle:false}).addTo(map);
+}
+updateScale();
 
 /* Refit on anything that changes the viewport, debounced.
 
@@ -2694,11 +2738,39 @@ const geomReady = fetch("data/zones-geometry.json")
    This file had turned them into blue numbered circles, which hat 5 named as
    the map having stopped being theirs, and hat 1 as four marks meaning nothing
    until tapped. The shape and the colour are both theirs. See .po. */
+/* ONE MARKER SYSTEM (Daniel, 2026-12-16): a station is the shield marker
+   with the lifebuoy, never a number. The public number stays in text only:
+   the card title, the station list, deep links (?p=) and the registry. */
+/* Stacking: Leaflet orders markers by screen y plus this offset, so a place
+   lower on screen would sit on top of a station. Safety tiers get offsets far
+   larger than any map height; places stay near 0; the reader's dot is above all. */
+const MARKER_Z = {me:30000, rescue:20000, medical:19000};
+function stationMark(id, proposed=false){
+  return CGSymbols.marker(proposed ? 'proposed' : 'rescue');
+}
+function stationTitle(id, fallback){
+  return CGStations.label(CGStations.byId(id), lang) || fallback;
+}
+/* The station card opens on a night-blue head: the selected marker, then the
+   number and the beach on two lines, so "Estación 19" reads before anything
+   else. With no public number the head names what the record is instead. */
+function stationHead(id, fallback, proposed=false){
+  const es = lang === "es", row = CGStations.byId(id), pub = CGStations.isPublic(row);
+  const title = pub
+    ? `<span>${es?'Estación':'Station'} ${row.n}</span><span>${sourceEsc(row.beach)}</span>`
+    : `<span>${sourceEsc(fallback)}</span>`;
+  // A registered place that is not public yet says so rather than repeating its title.
+  const kind = proposed ? (es?'Propuesta en el mapa fuente':'Proposed in the source map')
+    : row && !pub ? (es?'Sin número público todavía':'No public number yet')
+    : (es?'Equipo de rescate · Caribbean Guard':'Rescue equipment · Caribbean Guard');
+  return `<header class="st-head">${stationMark(id, proposed).replace('class="mk ','class="mk mk-sel ')}
+    <div><h2 id="sheet-title" tabindex="-1">${title}</h2><p>${kind}</p></div></header>`;
+}
 POSTS.forEach(p=>{
-  const icon = L.divIcon({className:"", html:`<div class="station-marker ${p.proposed?'planned':''}">${CGSymbols.badge(p.proposed?'proposed_rescue_station':'rescue_station')}</div>`,
+  const icon = L.divIcon({className:"", html:`<div class="station-marker ${p.proposed?'planned':''}">${stationMark(p.id,p.proposed)}</div>`,
     iconSize:[44,44], iconAnchor:[22,22]});
-  postMarkers[p.id] = L.marker(p.ll,{icon, keyboard:true,
-    alt:T[lang].legendStation}).addTo(map).on("click",()=>openPost(p));
+  postMarkers[p.id] = L.marker(p.ll,{icon, keyboard:true, zIndexOffset:MARKER_Z.rescue,
+    alt:stationTitle(p.id,T[lang].legendStation)}).addTo(map).on("click",()=>openPost(p));
 });
 
 stationsReady = true;
@@ -2993,8 +3065,12 @@ function setSheetContent(html){
   }else sheetBody.prepend(sheetClose);
   if(panelRoute){
     const back=document.createElement('button');
+    // Icon only, named by its label (Daniel, 2026-12-16): on phones it is
+    // visually hidden until keyboard focus, since swipe-down, the handle and
+    // the system Back gesture close the sheet; on desktop a quiet chevron.
     back.className='sheet-back';back.type='button';
-    back.innerHTML=CGSymbols.svg('next')+`<span>${lang==='es'?'Volver':'Back'}</span>`;
+    back.setAttribute('aria-label',lang==='es'?'Volver':'Back');
+    back.innerHTML=CGSymbols.svg('next');
     back.onclick=()=>closeSheet();
     sheetBody.prepend(back);
   }
@@ -3245,12 +3321,12 @@ window.addEventListener("popstate", e => {
   const q = new URLSearchParams(location.search);
   const z = ZONES.find(x => localId(x.id) === q.get("z"));
   const b = UNASSESSED_BEACHES.find(x => localId(x.id) === q.get("b"));
-  const p = POSTS.find(x => localId(x.id) === q.get("p"));
+  const p = q.get("p");
   const access = accessPoints.find(x=>x.id===q.get("a"));
   const sign = q.get('sign');
   restoringHistory = true;
   try{
-    if(sign) openSignpost(sign); else if(access) openAccess(access); else if(z) openBeach(z); else if(b) openBeach(b); else if(p) openPost(p);
+    if(sign) openSignpost(sign); else if(access) openAccess(access); else if(z) openBeach(z); else if(b) openBeach(b); else if(p) openStationLink(p);
     // A sheet with no address (legend, saved copy) cannot be rebuilt from a URL.
     // Stepping back out keeps the stack free of a dead copy of the map.
     else history.back();
@@ -3457,7 +3533,8 @@ function openZone(z){
   clearAccessPath();
   const render = ()=>{
     const t = T[lang], c = z.character;
-    const rider = c.class === "lower-risk"
+    const cls = beachClass(z.id);
+    const rider = cls === "lower-risk"
       ? `<p class="caveat">${t.charLowerRiskRider}</p>` : "";
     const caveats = (c.caveats || [])
       .map(cv=>`<p class="caveat">${cv[lang]}</p>`).join("");
@@ -3467,26 +3544,27 @@ function openZone(z){
     return `
     <div class="zone-detail">
       <div class="zone-top">
+        <div class="lv-wrap" data-rating-detail="${z.id}">${ratingDetail(z.id)}</div>
         <h2 id="sheet-title" tabindex="-1">${z.name[lang]}</h2>
-        <div data-rating-detail="${z.id}">${ratingDetail(z.id)}</div>
-        <section class="beach-safety ${tierOf(z)}${c.class==='no-swim'?' no-swim':''}" data-safety-rating="${z.id}" style="--rating:${ratingColor(z.id)}" aria-label="${lang==='es'?'Seguridad en la playa':'Beach safety'}"><div class="statuscard ${tierOf(z)}" data-zone="${z.id}">
-          ${statusCardInner(z)}
-        </div>${c.class==='lower-risk'&&z.id!=='cg:zone/playa-negra'?`<p class="beach-caution">${lang==='es'?'Menor riesgo no significa que sea seguro.':'Lower risk does not mean safe.'}</p>`:''}${caveats}${renderSwimAdvisory(z.id,true,'beach')}</section>
+        <div class="prov" data-rating-prov="${z.id}">${verdictProv(z.id)}</div>
+        ${renderBeachToday(z)}
+        ${renderSeaTiles(z.id)}
+        ${renderBeachStations(z)}
+        <section class="beach-safety ${tierOf(z)}${cls==='no-swim'?' no-swim':''}" data-safety-rating="${z.id}" style="--rating:${ratingColor(z.id)}" aria-label="${lang==='es'?'Seguridad en la playa':'Beach safety'}">${cls==='lower-risk'&&z.id!=='cg:zone/playa-negra'?`<p class="beach-caution">${lang==='es'?'Menor riesgo no significa que sea seguro.':'Lower risk does not mean safe.'}</p>`:''}${caveats}${renderSwimAdvisory(z.id,true,'beach')}</section>
         <section class="beach-help" aria-labelledby="beach-help-title">
           <h3 id="beach-help-title">${lang==='es'?'Si te arrastra una corriente':'If a current pulls you out'}</h3>
           <p class="escape">${t.escapeRip}</p>
           <a class="help-call" href="tel:911">${t.call}</a>
         </section>
       </div>
-      ${renderForecastPanel(z.id)}
       <div class="zone-lower">
         <section class="beach-overview" aria-labelledby="beach-overview-title">
           <h3 id="beach-overview-title">${lang==='es'?'Sobre esta playa':'About this beach'}</h3>
           <p class="beach-context">${c.why[lang]}</p>
           ${!c.reviewed?`<p class="beach-meta">${lang==='es'?'Sin revisión local. Sin condiciones en vivo.':'Not locally reviewed. No live conditions.'}</p>`:''}
         </section>
-        <details class="beach-background"><summary>${lang==='es'?'Fuentes y revisión':'Sources and review'}</summary>
-          ${rider}${trustLine(z)}${renderWeatherPanel()}
+        <details class="beach-background sources-and-data"><summary>${lang==='es'?'Fuentes y datos':'Sources and data'}</summary>
+          ${renderSourcesData(z.id)}${rider}${trustLine(z)}${renderWeatherPanel()}
           <a class="detail-text-link" href="${reportHref(t.reportSubject + ': ' + z.name.es)}">${t.report}</a>
         </details>
         <a class="btn beach-route" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${mid}">${t.route}</a>
@@ -3512,14 +3590,20 @@ function openZone(z){
 function openVoid(){
   const render = ()=>{
     const t = T[lang];
-    const km = m => (m / 1000).toFixed(m < 3000 ? 2 : 1);
+    const es = lang === 'es';
+    const coverage = metres => {
+      const distance = metres / (es ? 1000 : METRES_PER_MILE);
+      const digits = distance < 3 ? 2 : 1;
+      const value = distance.toLocaleString(es ? 'es-CR' : 'en-US', {minimumFractionDigits:digits, maximumFractionDigits:digits});
+      return `${value} ${es ? 'km' : 'mi'}`;
+    };
     const total = map.distance([9.646, IMG_BOUNDS[0][1]], [9.646, IMG_BOUNDS[1][1]]);
     const zoned = zonedExtentM();
     const surveyed = map.distance([9.643, SURVEY.w], [9.643, SURVEY.e]);
     return `
     <h2 id="sheet-title" tabindex="-1">${t.voidName}</h2>
     <div class="info-summary info-warning"><strong>${t.voidStatus}</strong><p>${t.voidRule}</p></div>
-    <section class="info-section"><h3>${lang==='es'?'Cobertura del mapa':'Map coverage'}</h3><p>${t.voidWhy(km(total), km(zoned), km(surveyed))}</p></section>
+    <section class="info-section"><h3>${es?'Cobertura del mapa':'Map coverage'}</h3><p>${t.voidWhy(coverage(total), coverage(zoned), coverage(surveyed))}</p></section>
     <p class="defer">${t.defer}</p>
     <div class="actions">
       <a class="btn" href="${reportHref(t.reportSubject)}">${t.report}</a>
@@ -3539,14 +3623,16 @@ function openUnassessedBeach(beach){
     const t = T[lang];
     return `
     <div class="zone-detail unassessed-detail"><div class="zone-top">
+    <div class="lv-wrap" data-rating-detail="${beach.id}">${ratingDetail(beach.id)}</div>
     <h2 id="sheet-title" tabindex="-1">${beach.name}</h2>
-        <div data-rating-detail="${beach.id}">${ratingDetail(beach.id)}</div>
-    <section class="beach-safety unassessed" data-safety-rating="${beach.id}" style="--rating:${ratingColor(beach.id)}" aria-label="${lang==='es'?'Seguridad en la playa':'Beach safety'}"><div class="statuscard unassessed">
-      <span class="eyebrow">${lang==='es'?'Evaluación de la playa':'Beach assessment'}</span><span class="instr">${t.unassessedStatus}</span></div><p class="safety-context">${t.unassessedWhy}</p>${renderSwimAdvisory(beach.id,true,'beach')}</section>
+    <div class="prov" data-rating-prov="${beach.id}">${verdictProv(beach.id)}</div>
+    ${renderBeachToday(beach)}
+    ${renderSeaTiles(beach.id)}
+    ${renderBeachStations(beach)}
+    <section class="beach-safety unassessed" data-safety-rating="${beach.id}" style="--rating:${ratingColor(beach.id)}" aria-label="${lang==='es'?'Seguridad en la playa':'Beach safety'}"><p class="safety-context">${t.unassessedWhy}</p>${renderSwimAdvisory(beach.id,true,'beach')}</section>
     <section class="beach-help" aria-labelledby="beach-help-title"><h3 id="beach-help-title">${lang==='es'?'Si te arrastra una corriente':'If a current pulls you out'}</h3><p class="escape">${t.escapeRip}</p><a class="help-call" href="tel:911">${t.call}</a></section></div>
-    ${renderForecastPanel(beach.id)}
     <div class="zone-lower"><section class="beach-overview"><h3>${lang==='es'?'Sobre esta playa':'About this beach'}</h3><p class="beach-context">${t.unassessedLocation}</p></section>
-    <details class="beach-background"><summary>${lang==='es'?'Fuentes y revisión':'Sources and review'}</summary><p class="trust">${t.defer}</p></details>
+    <details class="beach-background sources-and-data"><summary>${lang==='es'?'Fuentes y datos':'Sources and data'}</summary>${renderSourcesData(beach.id)}<p class="trust">${t.defer}</p></details>
     <a class="btn beach-route" href="${reportHref(t.reportSubject + ": " + beach.name)}">${t.report}</a>
     </div>${sheetFoot()}</div>`;
   };
@@ -3607,10 +3693,22 @@ function installBandShoreGap(shorelines){
   map.getRenderer(maskLine).on('update',syncMask);
   syncMask();
 }
+/* UNKNOWN IS DRAWN, NOT DEFAULTED (2026-12-16). With stale or incomplete
+   weather the storm step cannot be ruled out, so the band must not look like a
+   confirmed baseline: it keeps its baseline colour (the floor of what it can
+   be) behind a thick pale dashed edge and a lighter fill. Pale, not night
+   blue: the edge has to read on satellite imagery and on the navy ground. Before this,
+   an "unknown" day drew exactly like a checked one, which let stale read as
+   calm. tools/tests/unknown-weather.test.mjs pins the difference. */
 function bandStyle(id,status){
-  const color=CGDanger.colors[CGDanger.score(id,status)-1];
-  return {color,weight:2,opacity:.85,fill:true,fillColor:color,
-    fillOpacity:bandZone?.id===id ? .70 : .55,className:'cg-danger-band'};
+  const color=CGDanger.colors[shownStatus(id,status).tone-1];
+  const selected=bandZone?.id===id;
+  // dashArray:null is load-bearing: Leaflet's setStyle merges, so a band
+  // restyled from unknown back to baseline would otherwise keep its dashes.
+  if(status==='unknown') return {color:'#FFFFFF',weight:3,opacity:.95,dashArray:'6 5',
+    fill:true,fillColor:color,fillOpacity:selected ? .5 : .32,className:'cg-danger-band'};
+  return {color,weight:2,opacity:.85,dashArray:null,fill:true,fillColor:color,
+    fillOpacity:selected ? .70 : .55,className:'cg-danger-band'};
 }
 function restyleBands(){
   if(!bandLayers.size)return;
@@ -3657,7 +3755,7 @@ function drawProvisionalTargets(){
       .on('click',()=>openBeach(z)));
   });
 }
-fetch('data/coast-bands.geojson')
+fetch('data/coast-bands.geojson?v=94')
   .then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(drawBands)
   .catch(error=>{console.warn('[cg] coast bands did not load:',error);say(T[lang].bandFailed,60000);});
@@ -3702,10 +3800,10 @@ function openPost(p){
        described something reassuring. */
     return `
     <div class="info-page rescue-page">
-    <h2 id="sheet-title" tabindex="-1">${p.name[lang]}</h2>
+    ${stationHead(p.id, p.name[lang], p.proposed)}
     ${rescueStatus(p.proposed)}
     <section class="info-section rescue-record"><h3>${lang==='es'?'Equipo reportado':'Reported equipment'}</h3>
-      ${p.proposed ? `<p>${lang==='es'?'No es una estación operativa confirmada.':'This is not a confirmed operating station.'}</p>` : `<ul class="rescue-equipment"><li>${lang==='es'?'Tubos y torpedos de rescate':'Rescue tubes & torpedoes'}</li><li>${lang==='es'?'Caja de mecate · 200 m':'Rope box · 200 m'}</li><li>${lang==='es'?'Salvavidas, chaleco y silbato':'Life ring, vest & whistle'}</li></ul><div class="rescue-schedule"><span>${lang==='es'?'Horario reportado':'Reported schedule'}</span><p>${p.hours[lang]}</p></div>`}
+      ${p.proposed ? `<p>${lang==='es'?'No es una estación operativa confirmada.':'This is not a confirmed operating station.'}</p>` : `<ul class="rescue-equipment"><li>${lang==='es'?'Tubos y torpedos de rescate':'Rescue tubes & torpedoes'}</li><li>${lang==='es'?'Caja de mecate · 200 m':'Rope box · 656 ft'}</li><li>${lang==='es'?'Salvavidas, chaleco y silbato':'Life ring, vest & whistle'}</li></ul><div class="rescue-schedule"><span>${lang==='es'?'Horario reportado':'Reported schedule'}</span><p>${p.hours[lang]}</p></div>`}
       ${!p.proposed ? `<a class="btn info-route" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.ll.join(',')}"><span>${t.route}</span>${CGSymbols.svg('next')}</a>` : ''}
     </section>
     <details class="info-details"><summary><span>${lang==='es'?'Ver fuentes y revisión':'View sources & review'}</span>${CGSymbols.svg('next')}</summary>
@@ -3716,14 +3814,15 @@ function openPost(p){
   };
   openSheet(render(), ()=>{ setSheetContent(render()); });
   flyClear(L.latLngBounds([p.ll]).pad(0.002), {maxZoom:16.5});
-  sheetAddress("p=" + localId(p.id));
+  // Shares carry the public number; the old est id stays a working alias.
+  const row = CGStations.byId(p.id);
+  sheetAddress("p=" + (CGStations.isPublic(row) ? row.n : localId(p.id)));
 }
 
 // The same status hierarchy and emergency action serve every station record.
 function rescueStatus(proposed=false){
   const es=lang==='es';
   return `<section class="info-summary rescue-status ${proposed?'info-warning':''}" aria-label="${es?'Estado de la estación':'Station status'}">
-    <span class="rescue-eyebrow">${es?'Estado de la estación':'Station status'}</span>
     <strong>${proposed?(es?'Estación propuesta':'Proposed station'):(es?'Disponibilidad sin confirmar':'Availability unconfirmed')}</strong>
     <p>${proposed?(es?'Propuesta en el mapa fuente. No indica equipo disponible.':'Proposed in the source map. Does not indicate available equipment.'):(es?'El registro no confirma equipo disponible hoy ni guardavidas presentes.':'The record does not confirm equipment is available today or lifeguards are present.')}</p>
   </section><a class="btn help-call rescue-call" href="tel:911">${T[lang].call}</a>`;
@@ -3753,11 +3852,11 @@ let hasLocations = false;
    The station's dark outline is the one the marker carries: #f39c12 alone does
    not clear 3:1 over Caribbean water. */
 const markRip = () => CGSymbols.badge("rip_current");
-const markReference = () => CGSymbols.badge("source_image");
-const markStation = () => CGSymbols.badge("rescue_station");
+const markReference = () => CGSymbols.marker("reference");
+const markStation = () => CGSymbols.marker("rescue");
 const markArea = () => CGSymbols.badge("strong_current_area");
 const markMe = () => CGSymbols.badge("me");
-const markPlaces = () => CGSymbols.badge("location");
+const markPlaces = () => CGSymbols.marker("place_other");
 
 function legendHTML(){
   const t = T[lang], o = lang === "es" ? "en" : "es", u = T[o];
@@ -3798,6 +3897,10 @@ const sourceLayerDefs = [
   ['places_other','place_other','Otros lugares','Other places','places'],
   ['access','pedestrian','Caminos y senderos','Roads and paths','access']
 ];
+/* Point layers show the exact marker the map draws for them; bands and arrows
+   are lines, not markers, and keep their own swatch. */
+const LEGEND_MARKER = {references:'reference',rescue:'rescue',medical:'medical',
+  places_stay:'place_stay',places_eat:'place_eat',places_shop:'place_shop',places_landmark:'place_landmark',places_other:'place_other'};
 const LEGEND_SECTIONS = [['safety','Seguridad costera','Coastal safety'],['places','Lugares','Places'],['access','Acceso y referencias','Access & references']];
 
 const sourceLayerState = Object.fromEntries(sourceLayerDefs.map(([id])=>[id,true]));
@@ -3823,7 +3926,7 @@ function openRipReference(ref){
         : 'The dotted line in this image represents a large rope with flotation devices. It is intended as a last point to hold for someone pulled by a rip current and marks a boundary not to swim beyond. It does not define a safe swimming area. The image does not confirm that it is installed or usable today.'}</p>
     </section>` : '';
     return `<h2 id="sheet-title" tabindex="-1">${sourceEsc(ref.name[lang])}</h2>
-      ${titleChip(CGSymbols.badge('source_image'), es?'Imagen de referencia':'Reference image')}
+      ${titleChip(CGSymbols.marker('reference'), es?'Imagen de referencia':'Reference image')}
       <figure class="rip-reference-figure">
         <a class="reference-media is-loading" aria-busy="true" style="aspect-ratio:${Number(ref.width)||4}/${Number(ref.height)||3}" href="${sourceEsc(ref.image)}" target="_blank" rel="noopener" aria-label="${es?'Abrir imagen completa':'Open full image'}"><span class="reference-image-status" role="status">${es?'Cargando imagen…':'Loading image…'}</span><img width="${Number(ref.width)||4}" height="${Number(ref.height)||3}" src="${sourceEsc(ref.image)}" alt="${sourceEsc(ref.survivor_line
           ? (es?'Imagen aérea con corrientes de resaca rojas y una línea de supervivencia punteada':'Aerial image with red rip currents and a dotted survivor line')
@@ -3848,7 +3951,7 @@ function drawRipReferences(data){
     const marker = L.marker([lat,lon], {
       title:ref.name[lang], keyboard:true, zIndexOffset:-100,
       icon:L.divIcon({className:'rip-reference-marker', iconSize:[44,44], iconAnchor:[22,22],
-        html:CGSymbols.badge('source_image')})
+        html:CGSymbols.marker('reference')})
     }).on('click',()=>openRipReference(ref));
     ripReferenceMarkers.push({marker,ref});
   });
@@ -3866,14 +3969,28 @@ const referencesReady=fetch('data/rip-reference-images.json')
   .then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(data=>{referenceImages.push(...data.features);drawRipReferences(data);})
   .catch(error=>console.warn('Rip-current reference images unavailable',error));
+/* DIRECTION B LADDER (2026-12-16). Each level repeats its colour three more
+   ways: the numeral, the pattern, and a bar that thickens with danger, so the
+   loudest row is the most dangerous with the colour gone. Each row carries
+   the instruction its level gives (Daniel, 2026-12-16). */
+function legendLadder(){
+  const es=lang==='es';
+  const t=T[lang];
+  return `<div class="legend-areas"><h4>${es?'Escala de peligro':'Danger scale'}</h4>
+    <ul class="ladder">${CGDanger.colors.map((color,i)=>`<li class="l${i+1}" style="--rating:${color}"><span class="pat" aria-hidden="true"></span><b>${i+1}</b><span>${t[CGDanger.instruction(i+1)]}</span></li>`).join('')}</ul>
+    <p class="rating-note">${es?'El número es el nivel y la instrucción lo sigue. Más fuerte significa más peligro.':'The number is the level and the instruction follows it. Louder means more danger.'}</p>
+    <p class="ladder-unknown"><span class="pat-unknown" aria-hidden="true"></span><span>${es?'Borde a trazos: clima sin confirmar. El nivel puede ser mayor.':'Dashed edge: weather unconfirmed. The level may be higher.'}</span></p>
+    <p class="lg-st">${CGSymbols.marker('rescue')}<span>${es?'Estación de rescate. Su número está en la ficha.':'Rescue station. Its number is on its card.'}</span></p>
+    <p class="rating-note">${es?'Las franjas son aproximadas.':'Danger bands are approximate.'}</p></div>`;
+}
 function legendLayerContent(){
   const es=lang==='es';
   return `${LEGEND_SECTIONS.map(([sec,esSec,enSec])=>`<section class="key-section">
       <h3 class="key-section-label">${es?esSec:enSec}</h3>
       <div class="source-layer-grid">${sourceLayerDefs.filter(d=>d[4]===sec).map(([id,icon,esName,enName])=>`<label>
       <input type="checkbox" data-source-layer="${id}" ${sourceLayerState[id]?'checked':''}>
-      ${id==='access'?'<span class="legend-road" aria-hidden="true"><svg viewBox="0 0 32 28"><path d="M3 8h26M3 20h26" stroke="#314e5b" stroke-width="4"/><path d="M3 8h26" stroke="#deedf0" stroke-width="2"/><path d="M3 20h26" stroke="#f3f6f5" stroke-width="2" stroke-dasharray="4 5"/></svg></span>':CGSymbols.badge(icon, id.startsWith('places_')?'place-badge':'')}<span>${es?esName:enName}</span></label>`).join('')}</div>
-      ${sec==='safety'?`<div class="legend-areas"><h4>${es?'Escala de peligro':'Danger scale'}</h4>${ratingScale()}<p class="rating-note">${es?'1 menor peligro · 5 mayor peligro':'1 lowest danger · 5 highest danger'}</p><p class="rating-note">${es?'Las franjas son aproximadas.':'Danger bands are approximate.'}</p></div>`:''}</section>`).join('')}
+      ${id==='access'?'<span class="legend-road" aria-hidden="true"><svg viewBox="0 0 32 28"><path d="M3 8h26M3 20h26" stroke="#314e5b" stroke-width="4"/><path d="M3 8h26" stroke="#deedf0" stroke-width="2"/><path d="M3 20h26" stroke="#f3f6f5" stroke-width="2" stroke-dasharray="4 5"/></svg></span>'+CGSymbols.marker('access'):(LEGEND_MARKER[id]?CGSymbols.marker(LEGEND_MARKER[id]):CGSymbols.badge(icon))}<span>${es?esName:enName}</span></label>`).join('')}</div>
+      ${sec==='safety'?legendLadder():''}</section>`).join('')}
     <details class="key-data"><summary><span>${es?'Ver fuentes y precisión':'View sources & accuracy'}</span>${CGSymbols.svg('next')}</summary>
       <p>${es?'Lugares y caminos: datos de OpenStreetMap; algunos lugares aún son estimados. Las flechas se ajustan a la costa GPS desde el documento original, pero no indican corrientes actuales. Los puntos de equipo aportados por AJ fueron reportados como instalados; no se verificó su disponibilidad actual. Los caminos no confirman acceso.':'Places and roads: OpenStreetMap data; some places remain estimated. Arrows follow the GPS coast from the source document, but do not show live currents. Equipment pins supplied by AJ were reported as installed; current availability was not verified. Roads do not confirm access.'} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>.</p>
     </details>`;
@@ -4006,7 +4123,7 @@ function buildPicker(){
     <button class="card unassessed" data-id="${b.id}" aria-current="false">
       ${ratingBadge(b.id)}
       <span class="beach-copy"><span class="nm">${b.name}</span>
-      <span class="beach-status">${t.unassessedStatus}</span></span>
+      <span class="beach-status">${t[instructionKey(b)]}</span></span>
       ${CGSymbols.svg('next')}
     </button>`).join("");
   document.getElementById("picker").innerHTML = cards;
@@ -4032,6 +4149,7 @@ function buildPicker(){
    instead of adding a caption above the beach list. */
 const DIST_DEFAULT = {ll:[9.65670, -82.75450], you:false};
 const DIST_OUT_OF_RANGE_M = 25000;
+const METRES_PER_MILE = 1609.344;
 let distOrigin = DIST_DEFAULT;
 function beachPoints(id){
   const z = ZONES.find(x => x.id === id) || UNASSESSED_BEACHES.find(x => x.id === id);
@@ -4046,9 +4164,17 @@ function nearestM(from, pts){
 function fmtDist(m){
   const es = lang === "es";
   if(distOrigin.you && m < 150) return es ? "Aquí" : "Here";
+  if(!es){
+    if(m < METRES_PER_MILE){
+      const feet = Math.max(100, Math.round(m / 0.3048 / 100) * 100);
+      return `${feet.toLocaleString('en-US')} ft`;
+    }
+    const miles = m / METRES_PER_MILE;
+    return `${miles < 10 ? miles.toFixed(1) : Math.round(miles)} mi`;
+  }
   if(m < 1000) return `${Math.max(50, Math.round(m / 50) * 50)} m`;
   const km = m < 10000 ? (m / 1000).toFixed(1) : String(Math.round(m / 1000));
-  return `${es ? km.replace(".", ",") : km} km`;
+  return `${km.replace(".", ",")} km`;
 }
 function renderDistances(){
   const es = lang === "es";
@@ -4252,7 +4378,7 @@ function doLocate(){
     const mapErr = lo < GEO_EAST_OF ? GEO_ACCURACY_EAST_M : GEO_ACCURACY_M;
     const shown  = Math.sqrt(acc*acc + mapErr*mapErr);
     meCircle=L.circle(ll,{radius:shown,color:"#1565c0",weight:1,fillOpacity:.14}).addTo(map);
-    meMarker=L.marker(ll,{icon:L.divIcon({className:"cg-gps-marker",iconSize:[36,36],iconAnchor:[18,18],
+    meMarker=L.marker(ll,{zIndexOffset:MARKER_Z.me,icon:L.divIcon({className:"cg-gps-marker",iconSize:[36,36],iconAnchor:[18,18],
       html:CGSymbols.svg('me')})}).addTo(map);
     meMarker.bindTooltip(lang === "es" ? "Tu ubicación GPS" : "Your GPS location");
     if(!L.latLngBounds(IMG_BOUNDS).contains(ll)){ say(t.outside,6000); map.fitBounds(IMG_BOUNDS); return; }
@@ -4317,6 +4443,7 @@ function setLang(l){
   lang=l;
   const t = T[l];
   document.documentElement.lang=l;
+  updateScale();
   updateCoastalLabels();
   document.getElementById("btn-es").setAttribute("aria-pressed",l==="es");
   document.getElementById("btn-en").setAttribute("aria-pressed",l==="en");
@@ -4352,9 +4479,9 @@ function setLang(l){
     marker.options.title = ref.name[l];
     if(marker._icon) marker._icon.title = ref.name[l];
   });
-  projectedDetail.forEach(({layer,kind,number})=>{
-    if(kind!=='medical_station')return;
-    const title=medicalStationLabel(number);
+  projectedDetail.forEach(({layer,kind,number,id})=>{
+    if(kind!=='medical_station'&&kind!=='rescue_station')return;
+    const title=kind==='rescue_station'?stationTitle(id,projectedNames.rescue_station[l==='es'?0:1]):medicalStationLabel(number);
     layer.options.title=title;
     const node=layer.getElement();
     if(node){node.title=title;node.setAttribute('aria-label',title);}
@@ -4362,7 +4489,7 @@ function setLang(l){
   if(stationsReady){
     Object.entries(postMarkers).forEach(([id, m])=>{
       const post = POSTS.find(x=>x.id === id);
-      if(post && m._icon) m._icon.alt = `${t.legendStation} ${post.n}`;
+      if(post && m._icon) m._icon.alt = stationTitle(id, t.legendStation);
     });
     scheduleMarkerLayout();
     restyleLabels();
@@ -4527,9 +4654,10 @@ function updateAccessMarkers(){
 const accessReady=fetch('data/access-points.json').then(r=>{if(!r.ok)throw new Error('Access registry unavailable');return r.json();}).then(data=>{
   accessPoints.push(...data.entries);
   for(const point of accessPoints){
-    const marker=L.marker([point.point[1],point.point[0]],{zIndexOffset:600,title:accessName(point),
+    // A place tier: rescue and medical (MARKER_Z) always sit on top.
+    const marker=L.marker([point.point[1],point.point[0]],{zIndexOffset:100,title:accessName(point),
       icon:L.divIcon({className:'access-marker',iconSize:[44,44],iconAnchor:[22,22],
-        html:`<span aria-hidden="true">${CGSymbols.svg('trailhead')}</span>`})
+        html:CGSymbols.marker('access')})
     }).addTo(sourceLayers.access).bindTooltip(()=>accessName(point),{direction:'top'}).on('click',()=>openAccess(point));
     accessMarkers.push(marker);
   }
@@ -4562,7 +4690,6 @@ function scheduleMarkerLayout(){
     const representatives=new Set(rescueGroups.map(g=>g.anchor.id));
     for(const entry of rescueEntries){
       const node=entry.id;
-      node.querySelector('.rescue-count')?.remove();
       node.classList.remove('rescue-group');node.cgRescueGroup=null;
       node.setAttribute('aria-label',lang==='es'?'Estación de rescate':'Rescue station');
     }
@@ -4570,9 +4697,9 @@ function scheduleMarkerLayout(){
       if(group.members.length<2)continue;
       const node=group.anchor.id;
       node.cgRescueGroup=group.members.map(e=>e.marker).filter(Boolean);
+      // A group is the same shield, stacked: no count badge, no digits on the
+      // map. The count is spoken, and a tap expands the group.
       node.classList.add('rescue-group');
-      const badge=document.createElement('span');badge.className='rescue-count';
-      badge.textContent=group.members.length;badge.setAttribute('aria-hidden','true');node.append(badge);
       node.setAttribute('aria-label',lang==='es'?`${group.members.length} estaciones de rescate. Ampliar`:`${group.members.length} rescue stations. Expand`);
     }
     const candidates=entries.filter(e=>!e.rescue||representatives.has(e.id));
@@ -4697,9 +4824,11 @@ function openSourceFeature(f){
   if(medical || p.kind==='rescue_station') track(medical?'medical':'rescue');
   const render=()=>{
     const es=lang==='es',rescue=p.kind==='rescue_station',place=p.kind==='location';
-    const title=place?sourcePlaceLabel(p,es):(projectedNames[p.kind]?.[es?0:1]||(es?'Anotación':'Annotation'))+(!rescue&&p.number?' '+p.number:'');
+    let title=place?sourcePlaceLabel(p,es):(projectedNames[p.kind]?.[es?0:1]||(es?'Anotación':'Annotation'))+(!rescue&&!medical&&p.number?' '+p.number:'');
+    const shared=CGStations.byId(f.id);
+    if(medical) title=medicalStationLabel(CGStations.isPublic(shared)?shared.n:'');
     const summary=rescue?(es?'Disponibilidad sin confirmar':'Availability unconfirmed'):p.kind==='rip_current'?(es?'Corriente de referencia':'Reference current'):(es?'Referencia del mapa':'Map reference');
-    return `<div class="info-page ${rescue?'rescue-page':''}"><h2 id="sheet-title" tabindex="-1">${sourceEsc(title)}</h2>
+    return `<div class="info-page ${rescue?'rescue-page':''}">${rescue?stationHead(f.id,title):`<h2 id="sheet-title" tabindex="-1">${sourceEsc(title)}</h2>`}
       ${medical?`<div class="info-summary info-neutral"><div class="info-label">${CGSymbols.svg('medical_station')}<strong>${es?'Equipo médico reportado':'Reported medical equipment'}</strong></div><p>${es?'Desfibrilador externo automático (DEA) y kit de trauma. Ubicación aproximada; acceso y disponibilidad sin confirmar.':'Automated external defibrillator (AED) and trauma kit. Approximate location; access and availability unconfirmed.'}</p></div><a class="btn help-call" href="tel:911">${T[lang].call}</a>`:rescue?rescueStatus():`<div class="info-summary ${p.kind==='rip_current'?'info-danger':'info-neutral'}"><div class="info-label">${CGSymbols.svg(place?'place_'+(p.category||'other'):'rip_current')}<strong>${summary}</strong></div><p>${sourcePopup(f,true)}</p></div>`}
       ${rescue?`<section class="info-section rescue-record"><h3>${es?'Ubicación reportada':'Reported location'}</h3><p>${sourcePopup(f,true)}</p></section>`:''}
       ${p.kind==='rip_current'?`<section class="info-section"><h3>${es?'Si te arrastra una corriente':'If a current pulls you out'}</h3><p>${T[lang].escapeRip} ${T[lang].escapeHelp}</p><a class="btn help-call" href="tel:911">${T[lang].call}</a></section>`:''}
@@ -4709,6 +4838,8 @@ function openSourceFeature(f){
       ${!place?`<p class="defer">${T[lang].defer}</p>`:''}${sheetFoot()}</div>`;
   };
   openSheet(render(),()=>setSheetContent(render()));
+  const row=CGStations.byId(f.id);
+  if(p.kind==='rescue_station'&&CGStations.isPublic(row)) sheetAddress('p='+row.n);
 }
 function openRoad(feature){
   const render=()=>{
@@ -4739,22 +4870,27 @@ function drawProjectedAnnotations(gj){
     }else{
       const symbol=kind==='location'?'place_'+(f.properties.category||'other'):kind==='unclassified_facility'?'unknown':kind;
       const [lon,lat]=g.coordinates;
-      const rescue=kind==='rescue_station', medical=kind==='medical_station', number=f.properties.number;
+      const rescue=kind==='rescue_station', medical=kind==='medical_station';
+      // Medical kit shares the public number of the station it sits beside
+      // (medical 1 is at Estación 05). Its old 1 to 4 series is retired from
+      // display so two number lines never sit side by side on the sand.
+      const number=medical?(CGStations.isPublic(CGStations.byId(f.id))?CGStations.byId(f.id).n:''):f.properties.number;
       const markerTitle=medical?medicalStationLabel(number):kind==='location'
-        ? sourcePlaceLabel(f.properties,lang==='es') : (projectedNames[kind]?.[lang==='es'?0:1]||'Annotation');
+        ? sourcePlaceLabel(f.properties,lang==='es') : rescue ? stationTitle(f.id,projectedNames[kind][lang==='es'?0:1])
+        : (projectedNames[kind]?.[lang==='es'?0:1]||'Annotation');
       const markerClass=rescue?'projected-rescue':medical?'projected-medical':kind==='location'?'projected-place':'';
       const unnumbered=rescue && f.properties.registration==='aj_google_maps_pin' && !number;
       const marker=L.marker([lat,lon],{title:markerTitle,
-        zIndexOffset:rescue?500:medical?450:0,
+        zIndexOffset:rescue?MARKER_Z.rescue:medical?MARKER_Z.medical:0,
         icon:L.divIcon({className:`projected-marker ${markerClass}${unnumbered?' aj-unnumbered':''}`,
-          iconSize:[44,44],iconAnchor:[22,22],html:CGSymbols.badge(symbol)+(!rescue&&number?`<span class="projected-number">${sourceEsc(number)}</span>`:'')})
+          iconSize:[44,44],iconAnchor:[22,22],html:CGSymbols.marker(rescue?'rescue':medical?'medical':symbol)})
       }).on('add',({target})=>target.getElement()?.setAttribute('aria-label',target.options.title))
         .on('click',()=>openSourceFeature(f));
       marker.addTo(group);
       if(f.id==='cg:place/casa-mandala'){
         marker.bindTooltip(sourceEsc(markerTitle),{permanent:true,direction:'top',offset:[0,-15],className:'cg-place-name'});
       }
-      projectedDetail.push({layer:marker,kind,number,nameOnMap:f.id==='cg:place/casa-mandala'});
+      projectedDetail.push({layer:marker,kind,number,id:f.id,nameOnMap:f.id==='cg:place/casa-mandala'});
     }
   }
   map.on('zoomend',()=>{
@@ -4810,6 +4946,36 @@ const featureReviewReady=Promise.all([
   console.warn('Full document annotations unavailable',error);
   return new Map();
 });
+let projectedFeatureMap=null;
+featureReviewReady.then(features=>{projectedFeatureMap=features;});
+
+/* ---------- STATION LINKS: ?p=13, ?p=7, ?p=est1 (2026-12-16) ----------
+   The public number line resolves first, then the permanent est1..est4
+   aliases already printed on QR codes. A number opens the detailed station
+   sheet when one exists and the source record otherwise. Synchronous once the
+   records are in, so a Back step replays without pushing a second entry.
+   Returns false when the value names no station at all. */
+function stationLinkTarget(value, features){
+  const row=CGStations.resolve(value);
+  if(!row) return null;
+  const post=POSTS.find(x=>row.ids.includes(x.id));
+  if(post) return {row,post};
+  const feature=features&&row.ids.map(id=>features.get(id)).find(Boolean);
+  return {row,feature:feature||null};
+}
+function openStationLink(value){
+  const target=stationLinkTarget(value,projectedFeatureMap);
+  if(!target) return false;
+  const show=t=>{
+    if(t.post){openPost(t.post);return;}
+    if(!t.feature){say(lang==='es'?'Estación no encontrada. Elige una playa.':'Station not found. Choose a beach.',10000);return;}
+    openSourceFeature(t.feature);
+    flyClear(L.latLngBounds([t.row.ll]).pad(0.002),{maxZoom:16.5});
+  };
+  if(target.post||projectedFeatureMap) show(target);
+  else featureReviewReady.then(features=>show(stationLinkTarget(value,features)));
+  return true;
+}
 
 const osmRoadLayers = [];
 for(const [name,z] of [['cgRoadCasing',370],['cgRoadInk',371]]){
@@ -4996,14 +5162,20 @@ fetch("data/cg-hazards.geojson")
    The experimental advisory added 2026-10-15 preserves standing restrictions
    and flags regional thunderstorm forecasts. It never grants clearance.
    See docs/handoffs/2026-10-15-live-swimming-advisory.md for policy and sources. */
-const SEA_URL = "https://marine-api.open-meteo.com/v1/marine" +
+const MARINE_BASE = "https://marine-api.open-meteo.com/v1/marine" +
   "?latitude=9.647&longitude=-82.727" +
   "&current=wave_height,wave_period,wave_direction,sea_surface_temperature,swell_wave_height,swell_wave_period,swell_wave_direction" +
   "&hourly=swell_wave_height,swell_wave_period,swell_wave_direction&timeformat=unixtime&forecast_days=2" +
   "&timezone=America%2FCosta_Rica";
+/* Two wave models, one request each, so a failure in one never blanks the
+   other (CGSea.models). MFWAM is named explicitly: it is what Open-Meteo's
+   default resolved to on 2026-12-16, and naming it keeps the label true if the
+   default ever changes. The dock summary and the 24 h panel keep reading it. */
+const SEA_URL = MARINE_BASE + "&models=meteofrance_wave";
+const GFS_URL = MARINE_BASE + "&models=ncep_gfswave025";
 const SEA_STALE_H = 3;
 const seaEl = document.getElementById("sea");
-let seaData = null, seaHourly = null, windHourly = null;
+let seaData = null, seaHourly = null, windHourly = null, seaModels = {};
 let marineFetchedAt=0, windFetchedAt=0, forecastBusy=false, forecastFailed=false, forecastAttemptAt=0;
 
 /* One land-weather model point for the region. Open-Meteo currently resolves
@@ -5032,6 +5204,10 @@ function weatherCondition(code){
 function loadingValue(value,pending){
   return pending&&value==='-'?`<span class="loading-value" role="status" aria-label="${lang==='es'?'Cargando':'Loading'}"><span aria-hidden="true">-</span></span>`:value;
 }
+function forecastReading(value,key){
+  const display = CGForecast.measure(value,key,lang);
+  return {text:CGForecast.format(display.value,'',display.digits),unit:display.unit};
+}
 function renderWeatherPanel(){
   const t = T[lang], c = weatherData;
   const valid = c && Number.isFinite(c.time) &&
@@ -5040,13 +5216,15 @@ function renderWeatherPanel(){
   const at = valid ? new Date(c.time * 1000).toLocaleTimeString(
     lang === "es" ? "es-CR" : "en-GB",
     {timeZone:"America/Costa_Rica",hour:"2-digit",minute:"2-digit"}) : "";
+  const air = forecastReading(c?.temperature_2m,'air');
+  const wind = forecastReading(c?.wind_speed_10m,'wind');
   const metric = (label, value) => `<div><span>${label}</span><strong>${loadingValue(value,forecastBusy)}</strong></div>`;
   return `<section class="sheet-weather" aria-label="${t.weatherTitle}">
     <div class="weather-head"><span class="eyebrow">${t.weatherTitle}</span>
       <span class="weather-time">${valid ? `${t.weatherModel} · ${at} CR` : t.weatherModel}</span></div>
     ${valid ? `<div class="weather-metrics">
-      ${metric(t.weatherAir, Math.round(c.temperature_2m) + "°C")}
-      ${metric(t.weatherWind, Math.round(c.wind_speed_10m) + " km/h")}
+      ${metric(t.weatherAir, air.text + air.unit)}
+      ${metric(t.weatherWind, `${wind.text} ${wind.unit}`)}
       ${metric(t.weatherHumidity, Math.round(c.relative_humidity_2m) + "%")}
     </div><p class="weather-foot">${weatherCondition(c.weather_code)} · ${t.weatherScope}
       <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>`
@@ -5081,29 +5259,70 @@ function ratingStyle(level){
   return `style="--rating:${CGDanger.colors[level-1]}"`;
 }
 function ratingColor(id,status=ratingDays()[0].status){
-  return CGDanger.colors[CGDanger.score(id,status)-1];
+  return CGDanger.colors[shownStatus(id,status).tone-1];
 }
+/* The pill keeps the level number and takes the tone. A raised pill carries a
+   stop mark so a red "2/5" cannot be misread as a level 5. */
 function ratingBadge(id,extra=''){
-  const level=CGDanger.score(id,ratingDays()[0].status);
-  return `<span class="rating-pill ${extra}" data-rating-badge="${id}" ${ratingStyle(level)} aria-label="${lang==='es'?'Nivel de peligro':'Danger level'} ${level}/5">${level}/5</span>`;
+  const status=ratingDays()[0].status, shown=shownStatus(id,status), level=shown.level, unknown=status==='unknown';
+  const es=lang==='es';
+  const label=`${shown.raised?(es?'No entres al agua. Nivel base':'Stay out of the water. Base level'):(es?'Nivel de peligro':'Danger level')} ${level}/5${unknown?(es?' o más, clima sin confirmar':' or higher, weather unconfirmed'):''}`;
+  return `<span class="rating-pill l${shown.tone}${shown.raised?' is-raised':''}${unknown?' is-unknown':''} ${extra}" data-rating-badge="${id}" ${ratingStyle(shown.tone)} aria-label="${label}">${level}/5${unknown?'<i aria-hidden="true">?</i>':''}</span>`;
 }
 function ratingScale(current){
   return `<div class="rating-scale">${CGDanger.colors.map((color,index)=>{
     const n=index+1;
-    return `<span class="rating-pill" style="--rating:${color}" ${n===current?'aria-current="true"':''}>${n}</span>`;
+    return `<span class="rating-pill l${n}" style="--rating:${color}" ${n===current?'aria-current="true"':''}>${n}</span>`;
   }).join('')}</div>`;
 }
-function ratingDetail(id){
-  const es=lang==='es', day=ratingDays()[0], base=CGDanger.beaches[id];
-  const level=CGDanger.score(id,day.status);
-  const note=day.status==='storm'
-    ? (es?`Base ${base}/5 · Tormentas previstas en la costa${base<5?' (+1)':''}.`:`Baseline ${base}/5 · Coastal thunderstorms forecast${base<5?' (+1)':''}.`)
-    : day.status==='unknown'
-      ? (es?'Nivel base · ajuste meteorológico no disponible.':'Baseline · weather adjustment unavailable.')
-      : (es?'Nivel base para esta playa.':'Baseline for this beach.');
-  return `<div class="rating-detail" ${ratingStyle(level)}>
-    <div class="rating-reading"><strong>${level}/5</strong><span>${es?'Nivel de peligro':'Danger level'}</span></div>
-    ${ratingScale(level)}<p class="rating-note">${note}</p>
+/* WHO set the instruction, said first in Fuentes y datos. The level is
+   Caribbean Guard's standing scale; nobody on the sand has signed it unless
+   `reviewed` says so. */
+function verdictSource(id){
+  const es=lang==='es', zone=ZONES.find(z=>z.id===id);
+  if(!zone?.character) return es?'Sin evaluación local de Caribbean Guard':'No local Caribbean Guard assessment';
+  const c=characterState(zone);
+  if(c.gap==='never') return es?'Guía de Caribbean Guard · sin revisión en la playa':'Caribbean Guard guidance · not reviewed on the beach';
+  return `${es?'Revisado por':'Reviewed by'} ${c.reviewed.by} · ${fmtDate(c.on)}${c.gap==='expired'?(es?' · revisión vencida':' · review expired'):''}`;
+}
+/* THE TIME, BESIDE THE VERDICT (Daniel, 2026-12-16, v4). One small line: when
+   the weather behind this verdict was last checked. Who reviewed the beach,
+   the source and the base level live in Fuentes y datos. A current guard
+   report keeps its own who and when inside Hoy en la playa. */
+function verdictProv(){
+  const es=lang==='es';
+  return windFetchedAt>0
+    ? `<p class="prov-short">${es?'Actualizado':'Updated'} ${CGForecast.clock(windFetchedAt)}</p>`
+    : `<p class="prov-short">${es?'Sin actualizar':'Not updated'}</p>`;
+}
+/* DIRECTION B LEVEL BAND (2026-12-16). Full width in the level colour, a big
+   numeral and the instruction in condensed capitals, so it reads at three
+   metres in sun. Under it a pattern edge whose thickness grows with the level:
+   the loudest mark is always the most dangerous, even when sun kills hue.
+   Text never sits on a pattern. The instruction is derived from the same
+   level (beachClass), then the lifeguard clock, so band and words never
+   disagree.
+   UNKNOWN: the numeral reads "4 o más", the band takes a dashed night border
+   and a warning says why. Stale weather never renders as a calm baseline. */
+function ratingDetail(id, when){
+  const es=lang==='es', o=es?'en':'es', day=ratingDays()[0];
+  const shown=shownStatus(id,day.status), level=shown.level, unknown=day.status==='unknown';
+  const zone=[...ZONES,...UNASSESSED_BEACHES].find(z=>z.id===id);
+  const key=zone?instructionKey(zone, when):'unassessedStatus';
+  const last=windFetchedAt>0?CGForecast.clock(windFetchedAt):'';
+  const warn=unknown?`<p class="lv-unknown" role="status"><b>${forecastBusy&&!windFetchedAt?(es?'Cargando el clima':'Loading the weather'):(es?'Clima sin confirmar':'Weather unconfirmed')}</b>
+    <span>${es?`Sin datos recientes del modelo${last?`, último ${last}`:''}. El nivel no incluye tormentas y puede ser mayor.`:`No recent model data${last?`, last ${last}`:''}. The level leaves out storms and may be higher.`}</span></p>`:'';
+  /* A raised beach (no-swimming, or a current guard report) keeps its level
+     number, labelled as the base, but the band takes the treatment of its
+     instruction and says why, so it never looks milder than its words. */
+  const why=shown.reason==='prohibited'?(es?'Prohibido nadar en esta playa':'No swimming at this beach')
+    :(es?'Reporte de guardavidas de hoy':'Today\'s lifeguard report');
+  return `<div class="lv l${shown.tone}${shown.raised?' is-prohibited':''}${unknown?' is-unknown':''}" ${ratingStyle(shown.tone)}>
+    <div class="lv-band" id="sheet-verdict">
+      <div class="lv-num"><span class="vh">${es?'Nivel de peligro':'Danger level'} </span><b>${level}</b><span>${unknown?(es?'o más':'or higher'):(es?'de 5':'of 5')}</span></div>
+      <div class="lv-ins"><p class="ins">${T[lang][key]}</p><p class="ins-en" lang="${o}">${T[o][key]}</p>${shown.raised?`<p class="lv-prohibited">${why} · ${es?`nivel base&nbsp;${level}&nbsp;de&nbsp;5`:`base level&nbsp;${level}&nbsp;of&nbsp;5`}</p>`:''}</div>
+    </div><span class="lv-edge" aria-hidden="true"></span>${warn}
+    ${zone?.post?`<p class="lv-hours">${hoursLine(zone, when)}</p>`:''}
   </div>`;
 }
 function ratingOutlook(){
@@ -5119,11 +5338,21 @@ function ratingOutlook(){
 }
 function refreshBeachRatings(){
   const status=ratingDays()[0].status;
-  const key=lang+':'+status;
+  // A guard report arriving or expiring changes what is shown, so it is part of the key.
+  const key=lang+':'+status+':'+[...ZONES,...UNASSESSED_BEACHES].map(b=>shownStatus(b.id,status).key).join();
   if(refreshBeachRatings.last===key)return;
   refreshBeachRatings.last=key;
   document.querySelectorAll('.card [data-rating-badge]').forEach(el=>{el.outerHTML=ratingBadge(el.dataset.ratingBadge);});
   document.querySelectorAll('[data-rating-detail]').forEach(el=>{el.innerHTML=ratingDetail(el.dataset.ratingDetail);});
+  document.querySelectorAll('[data-rating-prov]').forEach(el=>{el.innerHTML=verdictProv(el.dataset.ratingProv);});
+  // The instruction follows the level, so a storm or an unknown day rewrites it everywhere.
+  [...ZONES,...UNASSESSED_BEACHES].forEach(z=>{
+    const status=document.querySelector(`.card[data-id="${z.id}"] .beach-status`);
+    if(status) status.textContent=T[lang][instructionKey(z)];
+    const card=document.querySelector(`.statuscard[data-zone="${z.id}"]`);
+    if(card) card.innerHTML=statusCardInner(z);
+  });
+  restyleZones();
   document.querySelectorAll('[data-safety-rating]').forEach(el=>{
     el.style.setProperty('--rating',ratingColor(el.dataset.safetyRating,status));
   });
@@ -5132,24 +5361,219 @@ function refreshBeachRatings(){
 }
 
 function renderSea(){
-  const es=lang==='es', marine=CGForecast.current(seaData), wind=CGForecast.current(weatherData),f=CGForecast.format;
-  const gust=wind?.wind_gusts_10m;
-  const gustDetail=forecastIsReading(gust)
-    ? `<small class="summary-gust">${es?'Ráfagas hasta':'Gusts up to'} ${f(gust,'')} km/h</small>` : '';
+  const es=lang==='es', marine=CGForecast.current(seaData), wind=CGForecast.current(weatherData);
+  const gust=forecastReading(wind?.wind_gusts_10m,'gust');
+  const gustDetail=forecastIsReading(wind?.wind_gusts_10m)
+    ? `<small class="summary-gust">${es?'Ráfagas hasta':'Gusts up to'} ${gust.text} ${gust.unit}</small>` : '';
   const stormNotice=ratingDays()[0].status==='storm'
-    ? `<p class="summary-storm">${es?'Tormentas previstas en la costa. El nivel de peligro sube un punto, hasta 5.':'Coastal thunderstorms forecast. Danger ratings rise one level, up to 5.'}</p>` : '';
-  const metric=(label,value,unit,primary=false,detail='')=>`<div class="${primary?'summary-primary':''}"><span>${label}</span><strong>${loadingValue(value,forecastBusy)} <small>${unit}</small></strong>${detail}</div>`;
+    ? `<p class="summary-storm">${es?'Tormentas previstas en la costa. El nivel de peligro sube un punto, hasta 5.':'Coastal thunderstorms forecast. Danger ratings rise one level, up to 5.'}</p>`
+    : ratingDays()[0].status==='unknown'
+      ? `<p class="summary-unknown" role="status"><b>${es?'Clima sin confirmar.':'Weather unconfirmed.'}</b> ${es?'Los niveles no incluyen tormentas y pueden ser mayores.':'Levels leave out storms and may be higher.'}</p>` : '';
+  const metric=(label,{text,unit},primary=false,detail='')=>`<div class="${primary?'summary-primary':''}"><span>${label}</span><strong>${loadingValue(text,forecastBusy)} <small>${unit}</small></strong>${detail}</div>`;
   seaEl.hidden=false;
   seaEl.className='sea forecast-summary';
   seaEl.innerHTML=`<div class="forecast-current">
-    ${metric(es?'Oleaje':'Swell',f(marine?.swell_wave_height,'',1),'m',true)}
-    ${metric(es?'Viento':'Wind',f(wind?.wind_speed_10m,''),'km/h',false,gustDetail)}
+    ${metric(es?'Oleaje':'Swell',forecastReading(marine?.swell_wave_height,'swell'),true)}
+    ${metric(es?'Viento':'Wind',forecastReading(wind?.wind_speed_10m,'wind'),false,gustDetail)}
     </div><button class="forecast-open" data-forecast>${es?'Pronóstico costero · 24 horas':'Coastal forecast · 24 hours'}${CGSymbols.svg('external')}</button>${stormNotice}`;
 }
 function direction(value){return Number.isFinite(value)?seaDir(value):'-';}
+
+/* ---- THE BEACH SHEET'S MIDDLE (2026-12-16, after the BeachLens review) ----
+   Order under the level band: what a guard saw today, then the regional sea and
+   wind, then the numbered stations, then the standing safety details. A guard's
+   word outranks any model, so it sits above the numbers; the numbers are raw
+   context with no level words and no danger colours, because nobody has
+   calibrated a swell or wind threshold for this coast. Nothing in this block
+   changes a danger level. See docs/design/2026-12-16-rip-risk-hypothesis.md. */
+const SEA_FLAGS = {
+  red:{es:'roja',en:'red'}, yellow:{es:'amarilla',en:'yellow'},
+  green:{es:'verde',en:'green'}, purple:{es:'morada',en:'purple'}
+};
+function crClock(ms){ return CGForecast.clock(ms/1000); }
+function renderBeachToday(z){
+  const es=lang==='es', t=T[lang], r=CGSea.report(z.today,Date.now(),TODAY_VALID_HOURS);
+  const head=`<h3>${es?'Hoy en la playa':'Today on the beach'}</h3>`;
+  if(r.state!=='current'){
+    // An expired or malformed report never renders as today's. It says so instead.
+    return `<section class="beach-today" data-beach-today="${z.id}" aria-label="${es?'Hoy en la playa':'Today on the beach'}">${head}
+      <p class="today-empty">${es?'Sin reporte de guardavidas hoy. Si hay un guardavidas o una bandera en la playa, eso manda sobre este mapa.':'No lifeguard report today. If there is a lifeguard or a flag on the beach, that beats this map.'}</p>
+      ${r.state==='expired'?`<p class="today-old">${t.todayStale(TODAY_VALID_HOURS)}</p>`:''}</section>`;
+  }
+  const notice={'no-swim':t.todayNoSwim,care:t.todayCare,normal:t.todayNormal}[r.notice];
+  const flag=r.flag?`<p class="today-flag"><span class="flag-swatch flag-${r.flag}" aria-hidden="true"></span>${es?'Bandera en la playa':'Flag on the beach'}: ${SEA_FLAGS[r.flag][lang]}${r.flag==='green'?(es?'. Verde no quiere decir seguro.':'. Green does not mean safe.'):''}</p>`:'';
+  return `<section class="beach-today has-report" data-beach-today="${z.id}" aria-label="${es?'Hoy en la playa':'Today on the beach'}">${head}
+    <p class="today-notice">${notice}</p>
+    ${r.notice==='normal'?`<p class="today-rider">${t.todayNormalRider}</p>`:''}
+    ${r.note?.[lang]?`<p class="today-note">${sourceEsc(r.note[lang])}</p>`:''}
+    ${flag}
+    <p class="today-who">${t.todaySigned(sourceEsc(r.by),sourceEsc(r.org),`${crClock(r.at)} ${es?'hora de Costa Rica':'Costa Rica time'}`)}. ${es?'Vale hasta las':'Valid until'} ${crClock(r.expires)}.</p>
+  </section>`;
+}
+
+/* One row set per wave model, each only if fresh. A stale model is no model. */
+function seaModelRows(now){
+  return CGSea.models.map(model=>{
+    const s=seaModels[model.id];
+    return {model,rows:CGForecast.hourlyRows(CGForecast.freshHourly(s?.hourly,s?.fetchedAt,now),null,now)};
+  });
+}
+/* MAR Y VIENTO, v5 (Daniel, 2026-12-16): basic iconography. Each tile is one
+   Phosphor duotone icon, the label, the big number and at most one short
+   word. No charts, no diagrams: the 24 h detail is behind "Pronóstico costero".
+   Uncertainty without captions: disagreement is a range; stale is dashes, a
+   muted icon and one group line. */
+const SEA_WORD={
+  swell:{onshore:{es:'De frente',en:'Head-on'},side:{es:'De lado',en:'Side-on'},offshore:{es:'Desde tierra',en:'From land'}},
+  wind:{onshore:{es:'Hacia la costa',en:'Onshore'},side:{es:'Paralelo',en:'Along shore'},offshore:{es:'Desde tierra',en:'Offshore'}}
+};
+/* Rotation of an up-pointing arrow so it shows where the water or air TRAVELS,
+   with the shore along the bottom of the tile: 180 is straight at the beach. */
+const seaRot=(from,normal)=>((from-normal+180)%360+360)%360;
+function seaArrowIcon(from,normal,cls=''){
+  const rot=Number.isFinite(from)&&Number.isFinite(normal)?seaRot(from,normal):null;
+  return `<span class="sea-arrow${cls?' '+cls:''}${rot===null?' is-muted':''}"${rot===null?'':` style="transform:rotate(${rot.toFixed(0)}deg)"`} data-rot="${rot===null?'':rot.toFixed(0)}">${CGSymbols.svg('from')}</span>`;
+}
+function seaTile({key,icon,label,value,unit='',word='',flag=''}){
+  return `<div class="sea-tile${flag?' '+flag:''}" data-tile="${key}">
+    <span class="sea-tile-head"><span class="sea-tile-icon">${icon}</span><span class="sea-tile-label">${label}</span></span>
+    <strong class="sea-tile-value">${value}${unit?` <small>${unit}</small>`:''}</strong>${word?`
+    <span class="sea-tile-word">${word}</span>`:''}</div>`;
+}
+/* What the tiles were built from, for Fuentes y datos and for tests. */
+function seaState(beachId,now=Date.now()/1000){
+  const normal=CGSea.normals[beachId];
+  const per=seaModelRows(now);
+  const windFresh=CGForecast.freshHourly(windHourly,windFetchedAt,now);
+  const windRows=CGForecast.hourlyRows(null,windFresh,now);
+  const used=per.filter(p=>p.rows.some(r=>Number.isFinite(r.swell)));
+  const pending=forecastBusy&&!used.length&&!windFresh;
+  const seaTimes=used.map(p=>seaModels[p.model.id].fetchedAt);
+  const stale=!seaTimes.length&&!windFresh&&!pending;
+  const at=key=>CGSea.spread(per.map(p=>p.rows[0]?.[key]),CGSea.tolerance[key],key==='swellFrom');
+  return {normal,per,used,windFresh,windRows,pending,stale,seaTimes,
+    swell:at('swell'),period:at('period'),dir:at('swellFrom'),w0:windRows[0]||{}};
+}
+function renderSeaTiles(beachId){
+  const es=lang==='es', S=seaState(beachId), {normal,w0}=S;
+  const shown=(v,key)=>{const d=CGForecast.measure(v,key,lang);return CGForecast.format(d.value,'',d.digits);};
+  const unitOf=key=>CGForecast.measure(null,key,lang).unit;
+  const icon=kind=>CGSymbols.svg(kind);
+  const spreadTile=(key,kind,label)=>{
+    const s=S[key];
+    const value=!s.n?'-':s.disagree?`${shown(s.min,key)} ${es?'a':'to'} ${shown(s.max,key)}`:shown(s.mid,key);
+    return seaTile({key,icon:icon(kind),label,value,unit:unitOf(key),flag:!s.n?'is-empty':s.disagree?'is-disagree':''});
+  };
+  const dir=S.dir, rel=dir.n?CGSea.relation(dir.mid,normal):null;
+  const dirTile=seaTile({key:'swellFrom',icon:seaArrowIcon(rel?dir.mid:null,normal),label:es?'Dirección del oleaje':'Swell direction',
+    value:rel?SEA_WORD.swell[rel][lang]:'-',flag:!rel?'is-empty':dir.disagree?'is-disagree':''});
+  const windOk=Number.isFinite(w0.wind), windRel=windOk?CGSea.relation(w0.windFrom,normal):null;
+  const windTile=seaTile({key:'wind',icon:`${icon('wind')}${seaArrowIcon(windOk?w0.windFrom:null,normal,'is-small')}`,label:es?'Viento':'Wind',
+    value:windOk?shown(w0.wind,'wind'):'-',unit:unitOf('wind'),word:windRel?SEA_WORD.wind[windRel][lang]:'',flag:windOk?'':'is-empty'});
+  const gustOk=Number.isFinite(w0.gust);
+  const gustTile=seaTile({key:'gust',icon:icon('wind'),label:es?'Ráfagas':'Gusts',value:gustOk?shown(w0.gust,'gust'):'-',unit:unitOf('gust'),flag:gustOk?'':'is-empty'});
+  const storm=CGSea.stormSoon(S.windFresh,Date.now()/1000,3);
+  const stormTile=seaTile({key:'storm',icon:icon(storm===true?'cloud_lightning':'cloud'),label:es?'Tormenta eléctrica, próximas 3 h':'Thunderstorm, next 3 h',
+    value:storm===true?(es?'Sí':'Yes'):storm===false?(es?'No prevista':'Not forecast'):'-',flag:storm===null?'is-empty':storm?'is-storm':''});
+  const grid=[spreadTile('swell','wave',es?'Oleaje':'Swell'),spreadTile('period','period',es?'Período':'Period'),dirTile,windTile,gustTile,stormTile].join('\n      ');
+  // The one line of text this block may show: no data, said once for the group.
+  const line=S.stale?`<p class="sea-stale" role="status">${es?'Sin datos recientes':'No recent data'}</p>`
+    :S.pending?`<p class="sea-loading">${es?'Cargando':'Loading'}</p>`:'';
+  return `<section class="sea-tiles${S.stale?' is-stale':''}" data-sea-tiles="${beachId}" aria-labelledby="sea-tiles-title">
+    <h3 id="sea-tiles-title">${es?'Mar y viento':'Sea and wind'}</h3>
+    ${line}
+    <div class="sea-grid">
+      ${grid}
+    </div>
+    <button class="sea-more" type="button" data-forecast>${es?'Pronóstico costero · 24 horas':'Coastal forecast · 24 hours'}${CGSymbols.svg('next')}</button>
+  </section>`;
+}
+/* FUENTES Y DATOS: the one place for where every number came from. Models and
+   update times, base level, whether the models agree, how long a guard report
+   is valid, and what the models cannot see. Re-rendered with the tiles. */
+function renderSourcesData(id){
+  const es=lang==='es', S=seaState(id), z=[...ZONES,...UNASSESSED_BEACHES].find(b=>b.id===id);
+  const day=ratingDays()[0], base=CGDanger.beaches[id];
+  const tz=es?'hora de Costa Rica':'Costa Rica time';
+  const clock=t=>CGForecast.clock(t);
+  const shown=(v,key)=>{const d=CGForecast.measure(v,key,lang);return `${CGForecast.format(d.value,'',d.digits)} ${d.unit}`;};
+  const items=[];
+  items.push(`<b>${verdictSource(id)}</b>`);
+  if(Number.isFinite(base))items.push(day.status==='storm'
+    ?(es?`Nivel base ${base} de 5; tormentas previstas suben un nivel${base<5?'':' (ya está en 5)'}.`:`Baseline ${base} of 5; forecast thunderstorms add one level${base<5?'':' (already at 5)'}.`)
+    :day.status==='unknown'?(es?`Nivel base ${base} de 5. Clima sin confirmar: el nivel puede ser mayor.`:`Baseline ${base} of 5. Weather unconfirmed: the level may be higher.`)
+    :(es?`Nivel base ${base} de 5.`:`Baseline ${base} of 5.`));
+  // Wave models, named one by one with their time, or why they are missing.
+  const models=CGSea.models.map(m=>{
+    const s=seaModels[m.id], ok=S.used.some(p=>p.model.id===m.id);
+    return ok?`${m.name} (${clock(s.fetchedAt)})`:`${m.name} ${es?'sin datos recientes':'no recent data'}`;
+  });
+  items.push(`${es?'Oleaje':'Waves'}: ${models.join(', ')}. Open-Meteo, ${tz}.`);
+  items.push(S.windFresh?`${es?'Viento y tormentas':'Wind and storms'}: Open-Meteo (${clock(windFetchedAt)}, ${tz}).`
+    :`${es?'Viento y tormentas: sin datos recientes.':'Wind and storms: no recent data.'}`);
+  if(S.used.length){
+    const now=S.used.map(p=>`${p.model.name} ${shown(p.rows[0]?.swell,'swell')}, ${shown(p.rows[0]?.period,'period')}`).join('; ');
+    const off=['swell','period','dir'].filter(k=>S[k].disagree).map(k=>({swell:es?'oleaje':'swell',period:es?'período':'period',dir:es?'dirección':'direction'})[k]);
+    const tol=es?`margen ${CGSea.tolerance.swell} m, ${CGSea.tolerance.period} s y ${CGSea.tolerance.swellFrom}°`:`margin ${CGSea.tolerance.swell} m, ${CGSea.tolerance.period} s and ${CGSea.tolerance.swellFrom}°`;
+    items.push(S.used.length<2?(es?`Solo respondió un modelo: ${now}.`:`Only one model answered: ${now}.`)
+      :off.length?(es?`Los modelos no coinciden en ${off.join(', ')} (${tol}): ${now}. El número muestra el rango.`
+        :`The models disagree on ${off.join(', ')} (${tol}): ${now}. The number shows the range.`)
+      :(es?`Los modelos coinciden (${tol}): ${now}. Se muestra el promedio.`:`The models agree (${tol}): ${now}. The average is shown.`));
+    if(Number.isFinite(S.dir.mid))items.push(es?`Oleaje desde ${seaDir(S.dir.mid)} (${Math.round(S.dir.mid)}°); esta playa mira a ${Math.round(S.normal)}°.`:`Swell from ${seaDir(S.dir.mid)} (${Math.round(S.dir.mid)}°); this beach faces ${Math.round(S.normal)}°.`);
+  }
+  const r=z?CGSea.report(z.today,Date.now(),TODAY_VALID_HOURS):{state:'none'};
+  items.push(r.state==='current'
+    ?(es?`Reporte de guardavidas firmado a las ${crClock(r.at)}, vale hasta las ${crClock(r.expires)}.`:`Lifeguard report signed at ${crClock(r.at)}, valid until ${crClock(r.expires)}.`)
+    :(es?`Un reporte de guardavidas vale ${TODAY_VALID_HOURS} horas desde que se firma.${r.state==='expired'?' El último ya venció.':' Hoy no hay ninguno vigente.'}`
+       :`A lifeguard report is valid for ${TODAY_VALID_HOURS} hours from signing.${r.state==='expired'?' The last one has expired.':' None is current today.'}`));
+  items.push(es?'Oleaje y viento se calculan mar adentro, no en esta playa. Los modelos no miden resacas.':'Waves and wind are modelled offshore, not at this beach. The models do not measure rip currents.');
+  return `<div class="sources-data" data-sources-data="${id}"><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+}
+
+/* Numbered stations on this beach, public numbers only, with what is known of
+   their hours. Unknown hours say so; they are never guessed. */
+const STATION_BEACH={'cg:zone/playa-negra':'Playa Negra','cg:zone/salsa-brava':'Salsa Brava','cg:zone/cocles':'Cocles',
+  'cg:zone/chiquita':'Chiquita','cg:zone/punta-uva':'Punta Uva','cg:beach/playa-grande':'Playa Grande','cg:beach/manzanillo':'Manzanillo'};
+function renderBeachStations(z){
+  const es=lang==='es';
+  const rows=CGStations.rows.filter(r=>r.beach===STATION_BEACH[z.id]&&CGStations.isPublic(r));
+  const kind=r=>r.type==='medical'?(es?'Puesto médico':'Medical post'):r.type==='rescue+medical'?(es?'Rescate y puesto médico':'Rescue and medical post'):(es?'Rescate':'Rescue');
+  const hours=r=>POSTS.find(p=>r.ids.includes(p.id))?.hours[lang]||(es?'Horario sin confirmar':'Hours not confirmed');
+  return `<section class="beach-stations" aria-labelledby="beach-stations-title">
+    <h3 id="beach-stations-title">${es?'Estaciones en esta playa':'Stations on this beach'}</h3>
+    ${rows.length?`<ul>${rows.map(r=>`<li><button type="button" class="station-row" data-station-link="${r.n}">
+      ${CGSymbols.marker(r.type==='medical'?'medical':'rescue')}
+      <span class="station-row-copy"><b>${es?'Estación':'Station'} ${r.n}</b><span>${kind(r)} · ${hours(r)}</span></span>${CGSymbols.svg('next')}</button></li>`).join('')}</ul>`
+    :`<p class="stations-none">${es?'Sin estaciones con número público en esta playa todavía.':'No publicly numbered stations on this beach yet.'}</p>`}
+  </section>`;
+}
+document.addEventListener('click',event=>{
+  const link=event.target.closest('[data-station-link]');
+  if(link)openStationLink(link.dataset.stationLink);
+});
+/* Patch the open beach sheet in place when data or the clock moves: tiles go
+   stale, a report expires. Only sections whose markup changed are replaced. */
+const beachSectionHTML=new Map();
+function refreshBeachConditions(){
+  const swap=(el,html,key)=>{if(beachSectionHTML.get(key)===html&&el.isConnected)return;beachSectionHTML.set(key,html);el.outerHTML=html;};
+  sheetBody.querySelectorAll('[data-sea-tiles]').forEach(el=>swap(el,renderSeaTiles(el.dataset.seaTiles),'sea'));
+  sheetBody.querySelectorAll('[data-sources-data]').forEach(el=>swap(el,renderSourcesData(el.dataset.sourcesData),'sources'));
+  sheetBody.querySelectorAll('[data-beach-today]').forEach(el=>{
+    const z=[...ZONES,...UNASSESSED_BEACHES].find(b=>b.id===el.dataset.beachToday);
+    if(z)swap(el,renderBeachToday(z),'today');
+  });
+  const advisory=sheetBody.querySelector('.zone-detail .beach-safety .swim-advisory');
+  const id=advisory?.closest('[data-safety-rating]')?.dataset.safetyRating;
+  if(advisory&&id){
+    const open=advisory.querySelector('details')?.open;
+    advisory.outerHTML=renderSwimAdvisory(id,true,'beach');
+    const details=sheetBody.querySelector('.zone-detail .beach-safety .swim-advisory details');
+    if(details)details.open=Boolean(open);
+  }
+}
 function renderSwimAdvisory(beachId,compact=false,integrated=false){
   const es=lang==='es', beach=[...ZONES,...UNASSESSED_BEACHES].find(b=>b.id===beachId);
-  const a=CGAdvisory.evaluate({beachClass:beach?.character?.class, marine:seaData,weather:weatherData,
+  const a=CGAdvisory.evaluate({beachClass:beach?.character?beachClass(beach.id):null, marine:seaData,weather:weatherData,
     weatherHourly:windHourly,marineFetchedAt,weatherFetchedAt:windFetchedAt});
   const titles=es?{'avoid-water':'No entres al agua','lifeguard-required':'Confirma que hay guardavidas',unassessed:'Falta evaluación local','check-locally':'Consulta las condiciones en la playa'}
     :{'avoid-water':'Stay out of the water','lifeguard-required':'Confirm lifeguards are on duty',unassessed:'Local assessment needed','check-locally':'Check conditions at the beach'};
@@ -5214,9 +5638,9 @@ function renderSwimAdvisory(beachId,compact=false,integrated=false){
   </section>`;
 }
 const forecastMetrics = [
-  {key:'swell',es:'Oleaje',en:'Swell',unit:'m',digits:1},
-  {key:'wind',es:'Viento',en:'Wind',unit:'km/h',digits:0},
-  {key:'gust',es:'Ráfagas',en:'Gusts',unit:'km/h',digits:0}
+  {key:'swell',es:'Oleaje',en:'Swell'},
+  {key:'wind',es:'Viento',en:'Wind'},
+  {key:'gust',es:'Ráfagas',en:'Gusts'}
 ];
 // All three traces use one time axis and a separate zero-based scale for their units.
 const forecastPlotX = fraction => (5 + 173 * fraction).toFixed(2);
@@ -5226,16 +5650,17 @@ const forecastTimestamp = row => new Date(row.time * 1000).toISOString();
 let selectedForecastTime;
 
 function forecastMetricReading(row,metric){
-  const {key,unit,digits}=metric;
-  const value=forecastIsReading(row[key]) ? CGForecast.format(row[key],'',digits) : null;
+  const {key}=metric;
+  const {text,unit}=forecastReading(row[key],key);
+  const available=forecastIsReading(row[key]);
   const from=key==='swell'?row.swellFrom:key==='wind'?row.windFrom:null;
   const parts=[
     ...(key==='swell'&&forecastIsReading(row.period)?[CGForecast.format(row.period,' s')]:[]),
     ...(Number.isFinite(from)?[direction(from)]:[])
   ];
   return {
-    value:value===null?'-':`${value} <small>${unit}</small>`,
-    detail:value===null?(lang==='es'?'Sin datos':'No data'):parts.join(' · ')
+    value:available?`${text} <small>${unit}</small>`:'-',
+    detail:available?parts.join(' · '):(lang==='es'?'Sin datos':'No data')
   };
 }
 function renderForecastPlot(rows,metric,trend,ceiling,index,loading){
@@ -5252,11 +5677,12 @@ function renderForecastPlot(rows,metric,trend,ceiling,index,loading){
       <path class="instrument-line" d="${line}"/>`;
   }).join('');
   const cursorX=forecastPlotX(index/(rows.length-1));
-  const value=rows[index][metric.key],hasValue=forecastIsReading(value);
-  const scale=CGForecast.format(ceiling,'',metric.digits);
+  const {value,unit,digits}=CGForecast.measure(rows[index][metric.key],metric.key,lang);
+  const hasValue=forecastIsReading(value);
+  const scale=CGForecast.format(ceiling,'',digits);
   const label=lang==='es'
-    ? `${metric.es}, escala de 0 a ${scale} ${metric.unit}.${trend.missing?' Hay horas sin datos.':''}`
-    : `${metric.en}, scale from 0 to ${scale} ${metric.unit}.${trend.missing?' Some hours have no data.':''}`;
+    ? `${metric.es}, escala de 0 a ${scale} ${unit}.${trend.missing?' Hay horas sin datos.':''}`
+    : `${metric.en}, scale from 0 to ${scale} ${unit}.${trend.missing?' Some hours have no data.':''}`;
   return `<svg viewBox="0 0 216 72" role="img" aria-label="${label}" data-ceiling="${ceiling}">
     ${grid}
     ${traces}
@@ -5267,7 +5693,7 @@ function renderForecastPlot(rows,metric,trend,ceiling,index,loading){
 }
 function renderForecastInstrument(rows,loading=false){
   const es=lang==='es', index=CGForecast.hourIndex(rows,selectedForecastTime),row=rows[index],last=rows.length-1;
-  const trends=Object.fromEntries(forecastMetrics.map(({key})=>[key,CGForecast.trend(rows,key)]));
+  const trends=Object.fromEntries(forecastMetrics.map(({key})=>[key,CGForecast.trend(rows,key,lang)]));
   const windCeiling=Math.max(trends.wind?.ceiling??0,trends.gust?.ceiling??0);
   const step=(value,label,atBoundary)=>`<button type="button" data-forecast-step="${value}" aria-label="${label}"
     aria-disabled="${loading||atBoundary}" ${loading?'disabled':''}>${CGSymbols.svg('next')}</button>`;
@@ -5328,7 +5754,8 @@ function selectForecastHour(card,index){
     const cursor=plot.querySelector('.instrument-cursor'),dot=plot.querySelector('.instrument-dot');
     cursor.setAttribute('x1',cursorX);
     cursor.setAttribute('x2',cursorX);
-    const value=row[metric.key],hasValue=forecastIsReading(value);
+    const {value}=CGForecast.measure(row[metric.key],metric.key,lang);
+    const hasValue=forecastIsReading(value);
     dot.toggleAttribute('hidden',!hasValue);
     if(hasValue){
       dot.setAttribute('cx',cursorX);
@@ -5343,12 +5770,12 @@ function renderForecastPanel(beachId='',coast=false){
     CGForecast.freshHourly(windHourly,windFetchedAt,now),now);
   const available=rows.some(row=>forecastMetrics.some(metric=>forecastIsReading(row[metric.key])));
   const marine=CGForecast.current(seaData),wind=CGForecast.current(weatherData);
-  const metric=(label,value,unit,detail,primary=false)=>`<div class="${primary?'forecast-primary':'forecast-secondary'}"><span>${primary?CGSymbols.svg('forecast-swell'):''}${label}</span><strong>${loadingValue(f(value,'',unit==='m'?1:0),forecastBusy)} <small>${unit}</small></strong>${detail?`<p>${detail}</p>`:''}</div>`;
+  const metric=(label,{text,unit},detail,primary=false)=>`<div class="${primary?'forecast-primary':'forecast-secondary'}"><span>${primary?CGSymbols.svg('forecast-swell'):''}${label}</span><strong>${loadingValue(text,forecastBusy)} <small>${unit}</small></strong>${detail?`<p>${detail}</p>`:''}</div>`;
   const current=coast?`<section class="forecast-now" aria-label="${es?'Pronóstico actual':'Current forecast'}">
     <h3>${es?'Pronóstico actual':'Current forecast'}</h3><div class="forecast-now-grid">
-    ${metric(es?'Oleaje':'Swell',marine?.swell_wave_height,'m',marine?f(marine.swell_wave_period,' s')+' · '+direction(marine.swell_wave_direction):'',true)}
-    ${metric(es?'Viento':'Wind',wind?.wind_speed_10m,'km/h',wind?direction(wind.wind_direction_10m):'')}
-    ${metric(es?'Ráfagas':'Gusts',wind?.wind_gusts_10m,'km/h','')}
+    ${metric(es?'Oleaje':'Swell',forecastReading(marine?.swell_wave_height,'swell'),marine?f(marine.swell_wave_period,' s')+' · '+direction(marine.swell_wave_direction):'',true)}
+    ${metric(es?'Viento':'Wind',forecastReading(wind?.wind_speed_10m,'wind'),wind?direction(wind.wind_direction_10m):'')}
+    ${metric(es?'Ráfagas':'Gusts',forecastReading(wind?.wind_gusts_10m,'gust'),'')}
     </div></section>`:'';
   return `<section class="area-forecast ${coast?'coast-forecast':'beach-forecast'}" data-variant="${coast?'coast':'detail'}" data-beach="${sourceEsc(beachId||'')}" aria-label="${es?'Pronóstico de oleaje y viento':'Swell and wind forecast'}">
     ${current}${coast?renderSwimAdvisory(beachId,true)+ratingOutlook():''}
@@ -5366,6 +5793,7 @@ function renderForecastPanel(beachId='',coast=false){
     </section>`;
 }
 function refreshForecastPanel(){
+  refreshBeachConditions();
   const panel=sheetBody.querySelector('.area-forecast');
   // Keep the native slider in place in the middle of a drag.
   if(!panel||panel.querySelector('[data-forecast-hour]:active'))return;
@@ -5417,7 +5845,9 @@ document.addEventListener('input',event=>{
 async function refreshForecast(){
   if(forecastBusy)return;
   forecastBusy=true;forecastFailed=false;forecastAttemptAt=Date.now();renderSea();refreshForecastPanel();refreshWeatherPanel();
-  const requests=[[SEA_URL,d=>{seaData=d.current;seaHourly=d.hourly;marineFetchedAt=Date.now()/1000;}],
+  const requests=[[SEA_URL,d=>{seaData=d.current;seaHourly=d.hourly;marineFetchedAt=Date.now()/1000;
+      seaModels.meteofrance_wave={hourly:d.hourly,fetchedAt:marineFetchedAt};}],
+    [GFS_URL,d=>{seaModels.ncep_gfswave025={hourly:d.hourly,fetchedAt:Date.now()/1000};}],
     [WEATHER_URL,d=>{weatherData=d.current;windHourly=d.hourly;windFetchedAt=Date.now()/1000;}]];
   const results=await Promise.allSettled(requests.map(async([url,save])=>{
     const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});
@@ -5656,18 +6086,21 @@ renderSaved();
   if(q.toString()) history.replaceState(null, "", location.pathname);
   const z=ZONES.find(x=>localId(x.id)===q.get("z"));
   const b=UNASSESSED_BEACHES.find(x=>localId(x.id)===q.get("b"));
-  const p=POSTS.find(x=>localId(x.id)===q.get("p"));
+  const p=q.get("p");
   // Fit immediately so late startup layout updates cannot interrupt a QR flight.
   if(LOCAL_PREVIEW && q.has('review')){
     const [lat,lon]=q.get('review').split(',').map(Number);
     if(lat>=9.5 && lat<=9.8 && lon>=-83 && lon<=-82.5){
       Promise.all([geomReady,featureReviewReady]).then(([,features])=>{
-        if(features.has(q.get('mark'))) openSourceFeature(features.get(q.get('mark')));
+        const feature=features.get(q.get('mark'));
+        if(feature) openSourceFeature(feature);
         map.stop();
         const point=[lat,lon];
         flyClear(L.latLngBounds([point]),{maxZoom:TILE_BOUNDS.contains(point)?17.75:14.25});
-        L.marker([lat,lon],{interactive:false,keyboard:false,zIndexOffset:1400,
-          icon:L.divIcon({className:'review-pin',iconSize:[44,44],iconAnchor:[22,22]})}).addTo(map);
+        if(feature){
+          L.marker(point,{interactive:false,keyboard:false,zIndexOffset:1400,
+            icon:L.divIcon({className:'review-pin',iconSize:[44,44],iconAnchor:[22,22]})}).addTo(map);
+        }
       });
     }
   }
@@ -5675,7 +6108,7 @@ renderSaved();
   else if(q.has("a")){ Promise.all([geomReady,accessReady,referencesReady,signpostsReady]).then(()=>{ const point=accessPoints.find(x=>x.id===q.get("a")); if(point)openAccess(point); else say(lang==='es'?'Acceso no encontrado. Elige una playa.':'Access point not found. Choose a beach.',10000); }); }
   else if(z){ geomReady.then(()=>openBeach(z)); }
   else if(b){ geomReady.then(()=>openBeach(b)); }
-  else if(p){ setTimeout(()=>openPost(p),350); }
+  else if(p){ setTimeout(()=>{ if(!openStationLink(p)) say(lang==='es'?'Estación no encontrada. Elige una playa.':'Station not found. Choose a beach.',10000); },350); }
 
   /* The install nudge, which is what "Guarde esta página" was reaching for. It
      fires only when it is true: installing is possible, the page is not already

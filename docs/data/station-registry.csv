@@ -1,0 +1,42 @@
+﻿number,name,type,beach,lat,lon,old_id,status
+01,Estación 01 · Playa Negra,rescue,Playa Negra,9.659829,-82.774681,pdf:proposed_rescue_station/334|1.1,installed_reported
+02,Estación 02 · Playa Negra,rescue,Playa Negra,9.658682,-82.773114,pdf:rescue_station/333|1.2,installed_reported
+03,Estación 03 · Playa Negra,rescue,Playa Negra,9.657806,-82.771783,aj:rescue_station/03,installed_reported
+04,Estación 04 · Playa Negra,rescue,Playa Negra,9.656622,-82.769121,aj:rescue_station/04,installed_reported
+05,Estación 05 · Playa Negra,rescue+medical,Playa Negra,9.655148,-82.765578,pdf:rescue_station/332|1.3|cg:medical/1,installed_reported
+06,Estación 06 · Playa Negra,rescue,Playa Negra,9.654753,-82.764055,aj:rescue_station/06,installed_reported
+07,Estación 07 · Playa Negra,rescue,Playa Negra,9.654149,-82.761217,aj:rescue_station/07,installed_reported
+08,Estación 08 · Playa Negra,rescue,Playa Negra,9.654291,-82.758561,pdf:proposed_rescue_station/336|1.4,proposed
+09,Estación 09 · Salsa Brava,rescue,Salsa Brava,9.654887,-82.756581,aj:rescue_station/08,installed_reported
+10,Estación 10 · Salsa Brava,rescue,Salsa Brava,9.658933,-82.751166,pdf:proposed_rescue_station/279|2.1,proposed
+11,Estación 11 · Cocles,rescue,Cocles,9.652781,-82.739543,pdf:proposed_rescue_station/282|2.2,installed_reported
+12,Estación 12 · Cocles,rescue,Cocles,9.651622,-82.738316,aj:rescue_station/11,installed_reported
+13,Estación 13 · Cocles,rescue,Cocles,9.650193,-82.736116,pdf:rescue_station/278|2.3,installed_reported
+14,Estación 14 · Cocles,rescue,Cocles,9.648687,-82.733608,aj:rescue_station/10,installed_reported
+15,Estación 15 · Cocles,rescue,Cocles,9.646865,-82.730577,pdf:proposed_rescue_station/285|2.4,proposed
+16,Estación 16 · Cocles,rescue,Cocles,9.645165,-82.727805,pdf:rescue_station/288|2.5,shown_existing
+17,Estación 17 · Chiquita,rescue,Chiquita,9.643737,-82.725924,cg:rescue/review-03,proposed
+18,Estación 18 · Chiquita,rescue+medical,Chiquita,9.643213,-82.724614,pdf:rescue_station/290|3.1|cg:medical/2,shown_existing
+19,Estación 19 · Chiquita,rescue,Chiquita,9.644744,-82.719002,cg:station/est1|3.2,shown_existing
+20,Estación 20 · Chiquita,rescue,Chiquita,9.643779,-82.718359,cg:station/est2|3.3|cg:rescue/review-08,proposed
+21,Estación 21 · Chiquita,rescue,Chiquita,9.641954,-82.715725,pdf:proposed_rescue_station/486|3.4,proposed
+22,Estación 22 · Chiquita,medical,Chiquita,9.637925,-82.711325,cg:medical/3,medical_unconfirmed
+23,Estación 23 · Chiquita,rescue,Chiquita,9.641369,-82.710732,cg:station/est3|3.5|pdf:proposed_cg_station/275,shown_existing
+24,Estación 24 · Chiquita,rescue,Chiquita,9.640290,-82.708778,cg:station/est4|3.6,shown_existing
+25,Estación 25 · Chiquita,rescue,Chiquita,9.639999,-82.707637,pdf:proposed_rescue_station/489|4.1,proposed
+26,Estación 26 · Punta Uva,rescue,Punta Uva,9.639423,-82.704885,pdf:proposed_rescue_station/430|4.1,proposed
+27,Estación 27 · Punta Uva,rescue,Punta Uva,9.637761,-82.698996,pdf:proposed_rescue_station/317|4.2|cg:rescue/review-04,proposed
+28,Estación 28 · Punta Uva,rescue,Punta Uva,9.638353,-82.693796,pdf:proposed_rescue_station/320|4.3,proposed
+29,Estación 29 · Punta Uva,rescue,Punta Uva,9.640858,-82.690609,pdf:proposed_rescue_station/326|4.4|cg:rescue/review-05,proposed
+30,Estación 30 · Punta Uva,rescue,Punta Uva,9.641809,-82.688327,pdf:proposed_rescue_station/323|4.5,proposed
+31,Estación 31 · Playa Grande,medical,Playa Grande,9.634375,-82.684498,cg:medical/4,medical_unconfirmed
+32,Estación 32 · Playa Grande,rescue,Playa Grande,9.640257,-82.683326,cg:rescue/review-06,proposed
+33,Estación 33 · Playa Grande,rescue,Playa Grande,9.638969,-82.681838,pdf:proposed_rescue_station/309|5.1,proposed
+34,Estación 34 · Playa Grande,rescue,Playa Grande,9.637567,-82.680005,pdf:rescue_station/298|5.2,shown_existing
+35,Estación 35 · Playa Grande,rescue,Playa Grande,9.635966,-82.678099,pdf:proposed_rescue_station/292|5.3|cg:rescue/review-07,proposed
+36,Estación 36 · Playa Grande,rescue,Playa Grande,9.635659,-82.677133,pdf:proposed_rescue_station/295|5.4,proposed
+37,Estación 37 · Playa Grande,rescue,Playa Grande,9.632885,-82.671610,pdf:rescue_station/300|5.5,shown_existing
+38,Estación 38 · Manzanillo,rescue,Manzanillo,9.631610,-82.664784,pdf:rescue_station/302|5.6,shown_existing
+39,Estación 39 · Manzanillo,rescue,Manzanillo,9.632363,-82.659597,pdf:proposed_rescue_station/303|5.7,proposed
+40,Estación 40 · Manzanillo,rescue,Manzanillo,9.634229,-82.656366,pdf:proposed_rescue_station/306|5.8,proposed
+,Observación P.O. 4 · Punta Uva (Arrecife),observation,Punta Uva,,,"print map ""P.O. 4"" (text only; no coordinates in repo)",unlocated
