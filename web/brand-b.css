@@ -225,3 +225,6 @@ body .map-key,body .map-key:not(.is-open),body .map-key .key-toggle,body .map-ke
 .stations-none{margin:0;font:400 15px/1.4 var(--b-body);color:var(--b-muted)}
 @media (min-width:900px){.sea-tile-value{font-size:34px}}
 .sheet .zone-top>.beach-safety{margin-top:20px}
+/* No-swimming override: the band reads at the strength of its words. */
+.lv-prohibited{margin:10px 0 0;font:700 15px/1.25 var(--b-body);color:#fff}
+.lv.is-prohibited .lv-num>span:last-child{display:none}

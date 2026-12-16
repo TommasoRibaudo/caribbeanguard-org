@@ -44,12 +44,25 @@
      beach from 4 to 5 also lifts SOLO CON GUARDAVIDAS to NO ENTRES AL AGUA.
      Keys are the map's existing instruction keys in T. */
   const instructions = Object.freeze({1: "lower-risk", 2: "lower-risk", 3: "conditional", 4: "high-risk", 5: "no-swim"});
-  function instruction(level) {
+  /* NO-SWIMMING OVERRIDE (Daniel, 2026-12-16). A beach Caribbean Guard marks
+     as no swimming ALWAYS says NO ENTRES AL AGUA, whatever its level, storm or
+     no storm, weather known or not. The level still drives every other beach.
+     Only copy that prohibits swimming for the whole beach sets this; a caveat
+     about one channel or one tide does not (see the handoff for what was
+     checked). Each entry carries its source and the date it was set. */
+  const prohibited = Object.freeze({
+    "cg:zone/salsa-brava": Object.freeze({
+      source: "Beach facts: \"Prohibido nadar. Solo surfistas con experiencia\" / \"No swimming. Experienced surfers only\"",
+      on: "2026-12-16"
+    })
+  });
+  function instruction(level, id) {
+    if (id != null && prohibited[id]) return "no-swim";
     return instructions[level] ?? null;
   }
   function score(id, status) {
     const base = beaches[id];
     return base == null ? null : Math.min(5, base + (status === "storm" ? 1 : 0));
   }
-  root.CGDanger = Object.freeze({beaches, colors, outlook, score, instruction});
+  root.CGDanger = Object.freeze({beaches, colors, outlook, score, instruction, prohibited});
 })(globalThis);

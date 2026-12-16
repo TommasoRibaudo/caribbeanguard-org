@@ -27,7 +27,7 @@ The beach instruction is no longer stored per beach. `CGDanger.instruction(level
 
 | Beach | Level | Old instruction (stored) | New instruction (from level) |
 |---|---|---|---|
-| Puerto Viejo (salsa-brava) | 2 | NO ENTRES AL AGUA | IGUAL, TEN CUIDADO |
+| Puerto Viejo (salsa-brava) | 2 | NO ENTRES AL AGUA | IGUAL, TEN CUIDADO, then restored to NO ENTRES AL AGUA by the no-swimming override (part 4) |
 | Chiquita | 5 | REVISA ANTES DE ENTRAR | NO ENTRES AL AGUA |
 | Playa Negra | 3 | IGUAL, TEN CUIDADO | REVISA ANTES DE ENTRAR |
 | Playa Grande, Manzanillo (unassessed) | 4, 3 | Sin guía local revisada | SOLO CON GUARDAVIDAS, REVISA ANTES DE ENTRAR |
@@ -35,10 +35,29 @@ The beach instruction is no longer stored per beach. `CGDanger.instruction(level
 
 Knock-on effects for CG to review:
 - In a storm every beach also moves up one instruction (Cocles 4 to 5 now reads NO ENTRES AL AGUA, guard or not).
-- Puerto Viejo's own copy still says "Prohibido nadar. Solo surfistas con experiencia" in its safety details, under a IGUAL, TEN CUIDADO band. The text was not edited; CG should reconcile the level or the copy.
+- Superseded by part 4: Puerto Viejo's "Prohibido nadar" copy now drives a no-swimming override.
 - The swim advisory (`CGAdvisory`) reads the derived class, so Puerto Viejo no longer triggers "standing no-swim" and Chiquita now does.
 - The legend ladder now labels every row with its instruction; the note reads "El número es el nivel y la instrucción lo sigue."
 - Asset version 84 to 85, cache `cg-map-v85-level-instruction`.
+
+## No-swimming override (Daniel, 2026-12-16, part 4)
+
+A beach Caribbean Guard marks as no swimming always shows NO ENTRES AL AGUA, whatever its level, and always triggers the standing "no swimming" swim advisory. The level still drives the instruction on every other beach.
+
+- Data: `CGDanger.prohibited` in `web/danger.js`, next to the levels. Each entry carries `source` and `on`. `CGDanger.instruction(level, id)` returns `no-swim` for a flagged beach.
+- Band: the level number stays (Puerto Viejo still shows **2**). The band switches to level-5 colour, pattern and weight, and adds a line: "Prohibido nadar en esta playa · nivel 2 de 5".
+- Copy checked, every beach's why, facts and caveats in both languages, for "prohibido", "no nadar", "no apto" and their English equivalents:
+
+| Beach | Wording found | Flagged |
+|---|---|---|
+| Puerto Viejo (salsa-brava) | facts: "Prohibido nadar. Solo surfistas con experiencia" / "No swimming. Experienced surfers only" | **Yes** |
+| Punta Uva | caveat: "No entres al agua en esa punta" (the east channel only) | No: one channel, not the whole beach |
+| Chiquita | caveat: "Con marea baja esta playa no es un lugar para entrar al agua" | No: low tide only, and already level 5 |
+| Playa Negra, Cocles, Playa Grande, Manzanillo | none | No |
+
+- Still level-coloured: the dock pill (2/5) and the map band. They show the level, not the instruction. CG to decide whether a prohibited beach's map colour should change too.
+- Test: `tools/tests/prohibited-override.test.mjs` finds prohibited beaches from their own whole-beach copy, not from the flag. Under baseline, storm and unknown weather, each one must show no-swim in the band and on the dock card, a level-5 band, its level number, and the standing advisory. It fails 2 of 4 tests on `5f90da6` (12 findings: instruction, band, card and advisory). `instruction-follows-level` now expects no-swim for flagged beaches.
+- Screenshots: `m390-26` (peek), `m390-27` (full) and `m390-28` (advisory open) in `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\map\`. Asset version 87.
 
 ## Beach sheet rebuilt after the BeachLens review (2026-12-16, part 3)
 

@@ -24,6 +24,9 @@ const fn = name => slice(`function ${name}(`, '\n}\n');
 
 // The rule, stated independently of the code under test.
 const tier = level => level >= 5 ? 'no-swim' : level === 4 ? 'high-risk' : level === 3 ? 'conditional' : 'lower-risk';
+// The one exception (Daniel, 2026-12-16): a no-swimming beach always says no-swim.
+// Its own test is prohibited-override.test.mjs.
+const PROHIBITED = new Set(Object.keys(globalThis.CGDanger.prohibited || {}));
 const STATUSES = ['baseline', 'storm', 'unknown'];
 // Every key renders as itself, so the test reads the key the map chose.
 const T = new Proxy({}, {get: () => new Proxy({}, {get: (_, key) => `[${String(key)}]`})});
@@ -63,7 +66,7 @@ test('every beach under every weather status shows the instruction its level giv
     for (const beach of all) {
       const level = globalThis.CGDanger.score(beach.id, status);
       assert.ok(level >= 1 && level <= 5, `${beach.id} has a level`);
-      const expected = tier(level);
+      const expected = PROHIBITED.has(beach.id) ? 'no-swim' : tier(level);
       const sheet = shown(runInNewContext(`ratingDetail(${JSON.stringify(beach.id)}, ${NOON})`, ctx), 'ins');
       if (sheet !== expected) wrong.push(`${beach.id} ${status} level ${level}: sheet says ${sheet}, rule says ${expected}`);
       if (ctx.ZONES.includes(beach)) {
@@ -85,7 +88,7 @@ test('the rule covers every rated beach in the danger table', () => {
 });
 
 test('a storm that lifts a beach a level lifts its instruction too', () => {
-  const lifted = BEACHES.filter(id => tier(globalThis.CGDanger.score(id, 'storm')) !== tier(globalThis.CGDanger.score(id, 'baseline')));
+  const lifted = BEACHES.filter(id => !PROHIBITED.has(id) && tier(globalThis.CGDanger.score(id, 'storm')) !== tier(globalThis.CGDanger.score(id, 'baseline')));
   assert.ok(lifted.length > 0, 'at least one beach changes tier in a storm, so this test can go red');
   for (const id of lifted) {
     const at = status => shown(runInNewContext(`ratingDetail(${JSON.stringify(id)}, ${NOON})`, load(status)), 'ins');
