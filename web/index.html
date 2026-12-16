@@ -872,10 +872,10 @@
     .leaflet-bottom.leaflet-left{bottom:0;left:360px}
   }
 </style>
-<link rel="stylesheet" href="coastal.css?v=84">
-<link rel="stylesheet" href="coastal-panels.css?v=84">
-<link rel="stylesheet" href="review.css?v=84">
-<link rel="stylesheet" href="brand-b.css?v=84">
+<link rel="stylesheet" href="coastal.css?v=85">
+<link rel="stylesheet" href="coastal-panels.css?v=85">
+<link rel="stylesheet" href="review.css?v=85">
+<link rel="stylesheet" href="brand-b.css?v=85">
 </head>
 <body>
 
@@ -993,17 +993,17 @@
      AFTER Leaflet and BEFORE this file. Stroke widths, dash ratios, the 40 m end
      shoreline strokes, rip arrows and label collision live in there now, so
      the card swatch and the map read ONE table instead of two copies. -->
-<script src="geometry.js?v=84"></script>
-<script src="panel-gesture.js?v=84"></script>
-<script src="forecast.js?v=84"></script>
-<script src="advisory.js?v=84"></script>
-<script src="danger.js?v=84"></script>
-<script src="stations.js?v=84"></script>
-<script src="analytics.js?v=84" data-surface="coastal_map" data-project-token="" data-region=""></script>
+<script src="geometry.js?v=85"></script>
+<script src="panel-gesture.js?v=85"></script>
+<script src="forecast.js?v=85"></script>
+<script src="advisory.js?v=85"></script>
+<script src="danger.js?v=85"></script>
+<script src="stations.js?v=85"></script>
+<script src="analytics.js?v=85" data-surface="coastal_map" data-project-token="" data-region=""></script>
 <!-- The lifeguard post clock, in Costa Rica time whatever the phone says. -->
-<script src="lifeguard.js?v=84"></script>
-<script src="symbols.js?v=84"></script>
-<script src="signposts.js?v=84"></script>
+<script src="lifeguard.js?v=85"></script>
+<script src="symbols.js?v=85"></script>
+<script src="signposts.js?v=85"></script>
 <script>document.body.insertAdjacentHTML("afterbegin",CGSymbols.haloDefinitions);</script>
 <script>
 /* ============================================================
@@ -1077,8 +1077,11 @@ const GEO_EAST_OF = -82.699;    // longitude where confidence drops
      today      what a guard signed about  Changes in hours.   Never touches the stroke.
                 it right now.
 
-   character.class is one of four, mapped to three visual tiers in CHARACTER
-   below. Four classes because "never swim here" (Salsa Brava) and "swim only in
+   SUPERSEDED 2026-12-16: there is no stored character.class any more. The
+   instruction is derived from the danger level (CGDanger.instruction, see
+   beachClass below), on Daniel's ruling that the instruction follows the
+   level. The class names survive as instruction keys, mapped to three visual
+   tiers in CHARACTER below. Four classes because "never swim here" (Salsa Brava) and "swim only in
    front of the guard post" (Cocles) are different instructions, and one word for
    both is the same flattening this split exists to undo. Three tiers because the
    stroke vocabulary's brightness ladder only works with three.
@@ -1124,13 +1127,16 @@ const GEO_EAST_OF = -82.699;    // longitude where confidence drops
 const CHARACTER_VALID_DAYS = 365;
 const TODAY_VALID_HOURS    = 12;
 
+/* No `class` field per beach (removed 2026-12-16, changed by Daniel): the
+   instruction follows the level. What moved, for Caribbean Guard to see:
+   Puerto Viejo (level 2) was NO ENTRES AL AGUA, now IGUAL, TEN CUIDADO;
+   Chiquita (level 5) was REVISA ANTES DE ENTRAR, now NO ENTRES AL AGUA. */
 const ZONES = [
   {
     id:"cg:zone/playa-negra",
     name:{es:"Playa Negra", en:"Playa Negra"},
     sub:{es:"Puerto Viejo oeste", en:"West of Puerto Viejo"},
     character:{
-      class:"lower-risk",
       authored:"desk", reviewed:null,
       why:{es:"Fondo de arena, pendiente suave y poca corriente. Sin arrecife cerca de la orilla.",
            en:"Sand bottom, gentle slope and little current. No reef near the shore."},
@@ -1176,7 +1182,6 @@ const ZONES = [
     name:{es:"Puerto Viejo", en:"Puerto Viejo"},
     sub:{es:"Sector Salsa Brava", en:"Salsa Brava section"},
     character:{
-      class:"no-swim",
       authored:"desk", reviewed:null,
       why:{es:"Ola de arrecife sobre coral vivo, a menos de 1 m bajo la superficie. Corta y golpea aunque el mar se vea en calma.",
            en:"Reef break over live coral, less than 3.3 ft below the surface. It cuts and it hits, even when the sea looks calm."},
@@ -1207,7 +1212,6 @@ const ZONES = [
     name:{es:"Playa Cocles", en:"Playa Cocles"},
     sub:{es:"Corrientes de resaca frecuentes", en:"Frequent rip currents"},
     character:{
-      class:"high-risk",
       authored:"desk", reviewed:null,
       why:{es:"La playa con más rescates de esta costa. Los bancos de arena cambian y generan corrientes que salen mar adentro sin aviso.",
            en:"The beach with the most rescues on this coast. Shifting sandbars create currents that pull straight out with no warning."},
@@ -1254,7 +1258,6 @@ const ZONES = [
     name:{es:"Playa Chiquita", en:"Playa Chiquita"},
     sub:{es:"Depende de la marea", en:"Depends on the tide"},
     character:{
-      class:"conditional",
       authored:"desk", reviewed:null,
       why:{es:"Piscinas de arrecife protegidas con marea alta, cortantes y resbalosas con marea baja.",
            en:"Sheltered reef pools at high tide, sharp and slippery at low tide."},
@@ -1287,7 +1290,6 @@ const ZONES = [
     name:{es:"Punta Uva", en:"Punta Uva"},
     sub:{es:"Bahía protegida por arrecife", en:"Reef protected bay"},
     character:{
-      class:"lower-risk",
       authored:"desk", reviewed:null,
       why:{es:"El arrecife exterior rompe el oleaje antes de la orilla. Agua tranquila y entrada de arena.",
            en:"The outer reef breaks the swell before it reaches the shore. Calm water and a sand entry."},
@@ -1409,7 +1411,7 @@ const CHARACTER = {
   "conditional": {tier:"moderate"},
   "lower-risk":  {tier:"low"}
 };
-const tierOf = z => CHARACTER[z.character.class].tier;
+const tierOf = z => CHARACTER[beachClass(z.id)].tier;
 
 /* The local part of a namespaced id, which is what the QR deep links carry. */
 const localId = id => id.slice(id.indexOf("/") + 1);
@@ -2036,8 +2038,16 @@ function provenance(rec, inline){
    open access point sheet in
    place, only when the on duty state has actually flipped, so a reader's
    scroll position and focus are never disturbed by a repaint. */
+/* ONE SOURCE OF TRUTH (Daniel, 2026-12-16): the instruction follows the
+   effective danger level, baseline plus the storm step. On an unknown weather
+   day it follows the base level, and the band's "o más" and dashed edge say it
+   may be higher. The lifeguard clock still turns SOLO CON GUARDAVIDAS into
+   offDuty while the post is closed. */
+function beachClass(id, status = ratingDays()[0].status){
+  return CGDanger.instruction(CGDanger.score(id, status));
+}
 function instructionKey(z, when){
-  return CGLifeguard.instructionKey(z.character.class, z.post, when);
+  return CGLifeguard.instructionKey(beachClass(z.id), z.post, when);
 }
 function hoursLine(z, when){
   const p = z.post;
@@ -3492,7 +3502,8 @@ function openZone(z){
   clearAccessPath();
   const render = ()=>{
     const t = T[lang], c = z.character;
-    const rider = c.class === "lower-risk"
+    const cls = beachClass(z.id);
+    const rider = cls === "lower-risk"
       ? `<p class="caveat">${t.charLowerRiskRider}</p>` : "";
     const caveats = (c.caveats || [])
       .map(cv=>`<p class="caveat">${cv[lang]}</p>`).join("");
@@ -3505,7 +3516,7 @@ function openZone(z){
         <div class="lv-wrap" data-rating-detail="${z.id}">${ratingDetail(z.id)}</div>
         <h2 id="sheet-title" tabindex="-1">${z.name[lang]}</h2>
         <p class="prov" data-rating-prov="${z.id}">${verdictProv(z.id)}</p>
-        <section class="beach-safety ${tierOf(z)}${c.class==='no-swim'?' no-swim':''}" data-safety-rating="${z.id}" style="--rating:${ratingColor(z.id)}" aria-label="${lang==='es'?'Seguridad en la playa':'Beach safety'}">${c.class==='lower-risk'&&z.id!=='cg:zone/playa-negra'?`<p class="beach-caution">${lang==='es'?'Menor riesgo no significa que sea seguro.':'Lower risk does not mean safe.'}</p>`:''}${caveats}${renderSwimAdvisory(z.id,true,'beach')}</section>
+        <section class="beach-safety ${tierOf(z)}${cls==='no-swim'?' no-swim':''}" data-safety-rating="${z.id}" style="--rating:${ratingColor(z.id)}" aria-label="${lang==='es'?'Seguridad en la playa':'Beach safety'}">${cls==='lower-risk'&&z.id!=='cg:zone/playa-negra'?`<p class="beach-caution">${lang==='es'?'Menor riesgo no significa que sea seguro.':'Lower risk does not mean safe.'}</p>`:''}${caveats}${renderSwimAdvisory(z.id,true,'beach')}</section>
         <section class="beach-help" aria-labelledby="beach-help-title">
           <h3 id="beach-help-title">${lang==='es'?'Si te arrastra una corriente':'If a current pulls you out'}</h3>
           <p class="escape">${t.escapeRip}</p>
@@ -3709,7 +3720,7 @@ function drawProvisionalTargets(){
       .on('click',()=>openBeach(z)));
   });
 }
-fetch('data/coast-bands.geojson?v=84')
+fetch('data/coast-bands.geojson?v=85')
   .then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(drawBands)
   .catch(error=>{console.warn('[cg] coast bands did not load:',error);say(T[lang].bandFailed,60000);});
@@ -3921,14 +3932,14 @@ const referencesReady=fetch('data/rip-reference-images.json')
   .catch(error=>console.warn('Rip-current reference images unavailable',error));
 /* DIRECTION B LADDER (2026-12-16). Each level repeats its colour three more
    ways: the numeral, the pattern, and a bar that thickens with danger, so the
-   loudest row is the most dangerous with the colour gone. Only the ends carry
-   words: the level is not an instruction, each beach's own instruction is. */
+   loudest row is the most dangerous with the colour gone. Each row carries
+   the instruction its level gives (Daniel, 2026-12-16). */
 function legendLadder(){
   const es=lang==='es';
-  const ends={1:es?'Menor peligro':'Lowest danger',5:es?'Mayor peligro':'Highest danger'};
+  const t=T[lang];
   return `<div class="legend-areas"><h4>${es?'Escala de peligro':'Danger scale'}</h4>
-    <ul class="ladder">${CGDanger.colors.map((color,i)=>`<li class="l${i+1}" style="--rating:${color}"><span class="pat" aria-hidden="true"></span><b>${i+1}</b><span>${ends[i+1]||''}</span></li>`).join('')}</ul>
-    <p class="rating-note">${es?'El número es el nivel. La instrucción de cada playa manda. Más fuerte significa más peligro.':'The number is the level. Each beach\'s instruction rules. Louder means more danger.'}</p>
+    <ul class="ladder">${CGDanger.colors.map((color,i)=>`<li class="l${i+1}" style="--rating:${color}"><span class="pat" aria-hidden="true"></span><b>${i+1}</b><span>${t[CGDanger.instruction(i+1)]}</span></li>`).join('')}</ul>
+    <p class="rating-note">${es?'El número es el nivel y la instrucción lo sigue. Más fuerte significa más peligro.':'The number is the level and the instruction follows it. Louder means more danger.'}</p>
     <p class="ladder-unknown"><span class="pat-unknown" aria-hidden="true"></span><span>${es?'Borde a trazos: clima sin confirmar. El nivel puede ser mayor.':'Dashed edge: weather unconfirmed. The level may be higher.'}</span></p>
     <p class="lg-st"><span class="pennant has-num" aria-hidden="true"><b>19</b></span><span>${es?'Estación de rescate con su número':'Rescue station and its number'}</span></p>
     <p class="rating-note">${es?'Las franjas son aproximadas.':'Danger bands are approximate.'}</p></div>`;
@@ -4073,7 +4084,7 @@ function buildPicker(){
     <button class="card unassessed" data-id="${b.id}" aria-current="false">
       ${ratingBadge(b.id)}
       <span class="beach-copy"><span class="nm">${b.name}</span>
-      <span class="beach-status">${t.unassessedStatus}</span></span>
+      <span class="beach-status">${t[instructionKey(b)]}</span></span>
       ${CGSymbols.svg('next')}
     </button>`).join("");
   document.getElementById("picker").innerHTML = cards;
@@ -5241,16 +5252,16 @@ function verdictProv(id){
    numeral and the instruction in condensed capitals, so it reads at three
    metres in sun. Under it a pattern edge whose thickness grows with the level:
    the loudest mark is always the most dangerous, even when sun kills hue.
-   Text never sits on a pattern. The instruction is this beach's own (character
-   class and the lifeguard clock); the numeral is the danger level. They are
-   separate axes and both are shown.
+   Text never sits on a pattern. The instruction is derived from the same
+   level (beachClass), then the lifeguard clock, so band and words never
+   disagree.
    UNKNOWN: the numeral reads "4 o más", the band takes a dashed night border
    and a warning says why. Stale weather never renders as a calm baseline. */
 function ratingDetail(id, when){
   const es=lang==='es', o=es?'en':'es', day=ratingDays()[0];
   const level=CGDanger.score(id,day.status), unknown=day.status==='unknown';
-  const zone=ZONES.find(z=>z.id===id);
-  const key=zone?.character?instructionKey(zone, when):'unassessedStatus';
+  const zone=[...ZONES,...UNASSESSED_BEACHES].find(z=>z.id===id);
+  const key=zone?instructionKey(zone, when):'unassessedStatus';
   const last=windFetchedAt>0?CGForecast.clock(windFetchedAt):'';
   const warn=unknown?`<p class="lv-unknown" role="status"><b>${forecastBusy&&!windFetchedAt?(es?'Cargando el clima':'Loading the weather'):(es?'Clima sin confirmar':'Weather unconfirmed')}</b>
     <span>${es?`Sin datos recientes del modelo${last?`, último ${last}`:''}. El nivel no incluye tormentas y puede ser mayor.`:`No recent model data${last?`, last ${last}`:''}. The level leaves out storms and may be higher.`}</span></p>`:'';
@@ -5281,6 +5292,14 @@ function refreshBeachRatings(){
   document.querySelectorAll('.card [data-rating-badge]').forEach(el=>{el.outerHTML=ratingBadge(el.dataset.ratingBadge);});
   document.querySelectorAll('[data-rating-detail]').forEach(el=>{el.innerHTML=ratingDetail(el.dataset.ratingDetail);});
   document.querySelectorAll('[data-rating-prov]').forEach(el=>{el.innerHTML=verdictProv(el.dataset.ratingProv);});
+  // The instruction follows the level, so a storm or an unknown day rewrites it everywhere.
+  [...ZONES,...UNASSESSED_BEACHES].forEach(z=>{
+    const status=document.querySelector(`.card[data-id="${z.id}"] .beach-status`);
+    if(status) status.textContent=T[lang][instructionKey(z)];
+    const card=document.querySelector(`.statuscard[data-zone="${z.id}"]`);
+    if(card) card.innerHTML=statusCardInner(z);
+  });
+  restyleZones();
   document.querySelectorAll('[data-safety-rating]').forEach(el=>{
     el.style.setProperty('--rating',ratingColor(el.dataset.safetyRating,status));
   });
@@ -5308,7 +5327,7 @@ function renderSea(){
 function direction(value){return Number.isFinite(value)?seaDir(value):'-';}
 function renderSwimAdvisory(beachId,compact=false,integrated=false){
   const es=lang==='es', beach=[...ZONES,...UNASSESSED_BEACHES].find(b=>b.id===beachId);
-  const a=CGAdvisory.evaluate({beachClass:beach?.character?.class, marine:seaData,weather:weatherData,
+  const a=CGAdvisory.evaluate({beachClass:beach?.character?beachClass(beach.id):null, marine:seaData,weather:weatherData,
     weatherHourly:windHourly,marineFetchedAt,weatherFetchedAt:windFetchedAt});
   const titles=es?{'avoid-water':'No entres al agua','lifeguard-required':'Confirma que hay guardavidas',unassessed:'Falta evaluación local','check-locally':'Consulta las condiciones en la playa'}
     :{'avoid-water':'Stay out of the water','lifeguard-required':'Confirm lifeguards are on duty',unassessed:'Local assessment needed','check-locally':'Check conditions at the beach'};

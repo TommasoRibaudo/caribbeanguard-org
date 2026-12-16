@@ -9,6 +9,7 @@ import {runInNewContext} from 'node:vm';
 
 await import('../../web/danger.js');
 await import('../../web/forecast.js');
+await import('../../web/lifeguard.js');
 const html = readFileSync(new URL('../../web/index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const mapFunction = name => {
   const start = html.indexOf(`function ${name}(`);
@@ -24,8 +25,8 @@ function context(status, extra = {}) {
   return {
     lang: 'es', T, CGDanger: globalThis.CGDanger, CGForecast: globalThis.CGForecast,
     ratingDays: () => [{status}, {status}], bandZone: null,
-    ZONES: [{id: ID, character: {class: 'high-risk'}}],
-    instructionKey: z => z.character.class, hoursLine: () => '',
+    ZONES: [{id: ID, character: {}}], UNASSESSED_BEACHES: [], CGLifeguard: globalThis.CGLifeguard,
+    hoursLine: () => '',
     windFetchedAt: status === 'unknown' ? 0 : 1765900000, forecastBusy: false,
     ratingStyle: level => `style="--rating:${globalThis.CGDanger.colors[level - 1]}"`,
     ...extra
@@ -47,7 +48,7 @@ test('an unknown day draws a different band from a checked baseline day', () => 
 });
 
 test('the beach card says the weather is unconfirmed and the level may be higher', () => {
-  const card = status => run(['ratingDetail'], `ratingDetail(${JSON.stringify(ID)})`, context(status));
+  const card = status => run(['beachClass', 'instructionKey', 'ratingDetail'], `ratingDetail(${JSON.stringify(ID)})`, context(status));
   const known = card('baseline'), unknown = card('unknown');
   assert.notEqual(unknown, known);
   assert.match(unknown, /class="lv l4 is-unknown"/);

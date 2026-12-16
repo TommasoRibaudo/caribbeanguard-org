@@ -39,9 +39,17 @@
       return {time, status: storm ? "storm" : complete ? "baseline" : "unknown"};
     });
   }
+  /* THE INSTRUCTION FOLLOWS THE LEVEL (Daniel, 2026-12-16). One source of
+     truth: the effective level picks the instruction, so a storm that lifts a
+     beach from 4 to 5 also lifts SOLO CON GUARDAVIDAS to NO ENTRES AL AGUA.
+     Keys are the map's existing instruction keys in T. */
+  const instructions = Object.freeze({1: "lower-risk", 2: "lower-risk", 3: "conditional", 4: "high-risk", 5: "no-swim"});
+  function instruction(level) {
+    return instructions[level] ?? null;
+  }
   function score(id, status) {
     const base = beaches[id];
     return base == null ? null : Math.min(5, base + (status === "storm" ? 1 : 0));
   }
-  root.CGDanger = Object.freeze({beaches, colors, outlook, score});
+  root.CGDanger = Object.freeze({beaches, colors, outlook, score, instruction});
 })(globalThis);
