@@ -1,0 +1,51 @@
+# 2026-12-16 · Brand Direction B on the map, public station numbers, unknown weather
+
+Branch `feat/brand-b-map`, based on `cca4c96` (draft PR #7 redlines). Local commits only; nothing pushed or deployed.
+
+## What changed
+
+- **Direction B, "Cartel de playa"** (Daniel's pick, 2026-12-16), from the Direction B half of the brand board.
+  - Type: Barlow (reading) and Barlow Condensed 700/800 (instructions, numerals, station numbers), vendored in `web/fonts/` with `OFL-barlow.txt`. They replace Source Sans 3 and Zilla Slab on the map. Poppins was already unused by the map; its files are untouched.
+  - Tokens: night `#0D1F2D`, sand `#F3EBDC`, surface `#FFFDF8`, muted `#46525C`, focus `#0B6E99`, 4 to 6 px corners. They live in `web/brand-b.css`, loaded last, which re-points the older `--ink/--paper/--muted` tokens.
+  - Beach status card: full-width level band (numeral, "de 5", instruction in condensed capitals, other-language line), then a pattern edge that thickens with level (4/6/9/14/20 px, plain/dots/rules/diagonal/cross-hatch). Under it are the beach name and who and when ("Guía de Caribbean Guard · sin revisión en la playa" / "clima revisado HH:MM hora de Costa Rica (Open-Meteo)"). The old statuscard and its "Guía local" eyebrow are gone from the beach sheet.
+  - Station marker: a numbered night pennant with a sand halo. It shows the number from zoom 15; farther out, or with no public number, it shows the lifebuoy.
+  - Station card: a night head with a white pennant, "Estación 19 / Chiquita" and a kind line. The "Estado de la estación" eyebrow is removed. The 911 button is the night primary.
+  - Legend: the five-pill scale is replaced by the weighted ladder (numeral, pattern, bar). It also shows the dashed "clima sin confirmar" swatch and the pennant.
+  - Dock: B headings ("Playas" is a heading now, not an eyebrow), sand forecast box, square pills.
+- **Public station numbering.** `docs/data/station-registry.csv` is the partner registry (40 rows). `node tools/build_station_registry.mjs` generates `web/stations.js` (`CGStations`). Pins, sheet titles, marker labels and share links show "Estación NN · Beach" for `installed_reported` and `shown_existing` only. Proposed and unconfirmed places keep their number in the registry and show none. Both `?p=` routers go through `openStationLink()`: `?p=13`, `?p=7`, `?p=est1..est4` all open. Medical pins carry their station's number (medical 1 is 05, medical 2 is 18). The old 1 to 4 medical series is no longer displayed.
+- **Bug fix: unknown weather drew as baseline.** When `CGDanger.outlook()` returns `unknown` (stale over 3 h, incomplete, or not yet loaded), the map now shows it:
+  - Bands get a pale dashed edge and a lighter fill.
+  - The card reads "4 o más", with a dashed frame and a night "CLIMA SIN CONFIRMAR" strip.
+  - Map and list pills are dashed with "?".
+  - The dock shows a map-wide notice.
+  - Unknown keeps the baseline colour as its floor and never a calmer one.
+- Asset version 83 to 84, cache `cg-map-v84-brand-b`. The service worker precaches the new CSS, JS and five fonts.
+
+## Why
+
+- Daniel approved **public station numbers today (2026-12-16). This supersedes AJ's 2026-11-04 request** for no public numbering. The code comment beside `POSTS` records it.
+- Daniel's rule: stale defaults to unknown, never safe, and a missing state is a visible warning, not a blank. Before this, an unknown day was pixel-identical to a checked one.
+
+## How to verify
+
+- `npm run check:map`: PASS.
+- `node --test tools/tests/`: 113/113 pass. This includes `station-numbering.test.mjs` (every old alias resolves and opens something on the map, every registry id exists in the data, and stations.js matches the CSV) and `unknown-weather.test.mjs`.
+- Mutation proof: run against `cca4c96`'s `index.html`, `unknown-weather` fails with "unknown must not render as baseline".
+- `npm run dev:map`, then http://127.0.0.1:5174/. Try `?z=cocles`, `?p=13`, `?p=est2`, and the Leyenda.
+- To see unknown, block `api.open-meteo.com` and `marine-api.open-meteo.com` in devtools.
+- Screenshots at 390x844 and 1440x900 are in `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\map\`. They were taken with the service worker blocked and the cache busted.
+
+## What's left
+
+- **Level and instruction disagree on 2 of 7 beaches.** Puerto Viejo (salsa-brava) is level 2 with NO ENTRES AL AGUA. Chiquita is level 5 with REVISA ANTES DE ENTRAR. B pairs one instruction per level; the map keeps them as separate axes and shows both. Daniel or AJ should settle the data.
+- The board writes "TEN CUIDADO IGUAL"; the map keeps "IGUAL, TEN CUIDADO", the 2026-09-17 local-word-order fix (hat 2). Confirm which one wins.
+- The sheet has two stops (peek, full) by design (`sheetStop` folds `half` into `full`). The dock has min, rest and full. No third sheet stop was added.
+- Registry beach names are used verbatim ("Salsa Brava", "Chiquita"), while the map calls the zone "Puerto Viejo". Align them in the CSV if wanted.
+- Satellite tiles do not load in local dev (navy ground in the screenshots), so pennant and dash legibility on real imagery is unverified. Check it on a phone in sun.
+- The top bar is only re-cornered and re-typed. The B app bar (night bar, white logo plate) was not built.
+- `site/` was not touched. The website still uses Direction A type.
+- Pre-existing and unrelated: `python -m pytest tools/tests` has 2 failures in `test_coastline.py` (`osm_coastline.remove_offset_loops` is missing at `cca4c96`).
+
+## Files touched
+
+`web/index.html`, `web/brand-b.css` (new), `web/stations.js` (new, generated), `web/sw.js`, `web/coastal.css`, `web/coastal-panels.css`, `web/fonts/Barlow*.woff2` + `OFL-barlow.txt` (new), `docs/data/station-registry.csv` (new), `tools/build_station_registry.mjs` (new), `tools/tests/station-numbering.test.mjs` (new), `tools/tests/unknown-weather.test.mjs` (new), `tools/tests/beach-labels.test.mjs` and `tools/tests/legend-map-continuity.test.mjs` (harness stubs for the new helpers).
