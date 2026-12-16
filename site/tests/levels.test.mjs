@@ -73,8 +73,12 @@ test('every listed beach has its detail block in the map copy, so the copy check
   assert.match(beachCopy(mapHtml,PV),/Prohibido nadar/);
 });
 
+// The map file may already export the flag and the rule. Strip both so the
+// fallback and injection tests start from a map that exports neither.
+const bare=dangerSource.replace(/\binstruction\b/g,'instructionUnused').replace(/\bprohibited\b/g,'prohibitedUnused');
+
 test('fails closed on the copy when the map exports no flag, and only the copy drives it',()=>{
-  const plain=loadDanger(dangerSource.replace(/\binstruction\b/g,'instructionUnused'));
+  const plain=loadDanger(bare);
   assert.equal(baseLevel(plain,PV,mapHtml).key,'no-swim');
   const scrubbed=beachCopy(mapHtml,PV).replace(/Prohibido nadar\.?/g,'').replace(/No swimming\.?/g,'').replace(/class:"no-swim"/,'class:"lower-risk"');
   const edited=mapHtml.replace(beachCopy(mapHtml,PV),scrubbed);
@@ -83,11 +87,11 @@ test('fails closed on the copy when the map exports no flag, and only the copy d
 });
 
 test('a prohibited flag or rule exported by the map is honoured without the copy',()=>{
-  const flagged=dangerSource.replace('root.CGDanger = Object.freeze({','const prohibited = Object.freeze({"cg:zone/salsa-brava": true});\n  root.CGDanger = Object.freeze({prohibited, ');
+  const flagged=bare.replace('root.CGDanger = Object.freeze({','const prohibited = Object.freeze({"cg:zone/salsa-brava": true});\n  root.CGDanger = Object.freeze({prohibited, ');
   assert.equal(baseLevel(loadDanger(flagged),PV).key,'no-swim');
-  const asSet=dangerSource.replace('root.CGDanger = Object.freeze({','const prohibited = new Set(["cg:zone/salsa-brava"]);\n  root.CGDanger = Object.freeze({prohibited, ');
+  const asSet=bare.replace('root.CGDanger = Object.freeze({','const prohibited = new Set(["cg:zone/salsa-brava"]);\n  root.CGDanger = Object.freeze({prohibited, ');
   assert.equal(baseLevel(loadDanger(asSet),PV).treatment,5);
-  const ruled=dangerSource.replace('root.CGDanger = Object.freeze({','const instruction = (level, id) => id === "cg:zone/salsa-brava" ? "no-swim" : null;\n  root.CGDanger = Object.freeze({instruction, ');
+  const ruled=bare.replace('root.CGDanger = Object.freeze({','const instruction = (level, id) => id === "cg:zone/salsa-brava" ? "no-swim" : null;\n  root.CGDanger = Object.freeze({instruction, ');
   assert.equal(baseLevel(loadDanger(ruled),PV).key,'no-swim');
   assert.equal(baseLevel(loadDanger(ruled),'cg:zone/punta-uva').key,'lower-risk');
 });

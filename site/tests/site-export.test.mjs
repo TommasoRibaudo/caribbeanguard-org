@@ -106,7 +106,11 @@ test('Puerto Viejo, marked no-swimming, renders NO ENTRES AL AGUA with the level
   assert.equal(card.length, 1);
   assert.equal(card.find('.lv-ins .ins').text().trim(), 'NO ENTRES AL AGUA');
   assert.ok(card.find('.lv').hasClass('l5') && card.find('.lv').hasClass('is-prohibited'));
-  assert.match(card.find('.lv').attr('style'), /--rating:\s*#ad2439/i);
+  // The band must use whatever the map currently defines as level 5, not a pinned hex.
+  const dangerJs = readFileSync(fileURLToPath(new URL('../../web/danger.js', import.meta.url)), 'utf8');
+  const level5 = dangerJs.match(/colors\s*=\s*Object\.freeze\(\[([^\]]+)\]/)[1].match(/#[0-9a-f]{6}/gi)[4];
+  const rating = card.find('.lv').attr('style').match(/--rating:\s*(#[0-9a-f]{6})/i)[1];
+  assert.equal(rating.toLowerCase(), level5.toLowerCase());
   assert.match(card.find('.beach-card-head small').text(), /Prohibido nadar/);
 });
 
