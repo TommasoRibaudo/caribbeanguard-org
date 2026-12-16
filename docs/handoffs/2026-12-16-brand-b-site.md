@@ -5,7 +5,7 @@ Branch `feat/brand-b-site`, based on `cca4c96` (draft PR #7). Local commits only
 ## What changed
 
 - **Type.** Barlow (400, 500, 600) for reading and actions, Barlow Condensed (700, 800) for titles and figures. Self-hosted through `next/font/local`; SIL OFL in `site/src/app/fonts/OFL-barlow.txt`. Zilla Slab and Source Sans 3 are removed from the website (the map in `web/` still ships its own copies).
-- **Colour tokens** at the top of `site/src/app/globals.css`: `--cg-night #0D1F2D` (text, bands, main button), `--cg-page #FFFFFF` (page; was `--cg-sand #F3EBDC` before the third pass), `--cg-card #FFFFFF` (raised surfaces), `--cg-muted #46525C`, `--cg-tint #F3F5F6`, `--cg-focus #0B6E99` (focus and selection only), `--cg-on-night #D6DDE3`. The legacy `--background`, `--foreground`, `--accent`, `--panel-blue` and pill radius now resolve to these, and 52 hardcoded pale blues and grey blues in the older layers were rewritten to the tokens.
+- **Colour tokens** at the top of `site/src/app/globals.css`: `--cg-night #0D1F2D` (text, bands, main button), `--cg-page #FFFFFF` (page and header; was `--cg-sand #F3EBDC` before the third pass), `--cg-card #F3EBDC` (cards and tiles), `--cg-surface #FFFDF8` (a card inside a beige block), `--cg-muted #46525C`, `--cg-tint #F3EBDC` (grouped sections), `--cg-tint-deep #E8DDC8` (pills on beige), `--cg-focus #0B6E99` (focus and selection only), `--cg-on-night #D6DDE3`. The legacy `--background`, `--foreground`, `--accent`, `--panel-blue` and pill radius now resolve to these, and 52 hardcoded pale blues and grey blues in the older layers were rewritten to the tokens.
 - **Components.** Noche header and footer with the unchanged logo on a white square plate; condensed capital titles; 4 px buttons (Noche, or Arena on a Noche band); 6 px cards on Arena with a low lift; Noche support band. One layer at the end of `globals.css` holds all of it, using `:root :is(...)` so it outranks the older per-section heading rules without editing each.
 - **Pages.** Home and `/playas` restyle through the tokens; `/playas` beaches are signage cards with a large index figure. `/donar` shows each payment method as a card (`parseDonationCopy` in `site/src/lib/donation.ts` splits the organisation's own copy; any unexpected shape falls back to the old rich text). `/alianzas` gains the **Aliados** section (`site/src/components/AlliesSection.tsx`). The home map overview (`site/public/mapa/overview.html`) uses Noche square pins and condensed labels.
 
@@ -21,6 +21,12 @@ Daniel kept Direction B but rejected the beige: white is "part of the Caribbean"
 - Contrast on white: Noche 16.8:1, muted 8.0:1 (7.3:1 on Tint), Foco 5.7:1. A browser check of all 20 routes at 390 and 1440 found no text below AA.
 
 Screenshots, header close-ups and presses (folds opened by keyboard, mobile menu): `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\site\v3\`.
+
+## Fourth pass: beige blocks on a white page (Daniel, 2026-12-16)
+
+Daniel disliked beige as the page but liked the beige blocks for depth. The page and header stay white. Cards, tiles, grouped sections and open fold panels use the board's Arena `#F3EBDC` (`--cg-card` and `--cg-tint`). A card inside a beige block (the Aliados template card, a fold in the /alianzas callout) lifts to Tarjeta `#FFFDF8` (`--cg-surface`). Pills and the photo placeholder on beige cards use `--cg-tint-deep #E8DDC8`. The search field and results stay white. Navy bands are unchanged. The test now checks only page and header surfaces (`html`, `body`, `.site-header`, `.mobile-nav` and `--cg-page`). It goes red on a beige body, header or menu, or on a beige page token.
+
+Contrast: muted 6.8:1 on Arena and 7.9:1 on Tarjeta; Noche 14.2:1 on Arena and 12.5:1 on the deep pills; Foco 4.8:1 on Arena. A browser check of all 20 routes at both widths found no text below AA. Shots: `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\site\v4\`.
 
 ## Why
 

@@ -130,8 +130,7 @@ test('folded copy stays in the page, and safety text is never folded', () => {
   assert.equal($('main details').length, 0);
 });
 
-test('no beige survives: the page is white and sections separate in cool grey', () => {
-  const beige = /#(?:f3ebdc|e8ddc8|fffdf8)\b|rgb\(\s*(?:243,\s*235,\s*220|232,\s*221,\s*200|255,\s*253,\s*248)\s*\)/i;
+test('page and header backgrounds are white; beige is for blocks only', () => {
   const css = [];
   const walk = dir => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -143,9 +142,26 @@ test('no beige survives: the page is white and sections separate in cool grey', 
   walk(join(out, '_next'));
   assert.ok(css.length > 0, 'no built stylesheet found');
   const sheets = css.map(path => readFileSync(path, 'utf8')).join('\n');
-  assert.doesNotMatch(sheets, beige);
-  assert.match(sheets, /--cg-page:\s*#fff(?:fff)?\b/i);
-  assert.match(sheets, /--cg-tint:\s*#f3f5f6\b/i);
-  assert.doesNotMatch(readFileSync(join(out, 'mapa/overview.html'), 'utf8'), beige);
-  for (const { file, $ } of documents) assert.doesNotMatch($('[style]').toArray().map(el => $(el).attr('style')).join(';'), beige, file);
+  const token = name => sheets.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{3,8})\\b`, 'i'))?.[1].toLowerCase();
+  const isWhite = value => /^#(?:fff|ffffff|ffffff[0-9a-f]{2})$/i.test(value ?? '');
+  assert.ok(isWhite(token('cg-page')), `--cg-page is ${token('cg-page')}, not white`);
+  // Every rule that paints the page or the header: body, html, .site-header and
+  // the open mobile menu. Each background must be white or the white page token.
+  const surfaces = /^(?:html|body|\.site-header|\.mobile-nav)$/;
+  let checked = 0;
+  for (const [, selectors, body] of sheets.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!selectors.split(',').some(sel => surfaces.test(sel.trim()))) continue;
+    for (const [, value] of body.matchAll(/background(?:-color)?:\s*([^;]+)/g)) {
+      checked++;
+      const v = value.trim().toLowerCase();
+      const ok = isWhite(v) || v === 'var(--cg-page)' || v === 'var(--background)' || /^rgba\(255,\s*255,\s*255,/.test(v) || v === 'transparent';
+      assert.ok(ok, `${selectors.trim()} paints ${v}`);
+    }
+  }
+  assert.ok(checked >= 3, `only ${checked} page or header backgrounds found`);
+  // --background feeds body in the base layer; it must resolve to the page token.
+  assert.match(sheets, /:root\{[^}]*--background:\s*var\(--cg-page\)/);
+  // Blocks keep the board's Arena beige.
+  assert.equal(token('cg-card'), '#f3ebdc');
+  assert.equal(token('cg-tint'), '#f3ebdc');
 });
