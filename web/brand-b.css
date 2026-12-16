@@ -304,3 +304,9 @@ body .map-key,body .map-key:not(.is-open),body .map-key .key-toggle,body .map-ke
 .sea-tile .cg-icon,.sea-tile .cg-icon[data-tone]{color:var(--b-ink);--cg-symbol-ink:var(--b-ink)}
 .sea-tile.is-empty .cg-icon{color:var(--b-muted)}
 .sea-tile[data-tile="swellFrom"] .sea-arrow{width:28px;height:28px}
+/* Phones: the handle is the way back now that Volver is gone (2026-12-16),
+   so it must read as one: 44 x 5 at 3:1 on white, darker while dragging. */
+@media(max-width:819px){
+ .sheet .sheet-expand::after,.sheet:is(:has(.zone-detail),:has(.legend-page),:has(.info-page)) .sheet-expand::after{width:44px;height:5px;background:#7F97A1}
+ .sheet.dragging .sheet-expand::after{background:#5E7380;width:52px}
+}

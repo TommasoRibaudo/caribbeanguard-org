@@ -40,6 +40,13 @@ Knock-on effects for CG to review:
 - The legend ladder now labels every row with its instruction; the note reads "El número es el nivel y la instrucción lo sigue."
 - Asset version 84 to 85, cache `cg-map-v85-level-instruction`.
 
+## Quiet back (Daniel, 2026-12-16, part 9)
+
+- Phones (bottom-sheet layout, under 820 px): no visible Volver row. The sheet already owns one history entry, so the system Back gesture closes it; swipe-down, the handle and Escape do too. The handle is now 44 x 5 at 3:1 on white (`#7F97A1`, was `#b7c7cf` at 1.7:1). The back button stays in the DOM, icon only with `aria-label`, visually hidden until keyboard focus, then a 44 px chip top-left.
+- Desktop (820 px and up): a 32 px icon-only chevron, top-left, no text. A wide coarse-pointer tablet keeps it too, since the side panel has no handle.
+- Space reclaimed: the level band starts 56 px higher on phones and 28 px higher on desktop.
+- Tests: `tools/tests/test_sheet_back.py` (pytest plus Playwright, serves `web/` on a local port, refuses outside requests): phone hidden, desktop visible, focused back appears at 44 px and closes, Back gesture and Escape close on both layouts. Mutations: 5 of 5 went red. Asset version v93. Screenshots in `build\map\v6\`.
+
 ## Icon tiles, blue tint, softer colours (Daniel, 2026-12-16, part 8)
 
 - Mar y viento tiles are basic iconography: one Phosphor duotone icon (ink), the label, the big number, at most one short word. Oleaje `waves`, Período `timer`, Dirección `arrow-up` turned to the true angle with the shore at the bottom (180 = straight at the beach), Viento `wind` plus a small turned arrow and Hacia la costa / Paralelo / Desde tierra, Ráfagas `wind`, Tormenta `cloud` or `cloud-lightning`. `wind`, `cloud`, `cloud-lightning` were vendored from the same pinned Phosphor revision, with sha256 in the manifest.

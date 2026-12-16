@@ -997,11 +997,22 @@ body.map-overview #map .station-marker{--cg-marker-disc:32px;--cg-marker-glyph:2
 .selection-open.panel-route-open .dock{visibility:visible}
 .sheet.panel-route{transition:none}
 .sheet.panel-route .sheet-heading .close{display:none}
-.sheet-back{display:flex;align-items:center;gap:6px;min-height:44px;margin:-8px 0 12px -8px;padding:0 8px;
- color:var(--ocean);background:transparent;border:0;border-radius:6px;font:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer}
-.sheet-back svg{width:18px;height:18px;rotate:180deg}
-.sheet-back:hover{background:#eef4f2}
-.sheet-back:focus-visible{outline:2px solid var(--ocean);outline-offset:2px}
+/* BACK (Daniel, 2026-12-16): no "Volver" text row. Desktop keeps a quiet
+   icon-only chevron, named by aria-label, top-left of the panel. Phones hide it
+   visually: swipe-down, the handle and the system Back gesture close the sheet
+   (the sheet owns one history entry), and Escape does too. It stays in the DOM
+   and appears when it takes keyboard focus, so nobody is stuck. */
+.sheet-back{display:grid;place-items:center;width:32px;height:32px;margin:0 0 8px -6px;padding:0;
+ color:var(--b-muted,#46525C);background:transparent;border:0;border-radius:50%;cursor:pointer}
+.sheet-back svg{width:20px;height:20px;rotate:180deg}
+.sheet-back:hover{background:var(--b-sand,#EEF6FA);color:var(--b-ink,#192935)}
+.sheet-back:focus-visible{outline:2px solid var(--b-focus,#276D92);outline-offset:2px}
+@media(min-width:820px){.sheet.panel-route .sheet-body{padding-top:8px}}
+@media(max-width:819px){
+ .sheet-back:not(:focus-visible){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .sheet-back:focus-visible{position:absolute;top:8px;left:12px;z-index:3;width:44px;height:44px;margin:0;
+  background:#fff;color:var(--b-ink,#192935);box-shadow:0 2px 8px #0d1f2d33}
+}
 
 /* A measured, complete title is the collapsed preview. The upward chevron
    supplies a second pull cue without adding another explanatory caption. */
