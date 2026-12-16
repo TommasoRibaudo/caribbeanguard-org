@@ -29,9 +29,72 @@ Tests added: `npm --prefix site run test:levels` (levels come from the map sourc
 
 Screenshots of every route at 390 and 1440, plus presses: `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\site\v2\`.
 
-Worth a look: Puerto Viejo (Salsa Brava) is base level 2, so its card reads IGUAL, TEN CUIDADO; the older map build at `cca4c96` showed NO ENTRES AL AGUA for it from its zone character. The site follows the level rule the map branch now uses.
+**No-swimming override (Daniel, 2026-12-16).** A beach Caribbean Guard marks as no-swimming shows NO ENTRES AL AGUA whatever its level, with the level-5 band (colour, pattern, weight); the numeral stays the true base level and the card adds "Prohibido nadar." `isProhibited()` in `site/src/lib/levels.ts` takes any of: a `prohibited` export from `web/danger.js` (object, array, Set or function), `CGDanger.instruction(level, id)` returning `no-swim`, or, failing closed when the map exports neither, the beach's detail block in `web/index.html` having `class:"no-swim"` or prohibition wording ("Prohibido nadar", "No swimming"). Puerto Viejo (Salsa Brava, base level 2) is the one beach it changes. Tests: `test:levels` (also run with `CG_MAP_DANGER_JS=../../caribbean-guard--brand-b-map/web/danger.js`, both pass) and `test:export`; removing the copy check or the override turns them red.
 
-Remote images: most program and team photos are hotlinked from `lh3.googleusercontent.com`; under rapid automated loading Google throttles them and they render as broken until reload. Self-hosting them would remove the dependency.
+Remote images: not self-hosted yet (on hold). The static export hotlinks **48 unique photos** from `lh3.googleusercontent.com` (Google Drive), **80 placements across 14 pages**. Google throttles them under rapid loading and they render broken until reload.
+
+| Page | Photos |
+|---|---:|
+| /organizacion | 23 |
+| /team | 17 |
+| /programa-playa-organizada | 8 |
+| /involcrate | 6 |
+| /lifesaving-club | 5 |
+| / (home) | 4 |
+| /alianzas, /programas, /proyectos, /swim-club | 3 each |
+| /nuestro-trabajo | 2 |
+| /donar, /freediving-club, /vision | 1 each |
+
+Drive file IDs, with the pages that use each:
+
+- `1aQ2FQmon84aptRPO9YSZCdsGwpxkNfn8` (alianzas, programa-playa-organizada)
+- `15UWj_wxkj-Hzbt9xzI8gkENayDAwc6h_` (alianzas, lifesaving-club)
+- `1GIzctCTWsOK2__RQv_3G6NJkMH7zW5u7` (alianzas, programa-playa-organizada)
+- `1XN6J8lE3ZpcIMY1KjkbtuiDrflQwhm03` (donar)
+- `1WVvW79pf7R_ykyeS9h788AfM7C844DkV` (freediving-club, home, programas)
+- `11gUlrttl4nI2TMLWqff9ijljksfANGy7` (home, organizacion, programas, swim-club)
+- `1p1pWGKu6GgP_BKFaAL6UmYxvpzYaTwPk` (home, lifesaving-club, programas)
+- `1Aj-tHA9_LlbWY5RdS0B0Xh3yChTjQXpk` (home)
+- `1TW9lDnqospqvtAXjrrN7K-MCNR7o2XRe` (involcrate)
+- `1pAUnTZBWGdFL84-fvBo1AoQEpHzWFCq9` (involcrate)
+- `1FjUU3Xn55JdZ_Vzfbt3aPGhrlcR1VKBf` (involcrate)
+- `1tFXdL88Z6Ri0ny7p-QMXO3NBimDwEjrf` (involcrate)
+- `1QrJn6zvkbHbu6AVaWyqrOI_Cffzodf6q` (involcrate)
+- `1e9dHcXl1uhz01e4Vfd7Yv9qZjFbDJG-g` (involcrate)
+- `1UcBVlQzEGdVL17NLc9FPmJHCeaWogUdm` (lifesaving-club)
+- `11d-LezrAv0kV7Evk6RQ44UzorpqhT59E` (lifesaving-club)
+- `1MLg72IBLViHVX15kwaiDipt_AArs7Uh4` (lifesaving-club)
+- `1NcU5IolZBHXdjysPfbpO9sHm8AeqID1s` (nuestro-trabajo, organizacion)
+- `1Q7arbHmUmN8qLCO_6EzbVA5XjtTOvD2L` (nuestro-trabajo, organizacion)
+- `1UAyvPo9V4ufQK3mlUsmTuN2YTLmYCbcZ` (organizacion, team)
+- `1ZZ1g4-cmeIAFBMHGZ4ViR3_TAmWMRy6e` (organizacion, team)
+- `1Nd3rQXkaUJs4D0qB8b4fTdOecv_HX1wV` (organizacion, team)
+- `1-eGwStYsIvdahngn6h23-4nXvLZS1MdW` (organizacion, team)
+- `1w6hG8_-JvsO6Md9mfdkKBect16scTjnx` (organizacion, team)
+- `1f2WyawJ6X2eaP-NM4dd699qyzHiyrnaT` (organizacion, team)
+- `1YpQ5d_dtvr4nls8RGJR0xzXo2L2ztXg1` (organizacion, team)
+- `1T_8qT3CcWVOw8ysfLiMcLT-YeCycFzso` (organizacion, team)
+- `1PZ2hUrpQSajVE4wWhmeyrtLS1lFc0w1a` (organizacion, team)
+- `1Esjp6pKaKT6NvBi-H7veKHtoN_KPAcud` (organizacion, team)
+- `1wF6ym34HGbsi1QDlBiSyoOUV6aHFW6sn` (organizacion, team)
+- `1dKcojFJo6cyqwi9e9I38k8KJxoYv6t4c` (organizacion, team)
+- `1XQZD8GuR-f82V4oS-sXhFSDNwP0dKSnS` (organizacion, team)
+- `1wSv8Chv3yRe_E3HHezeNW7NvOsNTl6g6` (organizacion, team)
+- `1mgzzyLpCmswTOK61jlfTrhDHPAtrzaWK` (organizacion, team)
+- `1RvBLBt5PEGgTUVv8CXz8CIXtKwCXJLh2` (organizacion, team)
+- `1atBj9wFRsNcXyFlSucPlC_O7OiSH-ARk` (organizacion, team)
+- `1JBS1W9RWayWMmkJHuxVe-Urj92BpV36N` (organizacion, proyectos)
+- `1n7jsY9irAFhh0Dh0UlgufbqLSgm9TWV9` (organizacion, proyectos)
+- `1UQ8grWMbHewmkESoffq_zVfkK81sGMTR` (organizacion, proyectos)
+- `1VH9QI5RXZCBPaadZIhht5lDjB936oYNq` (programa-playa-organizada)
+- `1YSAMeYTwucueIpraYSs2bBnkwKFMqAw9` (programa-playa-organizada)
+- `1xzTD5tgxhEOfWYDwtSn41Ncy7Ljaj1mU` (programa-playa-organizada)
+- `12BU5SWqaVkMbrmTr7r0rzPzX8d_pOXTs` (programa-playa-organizada)
+- `1NSEcKhzLHu_FuCXhog9SFYxpLsIzrFDM` (programa-playa-organizada)
+- `15__XRaXHC0txIj3gwclsBjv7VkdmccwF` (programa-playa-organizada)
+- `1gBTU-V44Zenb7NF_hUkjOhxlNwl2GjAl` (swim-club)
+- `1ZXpJrrdMP6Clgi8t2uKoMWZGB0JswNye` (swim-club)
+- `1mGYzwcGMJ-b231ZyLOZaLwdLmoyWIGl_` (vision)
 
 ## How to verify
 
@@ -44,6 +107,8 @@ npm --prefix site run test:search
 npm --prefix site run test:export
 npm --prefix site run test:donation
 npm --prefix site run test:levels
+# with the map branch rule as well:
+# CG_MAP_DANGER_JS=../../caribbean-guard--brand-b-map/web/danger.js npm --prefix site run test:levels
 ```
 
 Screenshots (390 and 1440) and button presses: `C:\Users\danie\scratch\2026-12-16\caribbean-guard\build\site\`. Contrast: muted on Arena 6.8:1, on Tint 6.0:1; Foco on Arena 4.8:1; on-night text 12.2:1.
