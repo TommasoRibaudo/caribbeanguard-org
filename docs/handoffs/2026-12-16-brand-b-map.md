@@ -21,6 +21,25 @@ Branch `feat/brand-b-map`, based on `cca4c96` (draft PR #7 redlines). Local comm
   - Unknown keeps the baseline colour as its floor and never a calmer one.
 - Asset version 83 to 84, cache `cg-map-v84-brand-b`. The service worker precaches the new CSS, JS and five fonts.
 
+## Changed by Daniel 2026-12-16: the instruction follows the level
+
+The beach instruction is no longer stored per beach. `CGDanger.instruction(level)` picks it from the effective level (baseline plus the storm step; base level on an unknown day, with "o más" and the dashed edge kept). 5 NO ENTRES AL AGUA, 4 SOLO CON GUARDAVIDAS, 3 REVISA ANTES DE ENTRAR, 1 and 2 IGUAL, TEN CUIDADO. The lifeguard clock still turns SOLO CON GUARDAVIDAS into the off-duty line while a post is closed. The `class` field is gone from `ZONES`.
+
+| Beach | Level | Old instruction (stored) | New instruction (from level) |
+|---|---|---|---|
+| Puerto Viejo (salsa-brava) | 2 | NO ENTRES AL AGUA | IGUAL, TEN CUIDADO |
+| Chiquita | 5 | REVISA ANTES DE ENTRAR | NO ENTRES AL AGUA |
+| Playa Negra | 3 | IGUAL, TEN CUIDADO | REVISA ANTES DE ENTRAR |
+| Playa Grande, Manzanillo (unassessed) | 4, 3 | Sin guía local revisada | SOLO CON GUARDAVIDAS, REVISA ANTES DE ENTRAR |
+| Cocles, Punta Uva | 4, 2 | unchanged | unchanged |
+
+Knock-on effects for CG to review:
+- In a storm every beach also moves up one instruction (Cocles 4 to 5 now reads NO ENTRES AL AGUA, guard or not).
+- Puerto Viejo's own copy still says "Prohibido nadar. Solo surfistas con experiencia" in its safety details, under a IGUAL, TEN CUIDADO band. The text was not edited; CG should reconcile the level or the copy.
+- The swim advisory (`CGAdvisory`) reads the derived class, so Puerto Viejo no longer triggers "standing no-swim" and Chiquita now does.
+- The legend ladder now labels every row with its instruction; the note reads "El número es el nivel y la instrucción lo sigue."
+- Asset version 84 to 85, cache `cg-map-v85-level-instruction`.
+
 ## Why
 
 - Daniel approved **public station numbers today (2026-12-16). This supersedes AJ's 2026-11-04 request** for no public numbering. The code comment beside `POSTS` records it.
@@ -29,7 +48,8 @@ Branch `feat/brand-b-map`, based on `cca4c96` (draft PR #7 redlines). Local comm
 ## How to verify
 
 - `npm run check:map`: PASS.
-- `node --test tools/tests/`: 113/113 pass. This includes `station-numbering.test.mjs` (every old alias resolves and opens something on the map, every registry id exists in the data, and stations.js matches the CSV) and `unknown-weather.test.mjs`.
+- `node --test tools/tests/`: 118/118 pass, including `instruction-follows-level.test.mjs` (every beach x baseline/storm/unknown: rendered instruction equals tier(level); it fails 4 of 5 on `b8caad9`).
+- It also includes `station-numbering.test.mjs` (every old alias resolves and opens something on the map, every registry id exists in the data, and stations.js matches the CSV) and `unknown-weather.test.mjs`.
 - Mutation proof: run against `cca4c96`'s `index.html`, `unknown-weather` fails with "unknown must not render as baseline".
 - `npm run dev:map`, then http://127.0.0.1:5174/. Try `?z=cocles`, `?p=13`, `?p=est2`, and the Leyenda.
 - To see unknown, block `api.open-meteo.com` and `marine-api.open-meteo.com` in devtools.
@@ -37,7 +57,7 @@ Branch `feat/brand-b-map`, based on `cca4c96` (draft PR #7 redlines). Local comm
 
 ## What's left
 
-- **Level and instruction disagree on 2 of 7 beaches.** Puerto Viejo (salsa-brava) is level 2 with NO ENTRES AL AGUA. Chiquita is level 5 with REVISA ANTES DE ENTRAR. B pairs one instruction per level; the map keeps them as separate axes and shows both. Daniel or AJ should settle the data.
+- Level and instruction disagreement: settled by Daniel 2026-12-16, see above.
 - The board writes "TEN CUIDADO IGUAL"; the map keeps "IGUAL, TEN CUIDADO", the 2026-09-17 local-word-order fix (hat 2). Confirm which one wins.
 - The sheet has two stops (peek, full) by design (`sheetStop` folds `half` into `full`). The dock has min, rest and full. No third sheet stop was added.
 - Registry beach names are used verbatim ("Salsa Brava", "Chiquita"), while the map calls the zone "Puerto Viejo". Align them in the CSV if wanted.
@@ -48,4 +68,4 @@ Branch `feat/brand-b-map`, based on `cca4c96` (draft PR #7 redlines). Local comm
 
 ## Files touched
 
-`web/index.html`, `web/brand-b.css` (new), `web/stations.js` (new, generated), `web/sw.js`, `web/coastal.css`, `web/coastal-panels.css`, `web/fonts/Barlow*.woff2` + `OFL-barlow.txt` (new), `docs/data/station-registry.csv` (new), `tools/build_station_registry.mjs` (new), `tools/tests/station-numbering.test.mjs` (new), `tools/tests/unknown-weather.test.mjs` (new), `tools/tests/beach-labels.test.mjs` and `tools/tests/legend-map-continuity.test.mjs` (harness stubs for the new helpers).
+`web/index.html`, `web/brand-b.css` (new), `web/stations.js` (new, generated), `web/sw.js`, `web/coastal.css`, `web/coastal-panels.css`, `web/fonts/Barlow*.woff2` + `OFL-barlow.txt` (new), `docs/data/station-registry.csv` (new), `tools/build_station_registry.mjs` (new), `tools/tests/station-numbering.test.mjs` (new), `tools/tests/unknown-weather.test.mjs` (new), `tools/tests/beach-labels.test.mjs` and `tools/tests/legend-map-continuity.test.mjs` (harness stubs for the new helpers). Level rule: `web/danger.js`, `tools/tests/instruction-follows-level.test.mjs` (new). Screenshots `m390-20` to `m390-25`.
