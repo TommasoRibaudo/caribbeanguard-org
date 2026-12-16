@@ -1,7 +1,7 @@
 # Website type system
 
 Date: 2026-10-26
-Status: Approved for the current website PR. The logo artwork is unchanged.
+Status: Superseded on 2026-12-16 by brand Direction B (Barlow and Barlow Condensed); see `docs/handoffs/2026-12-16-brand-b-site.md`. Kept as the record of the earlier system. The logo artwork is unchanged.
 
 Caribbean Guard uses **Zilla Slab** for identity and editorial headings and **Source Sans 3** for reading, navigation, and actions. Both families are self-hosted under the SIL Open Font License. This keeps the website close to the logo's slab-serif character without using the logo image as a text font.
 
