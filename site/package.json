@@ -9,6 +9,7 @@
     "build": "next build",
     "test:search": "node --test tests/search.test.mjs",
     "test:export": "node --test tests/site-export.test.mjs",
+    "test:donation": "node --test tests/donation.test.mjs",
     "start": "next start",
     "lint": "eslint",
     "extract:content": "node scripts/extract-content.mjs",
