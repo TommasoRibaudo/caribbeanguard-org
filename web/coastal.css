@@ -17,7 +17,7 @@ button,a,summary{touch-action:manipulation}
 .dock{background:var(--paper);display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
 .railhead{display:block;padding:24px 24px 18px;border:0;flex:none}
 .coast-kicker{font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--ocean);margin:0 0 12px}
-.railhead h1{font-family:"Zilla Slab",Georgia,serif;font-size:32px;line-height:1.06;letter-spacing:-.035em;font-weight:700;margin:0 0 12px}
+.railhead h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:32px;line-height:1.06;letter-spacing:-.035em;font-weight:700;margin:0 0 12px}
 .railhead .what{font-size:14px;line-height:1.5;color:var(--muted);margin:0}
 .review-note{font-size:12px;line-height:1.5;color:var(--muted);margin:12px 0 0;padding-left:10px;border-left:2px solid #93a7ad}
 .list-heading{display:flex;align-items:center;justify-content:space-between;padding:0 24px 8px;flex:none}

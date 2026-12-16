@@ -1,0 +1,159 @@
+/* Brand Direction B, "Cartel de playa" (Daniel, 2026-12-16).
+   Spec: the Direction B half of the 2026-12-16 brand board. A screen that
+   reads at three metres in sun: full-width level bands, huge numerals,
+   condensed sign lettering, near-square corners.
+
+   LOADED LAST, ON PURPOSE. The three stylesheets before it carry months of
+   measured layout (panel stops, touch targets, safe areas). This file changes
+   type, colour and the components the board redraws, and nothing about where
+   a panel stops or how it moves. Never animate a panel's height here.
+
+   RULES IT KEEPS
+   - The danger palette is unchanged: #247462 #497329 #875900 #b14b1d #ad2439.
+   - Colour never travels alone: numeral, pattern and bar weight repeat it, and
+     the bar thickens with danger, so the loudest mark is the most dangerous.
+   - Text never sits on a pattern.
+   - Focus blue #0B6E99 marks focus and selection only. The logo's own orange
+     and sky blue never encode danger. */
+
+:root{
+  --b-ink:#0D1F2D;      /* noche: text, bands, primary button */
+  --b-sand:#F3EBDC;     /* arena: ground */
+  --b-surface:#FFFDF8;  /* tarjeta: surfaces */
+  --b-muted:#46525C;
+  --b-tint:#E8DDC8;
+  --b-rule:#E2D7C3;
+  --b-focus:#0B6E99;
+  --b-r:6px;
+  --b-disp:"Barlow Condensed","Arial Narrow",sans-serif;
+  --b-body:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  /* The existing tokens, re-pointed so every older rule follows. */
+  --ink:var(--b-ink); --paper:var(--b-surface); --muted:var(--b-muted);
+  --sand:var(--b-sand); --line:var(--b-rule);
+}
+.dock,.forecast-page,.zone-detail,.legend-page,.info-page{
+  --coast-ink:var(--b-ink);--coast-muted:var(--b-muted);--coast-rule:var(--b-rule);--coast-wash:var(--b-sand)}
+.sheet,.dock{--instrument-ink:var(--b-ink);--instrument-muted:var(--b-muted);--instrument-rule:var(--b-rule);--instrument-wash:var(--b-sand)}
+html,body{font-family:var(--b-body);font-variant-numeric:tabular-nums}
+:focus-visible{outline-color:var(--b-focus)}
+
+/* ---------- LEVELS: weight and pattern repeat the colour ----------
+   Bar widths 4 / 6 / 9 / 14 / 20 px. Patterns: plain, dots, rules, diagonal,
+   cross-hatch, white over the level colour. */
+:is(.lv,.ladder li).l1{--w:4px;--pat:none}
+:is(.lv,.ladder li).l2{--w:6px;--pat:radial-gradient(rgba(255,255,255,.7) 1.4px,transparent 1.8px) 0 0/7px 7px}
+:is(.lv,.ladder li).l3{--w:9px;--pat:repeating-linear-gradient(0deg,rgba(255,255,255,.6) 0 2px,transparent 2px 6px)}
+:is(.lv,.ladder li).l4{--w:14px;--pat:repeating-linear-gradient(45deg,rgba(255,255,255,.6) 0 3px,transparent 3px 8px)}
+:is(.lv,.ladder li).l5{--w:20px;--pat:repeating-linear-gradient(45deg,rgba(255,255,255,.7) 0 3px,transparent 3px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.7) 0 3px,transparent 3px 7px)}
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- THE LEVEL BAND (beach status card) ---------- */
+/* Full bleed: the band runs edge to edge of the sheet, past its body padding. */
+.sheet-body{--b-bleed:24px}
+.sheet .lv{margin:0 calc(-1 * var(--b-bleed));color:var(--b-ink)}
+.lv-band{display:flex;gap:16px;align-items:center;background:var(--rating);color:#fff;padding:22px 20px 20px}
+.lv.l5 .lv-band{padding:30px 20px 28px}
+.lv-num{display:flex;flex-direction:column;align-items:center;min-width:64px;line-height:.8;flex:none}
+.lv-num b{font:800 88px/.82 var(--b-disp)}
+.lv-num>span:last-child{font:700 16px/1 var(--b-disp);letter-spacing:.08em;text-transform:uppercase;margin-top:8px;white-space:nowrap}
+.lv-ins{min-width:0}
+.sheet .lv-ins .ins{margin:0;font:800 36px/.95 var(--b-disp);text-transform:uppercase;letter-spacing:.005em;color:#fff;overflow-wrap:anywhere}
+.lv.l5 .lv-ins .ins{font-size:40px}
+.sheet .lv-ins .ins-en{margin:8px 0 0;font:600 15px/1.25 var(--b-body);color:#fff;opacity:.95}
+.lv-edge{display:block;height:var(--w);background:var(--pat),var(--rating)}
+.lv-hours{margin:12px 20px 0;font:400 15px/1.35 var(--b-body);color:var(--b-ink)}
+.lv-hours .hours b{font-weight:600}
+
+/* UNKNOWN WEATHER: visibly not a baseline. Night-blue dashed frame on the band
+   and a night strip that says why. It never borrows a hazard colour. */
+.lv.is-unknown .lv-band{outline:4px dashed var(--b-ink);outline-offset:-4px}
+.lv.is-unknown .lv-num>span:last-child{background:var(--b-ink);padding:3px 5px 2px;border-radius:2px}
+.lv-unknown{display:flex;flex-direction:column;gap:2px;margin:0;padding:12px 20px 14px;background:var(--b-ink);color:#fff}
+.lv-unknown b{font:800 22px/1.05 var(--b-disp);text-transform:uppercase;letter-spacing:.02em}
+.lv-unknown span{font:500 15px/1.3 var(--b-body)}
+
+/* Name, then who and when, under the band. */
+.sheet .zone-detail h2,.sheet .unassessed-detail h2{margin:16px 0 0;font:800 30px/1 var(--b-disp);text-transform:uppercase;letter-spacing:.01em;color:var(--b-ink)}
+.sheet .prov{display:flex;flex-direction:column;gap:1px;margin:8px 0 14px;font:400 14px/1.35 var(--b-body);color:var(--b-muted)}
+.sheet .prov b{color:var(--b-ink);font-weight:600;font-size:15px}
+.sheet .beach-safety{border-radius:var(--b-r)}
+
+/* ---------- HEADINGS AND SURFACES ---------- */
+.sheet{border-radius:10px 10px 0 0;background:var(--b-surface)}
+.sheet h2{font-family:var(--b-disp);font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:1}
+.sheet h3{font-family:var(--b-disp);font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+.dock{background:var(--b-surface)}
+.railhead h1{font-family:var(--b-disp);font-weight:800;text-transform:uppercase;letter-spacing:.005em;line-height:.98}
+.beach-status{font-family:var(--b-disp);font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+.card .nm{font-weight:600}
+.key-section-label{font:800 20px/1.1 var(--b-disp);text-transform:uppercase;letter-spacing:.03em;color:var(--b-ink)}
+
+/* Rating pills keep their numeral and take the sign's square corners. */
+.rating-pill{border-radius:3px;font-family:var(--b-disp);font-weight:800;letter-spacing:.02em}
+.rating-pill.is-unknown{outline:2px dashed var(--b-ink);outline-offset:1px}
+.rating-pill.is-unknown i{font-style:normal;margin-left:2px}
+.lbl .rating-pill.is-unknown,.area-risk.is-unknown{outline-color:#fff}
+
+/* Buttons: night primary, sand secondary, 4 px corners. */
+.sheet .help-call,.info-page .help-call,.info-page .btn[href="tel:911"]{background:var(--b-ink);color:#fff;border:0;border-radius:4px;min-height:48px;font:600 16px var(--b-body)}
+.sheet .btn,.sheet .beach-route{border-radius:4px}
+.topbar .brand,.topbar .lang,.topbar .sos,.locate-first{border-radius:4px}
+.topbar .lang button{border-radius:2px;font-family:var(--b-disp);font-weight:800;letter-spacing:.06em}
+.sos{font-family:var(--b-disp);font-weight:800;letter-spacing:.04em}
+
+/* ---------- STATION: pennant marker and card ----------
+   A numbered pennant, easier to find on imagery than a disc. The sand halo is
+   drawn by the parent's filter because a clipped shape cannot carry a stroke. */
+.pennant{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:40px;height:46px;padding-bottom:8px;box-sizing:border-box;background:var(--b-ink);color:#fff;
+  clip-path:polygon(0 0,100% 0,100% 74%,50% 100%,0 74%);--cg-symbol-ink:#fff}
+.pennant b{font:800 20px/1 var(--b-disp);letter-spacing:.02em}
+.pennant svg.cg-icon{width:26px;height:26px;color:#fff}
+.pennant.has-num svg{display:none}
+.pennant.planned{background:#5E6B72}
+#map .station-marker,#map .projected-rescue{filter:drop-shadow(0 0 1.2px var(--b-sand)) drop-shadow(0 0 1.2px var(--b-sand)) drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+#map .station-marker .pennant,#map .projected-rescue .pennant{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+/* Below zoom 15 the number is unreadable at this size: the glyph stands in. */
+body.map-overview #map .pennant{width:32px;height:37px;padding-bottom:6px}
+body.map-overview #map .pennant.has-num b{display:none}
+body.map-overview #map .pennant.has-num svg{display:block;width:21px;height:21px}
+#map .rescue-count{border-radius:3px;font-family:var(--b-disp);font-weight:800}
+
+.st-head{display:flex;gap:14px;align-items:center;margin:0 calc(-1 * var(--b-bleed)) 16px;padding:20px;background:var(--b-ink);color:#fff}
+.st-head .pennant{width:52px;height:60px;padding-bottom:10px;background:#fff;color:var(--b-ink);--cg-symbol-ink:var(--b-ink)}
+.st-head .pennant b{font-size:26px}
+.st-head .pennant svg{width:32px;height:32px;color:var(--b-ink)}
+.sheet .st-head h2{margin:0;font:800 30px/.98 var(--b-disp);text-transform:uppercase;color:#fff}
+.st-head h2 span{display:block}
+.sheet .st-head p{margin:6px 0 0;font:500 15px/1.3 var(--b-body);color:#D6DDE3}
+.sheet .rescue-page .rescue-status{padding:0;background:none;border-radius:0;color:var(--b-ink)}
+.rescue-status strong{font:800 24px/1.05 var(--b-disp);text-transform:uppercase;letter-spacing:.01em}
+.sheet .rescue-page .rescue-status p{color:var(--b-muted)}
+.info-summary{border-radius:var(--b-r)}
+
+/* ---------- LEGEND LADDER ---------- */
+.legend-areas{border-radius:var(--b-r);background:var(--b-sand)}
+.legend-page .legend-areas .ladder{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:1fr;gap:8px}
+.legend-page .legend-areas h4{margin:0;font:800 20px/1.1 var(--b-disp);text-transform:uppercase;letter-spacing:.03em;color:var(--b-ink)}
+.legend-page .legend-areas .ladder li{display:flex;align-items:center;gap:12px;min-height:44px}
+.ladder li.l5{min-height:52px}
+.ladder .pat{display:block;width:var(--w);height:36px;flex:none;margin-right:calc(20px - var(--w));border-radius:2px;background:var(--pat),var(--rating)}
+.ladder li.l5 .pat{height:48px}
+.ladder b{font:800 28px/1 var(--b-disp);width:20px;color:var(--b-ink)}
+.ladder li span:last-child{font:800 20px/1.1 var(--b-disp);text-transform:uppercase;letter-spacing:.04em;color:var(--b-ink)}
+.ladder li.l1 span:last-child{font-weight:700}
+.ladder-unknown,.lg-st{display:flex;align-items:center;gap:14px;margin:12px 0 0;font:600 15px/1.3 var(--b-body);color:var(--b-ink)}
+.pat-unknown{display:block;width:34px;height:22px;flex:none;border:3px dashed var(--b-ink);border-radius:2px;background:color-mix(in srgb,#875900 35%,transparent)}
+.lg-st .pennant{width:34px;height:40px;padding-bottom:7px}
+.lg-st .pennant b{font-size:17px}
+
+/* ---------- DOCK: map-wide unknown warning ---------- */
+.summary-unknown{margin:10px 0 0;padding:10px 12px;border-radius:4px;background:var(--b-ink);color:#fff;font:500 14px/1.3 var(--b-body)}
+.summary-unknown b{font:800 17px/1 var(--b-disp);text-transform:uppercase;letter-spacing:.03em;margin-right:4px}
+
+/* ---------- DOCK ---------- */
+/* "Playas" was a small-caps eyebrow; it is a heading now, sized like one. */
+.list-heading .rail-eyebrow{font:800 20px/1.1 var(--b-disp);text-transform:uppercase;letter-spacing:.03em;color:var(--b-ink)}
+body .map-key,body .map-key:not(.is-open),body .map-key .key-toggle,body .map-key:not(.is-open) .key-toggle{border-radius:4px}
+.rating-pill.is-unknown{grid-auto-flow:column;column-gap:1px}
+.dock #sea{background:var(--b-sand);border-radius:var(--b-r)}

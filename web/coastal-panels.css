@@ -215,7 +215,7 @@
 .instrument-plot svg { display: block; width: 100%; height: auto; overflow: visible }
 .instrument-plot svg text {
   fill: var(--instrument-muted);
-  font: 12px 'Source Sans 3', sans-serif;
+  font: 12px 'Barlow', sans-serif;
 }
 .instrument-gridline { fill: none; stroke: #dce8e7; stroke-width: 1 }
 .instrument-fill { fill: var(--instrument-fill); stroke: none }

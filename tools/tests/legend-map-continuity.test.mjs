@@ -111,6 +111,8 @@ test('the projected marker has its label when Leaflet fires add synchronously',(
  const added=[];
  const ctx={sourceLayers:{medical:{}},map:{on(){},fire(){}},projectedDetail:[],lang:'en',
   projectedNames:{medical_station:['Estación médica','Medical station']},sourceEsc:String,CGSymbols:{badge:()=>''},
+  // Medical kit carries the public number of the station it sits beside (stations.js).
+  CGStations:{byId:()=>({n:'05',status:'installed_reported'}),isPublic:row=>!!row},
   L:{divIcon:options=>options,marker(coordinates,options){
    const handlers={};
    return {options,on(type,callback){handlers[type]=callback;return this;},
@@ -119,7 +121,7 @@ test('the projected marker has its label when Leaflet fires add synchronously',(
   }}};
  const data={features:[{id:'test:medical',properties:{kind:'medical_station',number:1},geometry:{coordinates:[-82.7,9.6]}}]};
  vm.runInNewContext(fn('medicalStationLabel')+'\n'+fn('drawProjectedAnnotations')+'\n'+'drawProjectedAnnotations(data);',{...ctx,data});
- assert.equal(added[0].value,'Medical station 1');
+ assert.equal(added[0].value,'Medical station 05');
  assert.deepEqual(Array.from(added[0].coordinates),[9.6,-82.7]);
 });
 test('the visible Legend launcher opens the shared sheet rather than a capped separate tray',()=>{
