@@ -1,6 +1,6 @@
 /* Caribbean Guard coastal identity. Safety colors and map geometry are unchanged.
    Layout: one panel on desktop; a scrollable list / detail sheet on mobile. */
-:root{--ink:#132f3c;--paper:#fffefa;--muted:#536974;--ocean:#126780;--line:#dce3e3;--sand:#f4f3ec;--panel:390px;--header:80px;--sheet-r:18px}
+:root{--ink:#132f3c;--paper:#ffffff;--muted:#536974;--ocean:#126780;--line:#dce3e3;--sand:#f3f5f6;--panel:390px;--header:80px;--sheet-r:18px}
 body{background:var(--ink)}
 button,a,summary{touch-action:manipulation}
 .topbar{height:var(--header);padding:8px 24px;background:var(--paper);gap:16px;z-index:1300;border-color:var(--line)}
@@ -220,7 +220,7 @@ body.map-overview .projected-number{display:none}
 .station-marker .symbol{width:36px;height:36px}
 .station-marker .number{position:absolute;top:-7px;right:-9px;min-width:22px;padding:2px 4px;border-radius:5px;background:var(--ink);color:white;font-size:11px;line-height:16px;text-align:center;font-weight:600}
 .station-marker.planned{border:1px dashed #9b742c}
-.leaflet-control-scale{padding:5px 8px 2px!important;background:#fffefaee;border-radius:4px;margin-left:14px!important;margin-bottom:16px!important;box-shadow:0 1px 4px #0003}
+.leaflet-control-scale{padding:5px 8px 2px!important;background:#ffffffee;border-radius:4px;margin-left:14px!important;margin-bottom:16px!important;box-shadow:0 1px 4px #0003}
 .leaflet-control-scale-line{position:relative;box-sizing:border-box;height:26px;padding:0 0 10px!important;background:transparent!important;border:0!important;color:#132f3c!important;text-shadow:none!important;font-size:12px!important;text-align:right;min-width:40px}
 .leaflet-control-scale-line:after{content:'';position:absolute;bottom:0;left:0;right:0;height:7px;border:1px solid #132f3c;background:linear-gradient(90deg,#132f3c 0 25%,#fff 25% 50%,#132f3c 50% 75%,#fff 75%)}
 .selection-open .leaflet-bottom.leaflet-left{display:block}

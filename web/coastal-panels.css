@@ -59,7 +59,7 @@
 .dock .dockrow{order:5;min-height:48px;padding:0 20px;background:#f5f8f6;border-top:1px solid var(--coast-rule)}
 .dockrow .txt{font-size:12px}
 /* One primary reading, with secondary wind metrics sharing a quieter column. */
-.sheet:has(.forecast-page){background:#fffefa}
+.sheet:has(.forecast-page){background:#fff}
 .sheet:has(.forecast-page) .sheet-body{padding-inline:24px}
 .sheet:has(.forecast-page) .sheet-back{margin-bottom:12px;font-size:14px}
 .forecast-page .sheet-heading{margin:0 0 20px}
@@ -312,7 +312,7 @@
  .dock .forecast{margin-bottom:8px}
 }
 /* Beach details share the coastal composition, with safety as the primary reading. */
-.sheet:has(.zone-detail){background:#fffefa}
+.sheet:has(.zone-detail){background:#fff}
 .sheet:has(.zone-detail) .sheet-body{padding-inline:24px}
 .sheet .zone-detail{display:block;height:auto}
 .sheet .zone-detail h2{font-size:32px;line-height:1.1;letter-spacing:-.035em;margin:8px 0 24px;color:var(--coast-ink)}
@@ -346,7 +346,7 @@
  html,body,body *{scrollbar-width:none!important;scrollbar-gutter:auto!important}
  ::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
  .sheet .zone-detail h2{font-size:32px;margin-top:8px}
- .scroll-cue{position:absolute;z-index:4;right:14px;bottom:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #d4e2de;border-radius:50%;background:#fffefa;color:#24778a;box-shadow:0 3px 12px #173b481a;cursor:pointer}
+ .scroll-cue{position:absolute;z-index:4;right:14px;bottom:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #d4e2de;border-radius:50%;background:#fff;color:#24778a;box-shadow:0 3px 12px #173b481a;cursor:pointer}
  .scroll-cue svg{width:18px;height:18px;rotate:90deg}
  .dock>.scroll-cue{bottom:calc(60px + var(--safe-pad))}
 }
@@ -379,9 +379,9 @@
 .sheet .beach-safety .advisory-stop{margin:16px 0 0;border-radius:12px}
 .sheet .zone-detail .beach-safety[data-safety-rating]{
  --safety-ink:var(--rating);
- --safety-rule:color-mix(in srgb,var(--safety-ink) 22%,#fffefa);
+ --safety-rule:color-mix(in srgb,var(--safety-ink) 22%,#fff);
  padding:0;border:1px solid var(--safety-rule);border-radius:14px;
- background:color-mix(in srgb,var(--safety-ink) 7%,#fffefa);
+ background:color-mix(in srgb,var(--safety-ink) 7%,#fff);
  box-shadow:none;
 }
 .sheet .zone-detail .beach-safety.no-swim{--safety-ink:#8b2032;background:#fbefee}
@@ -424,7 +424,7 @@
 .sheet .zone-detail .zone-lower{border-top:0;padding-top:0;margin-top:32px}
 
 /* Legend uses the same sheet, type scale and section rhythm as beach details. */
-.sheet:has(.legend-page){background:#fffefa}
+.sheet:has(.legend-page){background:#fff}
 .sheet:has(.legend-page) .sheet-body{padding-inline:24px}
 .sheet .legend-page .sheet-heading{margin:8px 0 24px}
 .sheet .legend-page h2{margin:0;font-size:32px;line-height:1.1;letter-spacing:-.035em;color:var(--coast-ink)}
@@ -517,7 +517,7 @@
 }
 
 /* Shared secondary pages: rescue, access, source images, roads, places and saving. */
-.sheet:has(.info-page){background:#fffefa}
+.sheet:has(.info-page){background:#fff}
 .sheet:has(.info-page) .sheet-body{padding-inline:24px}
 .sheet .info-page .sheet-heading{margin:8px 0 24px}
 .sheet .info-page h2{margin:0;font-size:32px;line-height:1.1;letter-spacing:-.035em;color:var(--coast-ink)}

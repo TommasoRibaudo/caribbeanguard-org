@@ -18,11 +18,14 @@
 
 :root{
   --b-ink:#0D1F2D;      /* noche: text, bands, primary button */
-  --b-sand:#F3EBDC;     /* arena: ground */
-  --b-surface:#FFFDF8;  /* tarjeta: surfaces */
+  /* White, not beige (Daniel, 2026-12-16: white is "part of the Caribbean").
+     The name --b-sand stays so every older rule follows; it is now the one
+     cool-grey fill used only where a surface needs separating. */
+  --b-sand:#F3F5F6;     /* fill: separates a surface from white */
+  --b-surface:#FFFFFF;  /* surfaces */
   --b-muted:#46525C;
-  --b-tint:#E8DDC8;
-  --b-rule:#E2D7C3;
+  --b-tint:#DCE2E5;     /* chart base lines on the grey fill */
+  --b-rule:#E3E8EA;
   --b-focus:#0B6E99;
   --b-r:6px;
   --b-disp:"Barlow Condensed","Arial Narrow",sans-serif;
@@ -143,7 +146,7 @@ body.map-overview #map .pennant.has-num svg{display:block;width:21px;height:21px
 .ladder li span:last-child{font:800 20px/1.1 var(--b-disp);text-transform:uppercase;letter-spacing:.04em;color:var(--b-ink)}
 .ladder li.l1 span:last-child{font-weight:700}
 .ladder-unknown,.lg-st{display:flex;align-items:center;gap:14px;margin:12px 0 0;font:600 15px/1.3 var(--b-body);color:var(--b-ink)}
-.pat-unknown{display:block;width:34px;height:22px;flex:none;border:3px dashed var(--b-ink);border-radius:2px;background:color-mix(in srgb,#875900 35%,transparent)}
+.pat-unknown{display:block;width:34px;height:22px;flex:none;border:3px dashed var(--b-ink);border-radius:2px;background:#875900}
 .lg-st .pennant{width:34px;height:40px;padding-bottom:7px}
 .lg-st .pennant b{font-size:17px}
 
@@ -236,3 +239,76 @@ body .map-key,body .map-key:not(.is-open),body .map-key .key-toggle,body .map-ke
   border:2px solid #fff;background:linear-gradient(135deg,transparent 41%,#fff 41% 59%,transparent 59%),var(--rating);box-shadow:0 0 0 1px var(--b-ink)}
 .sea-tile[data-tile="storm"] .sea-tile-value{white-space:normal}
 .area-risk.rating-pill.is-raised::before{width:12px;height:12px;top:50%;left:-15px;transform:translateY(-50%);border-width:1.5px}
+
+/* ---------- SOFTER, LESS TEXT AT ONCE (Daniel, 2026-12-16) ----------
+   White everywhere. The top bar is a plain white strip: the logo sits on it
+   with no box, ES/EN is one small quiet segmented pill, 911 a compact red
+   pill whose 44 px hit area reaches past what you see. No hairlines: space
+   and the grey fill separate things. */
+.topbar{background:#fff;border:0;box-shadow:none;backdrop-filter:none}
+.topbar .brand,.topbar .brand:hover{background:transparent;border:0;box-shadow:none;padding:0;border-radius:0}
+.topbar .brand img{border-radius:0;background:transparent}
+.topbar .region-label{border:0;padding-left:12px}
+.topbar .lang{height:32px;padding:2px;gap:0;border:0;border-radius:999px;background:var(--b-sand);box-shadow:none;overflow:visible}
+.topbar .lang button{position:relative;min-width:36px;height:28px;min-height:28px;padding:0 8px;border:0;border-radius:999px;
+  background:transparent;color:var(--b-muted);font:700 13px/1 var(--b-body);letter-spacing:.04em}
+.topbar .lang button[aria-pressed=true]{background:#fff;color:var(--b-ink);box-shadow:0 1px 2px #0d1f2d26}
+.topbar .sos{position:relative;height:32px;min-height:32px;min-width:0;padding:0 12px;gap:6px;border:0;border-radius:999px;
+  background:#b3261e;color:#fff;box-shadow:none;font:800 15px/1 var(--b-disp);letter-spacing:.04em}
+.topbar .sos .word{font:600 13px/1 var(--b-body);letter-spacing:0;text-transform:none;color:#fff}
+.topbar .sos:hover{background:#9c2019}
+/* The hit areas: an invisible box 44 px tall (and at least 44 wide) centred
+   on each small control, so a thumb never misses what the eye sees small. */
+.topbar .lang button::after,.topbar .sos::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+@media(max-width:819px){
+  .topbar{background:#fff}
+  .topbar .brand{height:44px;min-height:44px;padding:0;border:0;background:transparent;box-shadow:none}
+  .topbar .brand img{width:40px;height:40px}
+  .topbar .sos{padding:0 12px;min-width:0}
+}
+
+/* The quiet disclosure: one chevron row, no border, native <details> so the
+   keyboard and screen readers get it free. Nothing animates height; only the
+   chevron turns. */
+.quiet-details{margin:0}
+.quiet-details>summary{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;list-style:none;cursor:pointer;
+  font:600 14px/1 var(--b-body);color:var(--b-muted)}
+.quiet-details>summary::-webkit-details-marker{display:none}
+.quiet-details>summary svg{width:14px;height:14px;transform:rotate(90deg);transition:transform .15s ease}
+.quiet-details[open]>summary svg{transform:rotate(-90deg)}
+.quiet-details>summary:hover{color:var(--b-ink)}
+.quiet-details>summary:focus-visible{outline:2px solid var(--b-focus);outline-offset:2px;border-radius:4px}
+.quiet-body{padding:4px 0 8px;font:400 14px/1.45 var(--b-body);color:var(--b-muted)}
+.quiet-body p{margin:0 0 6px}
+.quiet-body b{color:var(--b-ink);font-weight:600}
+.quiet-body ul{margin:0 0 6px;padding-left:18px}
+@media (prefers-reduced-motion:reduce){.quiet-details>summary svg{transition:none}}
+
+/* Who and when, one short line beside the verdict. */
+.sheet .prov{display:block;margin:6px 0 10px}
+.sheet .prov .prov-short{margin:0;font:600 15px/1.35 var(--b-body);color:var(--b-ink)}
+.sheet .prov .quiet-details>summary{min-height:36px}
+.sea-tiles .prov-row{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;margin:0 0 6px}
+.sea-tiles .prov-row .sea-prov{margin:0}
+.sea-tiles .prov-row .quiet-details{flex-basis:auto}
+.sea-tiles .prov-row .quiet-details[open]{flex-basis:100%}
+.sea-tile-detail:empty{display:none}
+.sea-stale{padding:10px 12px;border-radius:var(--b-r);background:var(--b-sand)}
+/* Cards below the tiles: grey fill, no outline, no rule above a summary or
+   below a section. The level colour already lives in the band above. */
+.sheet .zone-detail .beach-safety[data-safety-rating],.sheet .zone-detail .beach-safety.no-swim,
+.sheet .beach-safety,.sheet .beach-safety.high,.sheet .beach-safety.moderate,.sheet .beach-safety.unassessed{
+  border:0;background:var(--b-sand);box-shadow:none}
+.sheet .beach-safety .advisory-reasons summary,.sheet .zone-detail .beach-safety .advisory-integrated summary{border-top:0}
+.sheet .beach-help{border-bottom:0}
+.sheet .sheet-weather{border:0;background:var(--b-sand)}
+.sheet .zone-detail .beach-help{border-bottom:0}
+.legend-page .key-data{border:0}
+.legend-page .source-layer-grid label{border-bottom:0}
+/* The dock: the sea summary is one grey card, the beach list is separated by
+   its own row height, the bottom row by its fill. No rules anywhere. */
+.dock #sea.forecast-summary{background:var(--b-sand);box-shadow:none}
+.dock #sea .forecast-current>div+div{border-left:0}
+.dock #sea .forecast-open{border-top:0}
+.dock .card,.dock .card.unassessed{border-bottom:0}
+.dock .dockrow{border-top:0;background:var(--b-sand)}
