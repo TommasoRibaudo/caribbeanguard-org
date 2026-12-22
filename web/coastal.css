@@ -1,6 +1,6 @@
 /* Caribbean Guard coastal identity. Safety colors and map geometry are unchanged.
    Layout: one panel on desktop; a scrollable list / detail sheet on mobile. */
-:root{--ink:#132f3c;--paper:#fffefa;--muted:#536974;--ocean:#126780;--line:#dce3e3;--sand:#f4f3ec;--panel:390px;--header:80px;--sheet-r:18px}
+:root{--ink:#132f3c;--paper:#ffffff;--muted:#536974;--ocean:#126780;--line:#dce3e3;--sand:#f3f5f6;--panel:390px;--header:80px;--sheet-r:18px}
 body{background:var(--ink)}
 button,a,summary{touch-action:manipulation}
 .topbar{height:var(--header);padding:8px 24px;background:var(--paper);gap:16px;z-index:1300;border-color:var(--line)}
@@ -17,7 +17,7 @@ button,a,summary{touch-action:manipulation}
 .dock{background:var(--paper);display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
 .railhead{display:block;padding:24px 24px 18px;border:0;flex:none}
 .coast-kicker{font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--ocean);margin:0 0 12px}
-.railhead h1{font-family:"Zilla Slab",Georgia,serif;font-size:32px;line-height:1.06;letter-spacing:-.035em;font-weight:700;margin:0 0 12px}
+.railhead h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:32px;line-height:1.06;letter-spacing:-.035em;font-weight:700;margin:0 0 12px}
 .railhead .what{font-size:14px;line-height:1.5;color:var(--muted);margin:0}
 .review-note{font-size:12px;line-height:1.5;color:var(--muted);margin:12px 0 0;padding-left:10px;border-left:2px solid #93a7ad}
 .list-heading{display:flex;align-items:center;justify-content:space-between;padding:0 24px 8px;flex:none}
@@ -220,7 +220,7 @@ body.map-overview .projected-number{display:none}
 .station-marker .symbol{width:36px;height:36px}
 .station-marker .number{position:absolute;top:-7px;right:-9px;min-width:22px;padding:2px 4px;border-radius:5px;background:var(--ink);color:white;font-size:11px;line-height:16px;text-align:center;font-weight:600}
 .station-marker.planned{border:1px dashed #9b742c}
-.leaflet-control-scale{padding:5px 8px 2px!important;background:#fffefaee;border-radius:4px;margin-left:14px!important;margin-bottom:16px!important;box-shadow:0 1px 4px #0003}
+.leaflet-control-scale{padding:5px 8px 2px!important;background:#ffffffee;border-radius:4px;margin-left:14px!important;margin-bottom:16px!important;box-shadow:0 1px 4px #0003}
 .leaflet-control-scale-line{position:relative;box-sizing:border-box;height:26px;padding:0 0 10px!important;background:transparent!important;border:0!important;color:#132f3c!important;text-shadow:none!important;font-size:12px!important;text-align:right;min-width:40px}
 .leaflet-control-scale-line:after{content:'';position:absolute;bottom:0;left:0;right:0;height:7px;border:1px solid #132f3c;background:linear-gradient(90deg,#132f3c 0 25%,#fff 25% 50%,#132f3c 50% 75%,#fff 75%)}
 .selection-open .leaflet-bottom.leaflet-left{display:block}
@@ -664,8 +664,6 @@ body.map-overview .projected-marker .symbol.rescue_station{box-shadow:0 1px 4px 
 .area-risk{display:block;width:max-content;max-width:190px;margin:2px auto 0;padding:3px 7px;border-radius:6px;background:#fff;color:#213d4a;font-size:10px;line-height:14px;text-shadow:none;border-left:5px solid #687f8d;box-shadow:0 1px 4px #10232e55}
 .area-risk.high,.access-risk.high{border-color:#bb263e}.area-risk.moderate,.access-risk.moderate{border-color:#d09527}.area-risk.low,.access-risk.low{border-color:#25795e}
 .access-marker{display:grid;place-items:center;background:transparent;border:0;color:#fff}
-.access-marker span{display:grid;place-items:center;width:24px;height:24px;box-sizing:border-box;background:#176582;border:1.5px solid white;border-radius:50%;box-shadow:0 1px 3px #071d2d66}
-.access-marker svg{display:block;width:16px;height:16px}
 .access-marker:focus-visible{outline:2px solid #fff;outline-offset:-5px;border-radius:50%}
 .access-note,.forecast-scope{font-size:12px;line-height:1.6;color:#4a6572;margin:10px 0}
 .access-risk{border-left:5px solid #687f8d;background:#edf5f8;border-radius:10px;padding:12px 15px;margin:16px 0}
@@ -764,14 +762,12 @@ body.map-overview .projected-marker .symbol.rescue_station{box-shadow:0 1px 4px 
 #sea .forecast-open{display:flex;align-items:center;justify-content:center;margin:0;padding:10px 12px;min-height:44px;border-radius:999px;line-height:1.4}
 #sea .foot{display:block;border:0;padding:0;margin:0;font-size:11px;line-height:1.5;white-space:normal;overflow:visible;text-align:left}
 .area-risk{border:0;padding:4px 8px;font-weight:700;background:#526675;color:#fff}
-.area-risk.high{background:#ad2439;color:#fff}
+.area-risk.high{background:#A33440;color:#fff}
 .area-risk.moderate{background:#8a5b00;color:#fff}
 .area-risk.low{background:#21664f;color:#fff}
 
 /* Slightly larger icon artwork; anchors and control hit areas stay stable. */
 .symbol{scale:1.12}
-.access-marker span{width:27px;height:27px}
-.access-marker svg{width:18px;height:18px}
 .fab svg,.compass svg,.forecast-refresh svg,.dockrow .rf svg,.locate-first svg,.cg-gps-marker svg{scale:1.12;transform-origin:center}
 .card:after{width:8px;height:8px}
 .sheet .close{font-size:24px}
@@ -940,7 +936,7 @@ body.map-overview .projected-marker .symbol.rescue_station{box-shadow:0 1px 4px 
 #map .station-marker{width:44px;height:44px;transform:none}
 #map .cg-gps-marker{--cg-marker-disc:34px;--cg-marker-glyph:26px;position:absolute;isolation:isolate}
 #map .projected-marker .symbol,#map .station-marker .symbol,
-#map .access-marker span,#map .rip-reference-marker .symbol{
+#map .rip-reference-marker .symbol{
  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);scale:1;margin:0;padding:0;
  display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
  width:var(--cg-marker-disc);height:var(--cg-marker-disc);box-sizing:border-box;
@@ -957,7 +953,7 @@ body.map-overview #map .station-marker{--cg-marker-disc:32px;--cg-marker-glyph:2
 /* Separate nearby station symbols. The dot marks the medical station's coordinates. */
 #map .projected-medical.medical-offset{translate:var(--medical-offset-x) var(--medical-offset-y)}
 #map .projected-medical.medical-offset::before,#map .projected-medical.medical-offset::after{
- content:'';position:absolute;z-index:-1;pointer-events:none;background:#146650
+ content:'';position:absolute;z-index:-1;pointer-events:none;background:#A9372C
 }
 #map .projected-medical.medical-offset::before{
  top:calc(50% - 1px);left:50%;width:var(--medical-leader-length);height:2px;
@@ -986,9 +982,6 @@ body.map-overview #map .station-marker{--cg-marker-disc:32px;--cg-marker-glyph:2
 /* Rescue groups stay at a member's source coordinate. The count replaces the
    station number, and grows within the reserved 56 px collision envelope. */
 #map .rescue-group .number,#map .rescue-group .projected-number{display:none}
-#map .rescue-count{position:absolute;right:-4px;top:-3px;min-width:20px;height:20px;padding:0 4px;
- box-sizing:border-box;display:grid;place-items:center;border:2px solid #fff;border-radius:12px;
- background:#b74427;color:#fff;font:600 11px/1 Arial,sans-serif;box-shadow:0 1px 3px #17344024}
 .rescue-chooser{display:grid;gap:4px;min-width:170px}
 .rescue-chooser button{min-height:44px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
 
@@ -997,11 +990,22 @@ body.map-overview #map .station-marker{--cg-marker-disc:32px;--cg-marker-glyph:2
 .selection-open.panel-route-open .dock{visibility:visible}
 .sheet.panel-route{transition:none}
 .sheet.panel-route .sheet-heading .close{display:none}
-.sheet-back{display:flex;align-items:center;gap:6px;min-height:44px;margin:-8px 0 12px -8px;padding:0 8px;
- color:var(--ocean);background:transparent;border:0;border-radius:6px;font:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer}
-.sheet-back svg{width:18px;height:18px;rotate:180deg}
-.sheet-back:hover{background:#eef4f2}
-.sheet-back:focus-visible{outline:2px solid var(--ocean);outline-offset:2px}
+/* BACK (Daniel, 2026-12-16): no "Volver" text row. Desktop keeps a quiet
+   icon-only chevron, named by aria-label, top-left of the panel. Phones hide it
+   visually: swipe-down, the handle and the system Back gesture close the sheet
+   (the sheet owns one history entry), and Escape does too. It stays in the DOM
+   and appears when it takes keyboard focus, so nobody is stuck. */
+.sheet-back{display:grid;place-items:center;width:32px;height:32px;margin:0 0 8px -6px;padding:0;
+ color:var(--b-muted,#46525C);background:transparent;border:0;border-radius:50%;cursor:pointer}
+.sheet-back svg{width:20px;height:20px;rotate:180deg}
+.sheet-back:hover{background:var(--b-sand,#EEF6FA);color:var(--b-ink,#192935)}
+.sheet-back:focus-visible{outline:2px solid var(--b-focus,#276D92);outline-offset:2px}
+@media(min-width:820px){.sheet.panel-route .sheet-body{padding-top:8px}}
+@media(max-width:819px){
+ .sheet-back:not(:focus-visible){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .sheet-back:focus-visible{position:absolute;top:8px;left:12px;z-index:3;width:44px;height:44px;margin:0;
+  background:#fff;color:var(--b-ink,#192935);box-shadow:0 2px 8px #0d1f2d33}
+}
 
 /* A measured, complete title is the collapsed preview. The upward chevron
    supplies a second pull cue without adding another explanatory caption. */

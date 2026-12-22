@@ -6,7 +6,10 @@
     "cg:zone/chiquita": 5, "cg:zone/punta-uva": 2,
     "cg:beach/playa-grande": 4, "cg:beach/manzanillo": 3
   });
-  const colors = Object.freeze(["#247462", "#497329", "#875900", "#b14b1d", "#ad2439"]);
+  /* Softened 15% in OKLab chroma, lightness held (Daniel, 2026-12-16, round 5).
+     Was #247462 #497329 #875900 #b14b1d #ad2439. White text stays 5.33:1 or
+     more on every level, and the lightness order of the ladder is unchanged. */
+  const colors = Object.freeze(["#347262", "#4E7135", "#825B1F", "#A8532F", "#A33440"]);
   const storms = new Set([95, 96, 97, 99]);
   const weatherCodes = new Set([0,1,2,3,45,48,51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,82,85,86,...storms]);
   const dayKey = new Intl.DateTimeFormat("en-CA", {
@@ -39,9 +42,30 @@
       return {time, status: storm ? "storm" : complete ? "baseline" : "unknown"};
     });
   }
+  /* THE INSTRUCTION FOLLOWS THE LEVEL (Daniel, 2026-12-16). One source of
+     truth: the effective level picks the instruction, so a storm that lifts a
+     beach from 4 to 5 also lifts SOLO CON GUARDAVIDAS to NO ENTRES AL AGUA.
+     Keys are the map's existing instruction keys in T. */
+  const instructions = Object.freeze({1: "lower-risk", 2: "lower-risk", 3: "conditional", 4: "high-risk", 5: "no-swim"});
+  /* NO-SWIMMING OVERRIDE (Daniel, 2026-12-16). A beach Caribbean Guard marks
+     as no swimming ALWAYS says NO ENTRES AL AGUA, whatever its level, storm or
+     no storm, weather known or not. The level still drives every other beach.
+     Only copy that prohibits swimming for the whole beach sets this; a caveat
+     about one channel or one tide does not (see the handoff for what was
+     checked). Each entry carries its source and the date it was set. */
+  const prohibited = Object.freeze({
+    "cg:zone/salsa-brava": Object.freeze({
+      source: "Beach facts: \"Prohibido nadar. Solo surfistas con experiencia\" / \"No swimming. Experienced surfers only\"",
+      on: "2026-12-16"
+    })
+  });
+  function instruction(level, id) {
+    if (id != null && prohibited[id]) return "no-swim";
+    return instructions[level] ?? null;
+  }
   function score(id, status) {
     const base = beaches[id];
     return base == null ? null : Math.min(5, base + (status === "storm" ? 1 : 0));
   }
-  root.CGDanger = Object.freeze({beaches, colors, outlook, score});
+  root.CGDanger = Object.freeze({beaches, colors, outlook, score, instruction, prohibited});
 })(globalThis);

@@ -41,7 +41,7 @@ export default function HeroSection({
             className="object-cover"
           />
           <div
-            className="absolute inset-0 bg-black"
+            className="hero-overlay absolute inset-0"
             style={{ opacity: overlayOpacity }}
           />
         </div>
