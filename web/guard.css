@@ -1,0 +1,105 @@
+/* The lifeguard map. The window never scrolls; the filters and the list do. */
+.guard{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.guard .topbar{gap:12px}
+.guard .brand span{max-width:9ch}
+.me{font-size:15px;white-space:nowrap}
+.enter{flex:1;min-height:0;overflow-y:auto;display:grid;place-content:center;padding:24px 16px;width:min(100%,420px);margin:0 auto;grid-template-columns:100%}
+.enter h1{font:800 44px/.95 var(--disp);text-transform:uppercase;text-wrap:balance;margin-bottom:12px}
+.enter form{display:grid;gap:12px;margin-top:20px}
+.work{flex:1;min-height:0;display:grid;grid-template:"map" 44% "tabs" auto "side" minmax(0,1fr)/minmax(0,1fr)}
+.mapbox{grid-area:map;position:relative;min-height:0;background:#1c2f2c;isolation:isolate}
+#map{position:absolute;inset:0;background:transparent;font:inherit}
+.side{grid-area:side;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px calc(20px + var(--bottom))}
+.tabs{grid-area:tabs;display:flex;gap:4px;padding:8px 16px 0}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:var(--r);background:none;font-weight:600;color:var(--muted);white-space:nowrap;padding:0 8px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.guard:not([data-tab=filters]) .filters,.guard[data-tab=filters] .list{display:none}
+.side h2{font:800 27px/1 var(--disp);text-transform:uppercase;text-wrap:balance}
+.side h3{font:700 19px/1.1 var(--disp);margin:24px 0 6px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.head .link{white-space:nowrap}
+
+.period{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.period .wide{grid-column:1/-1;margin:0}
+.period .name{font-size:15px;margin-bottom:2px}
+.period .field{min-height:44px;padding:8px 10px;font-size:16px;min-width:0}
+.period label{min-width:0}
+.period input::-webkit-calendar-picker-indicator{margin:0;padding:0}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;margin:2px 0 8px}
+.chip{position:relative;display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 10px;border:0;border-radius:4px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;line-height:1.2;text-align:left}
+.chip span{font-size:20px;line-height:1}
+.chip::after{content:"";position:absolute;inset:-4px 0}
+.chips .link{margin-left:4px}
+.list:focus{outline:0}
+
+/* A filter row is also its own bar: the fill behind the words is the share. */
+.f{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;margin-bottom:3px;padding:6px 10px;border:0;border-radius:4px;background:none;text-align:left;line-height:1.2;isolation:isolate}
+.f::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:4px;background:var(--bar);transform:scaleX(var(--n));transform-origin:left}
+.f b{font:700 19px/1 var(--disp)}
+.f[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600}
+.f[aria-pressed=true]::before{background:#3B5568}
+.f:disabled{color:var(--muted);cursor:default}
+.fold{margin-top:20px}
+.fold summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--blue);font-weight:600}
+.fold h3:first-of-type{margin-top:8px}
+
+.r{display:block;width:100%;border:0;background:none;text-align:left;padding:12px 10px;margin:0 -10px;width:calc(100% + 20px);border-radius:var(--r);line-height:1.35}
+.r[aria-current=true]{background:var(--tint)}
+.r .a{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.r .a b{font:800 21px/1.1 var(--disp);text-transform:uppercase}
+.r .a span{white-space:nowrap;color:var(--muted);font-size:15px}
+.r p{overflow-wrap:anywhere}
+.r p+p{color:var(--muted);font-size:15px}
+.r .note{color:var(--ink)!important;overflow-wrap:anywhere}
+.r .short{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.act{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 14px}
+.act .go{min-height:48px;padding:12px;font-size:19px}
+.act .no{min-height:48px;border:0;border-radius:var(--r);background:var(--tint);font-weight:600;padding:0 16px}
+.spot{background:var(--tint);border-radius:var(--r);padding:12px 14px;margin:8px 0}
+.spot .link{min-height:36px}
+.said{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--ink);color:#fff;border-radius:var(--r);padding:4px 14px;margin-bottom:8px;min-height:48px}
+.said .link{color:#fff}
+.empty{padding:20px 0;max-width:36ch}
+.fine{font-size:15px;color:var(--muted);margin-top:22px;max-width:40ch;text-wrap:pretty}
+
+.leaflet-container{font:inherit}
+.far .rip{display:none}
+/* Bottom left is forest on this coast: the only corner no beach label reaches. */
+.leaflet-top.leaflet-left{top:auto;bottom:34px}
+.leaflet-control-attribution{font-size:11px}
+.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;color:var(--ink)}
+.leaflet-touch .leaflet-bar,.leaflet-bar{border:0;border-radius:var(--r);overflow:hidden}
+.n{position:absolute;left:0;top:0;transform:translate(-50%,-100%) translateY(-7px);min-width:34px;height:32px;padding:0 9px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:5px;background:var(--ink);color:#fff;font:800 20px/1 var(--disp);white-space:nowrap;box-shadow:0 0 0 2px #fff}
+.n::after{content:"";position:absolute;left:50%;top:100%;width:12px;height:9px;margin:1px 0 0 -6px;background:var(--ink);clip-path:polygon(0 0,100% 0,50% 100%)}
+.n::before{content:"";position:absolute;inset:-6px -5px}
+.n small{font:600 14px/1 var(--body)}
+.leaflet-marker-icon.on .n{background:#fff;color:var(--ink);box-shadow:0 0 0 3px var(--blue)}
+.leaflet-marker-icon.on .n::after{background:#fff}
+.leaflet-marker-icon:focus-visible{outline:0}
+.leaflet-marker-icon:focus-visible .n{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--blue)}
+.zero{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--ink)}
+.zero.plan{border:2px dashed var(--ink);background:#ffffffb8}
+.door{position:absolute;left:-5px;top:-5px;width:10px;height:10px;background:#fff;border:2px solid var(--ink);transform:rotate(45deg)}
+.tip.leaflet-tooltip{border:0;border-radius:4px;box-shadow:none;background:#fff;color:var(--ink);font:600 14px/1.2 var(--body);padding:6px 8px}
+.layers{position:absolute;z-index:500;right:10px;top:10px}
+.layers details{background:#fff;border-radius:var(--r)}
+.layers summary{list-style:none;display:flex;align-items:center;min-height:44px;padding:0 14px;font-weight:600;cursor:pointer}
+.layers summary::-webkit-details-marker{display:none}
+.layers label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px}
+.layers input{width:20px;height:20px;accent-color:var(--ink)}
+
+@media (hover:hover) and (pointer:fine){.f:not(:disabled):not([aria-pressed=true]):hover,.r:not([aria-current=true]):hover{background:var(--tint)}.act .no:hover{background:var(--bar)}}
+@media (max-width:560px){.me .nm{display:none}.guard .topbar{gap:8px;padding-inline:12px}}
+@media (min-width:900px){
+  .work{grid-template:"filters map side" minmax(0,1fr)/290px minmax(0,1fr) 350px}
+  .filters{grid-area:filters;display:block!important}
+  .list{display:block!important}
+  .tabs{display:none}
+  .guard .topbar{padding-inline:16px}
+  .guard .brand span{max-width:none;font-size:20px}
+  .f{min-height:34px}
+  .period .field{font-size:15px;padding:8px 6px}
+  .chips .link{display:none}
+}
+@media (min-width:900px) and (pointer:coarse){.f{min-height:44px}}
+@media (max-height:480px) and (max-width:899px){.work{grid-template:"map tabs" auto "map side" minmax(0,1fr)/1fr 1fr}}

@@ -872,10 +872,10 @@
     .leaflet-bottom.leaflet-left{bottom:0;left:360px}
   }
 </style>
-<link rel="stylesheet" href="coastal.css?v=94">
-<link rel="stylesheet" href="coastal-panels.css?v=94">
-<link rel="stylesheet" href="review.css?v=94">
-<link rel="stylesheet" href="brand-b.css?v=94">
+<link rel="stylesheet" href="coastal.css?v=95">
+<link rel="stylesheet" href="coastal-panels.css?v=95">
+<link rel="stylesheet" href="review.css?v=95">
+<link rel="stylesheet" href="brand-b.css?v=95">
 </head>
 <body>
 
@@ -993,18 +993,18 @@
      AFTER Leaflet and BEFORE this file. Stroke widths, dash ratios, the 40 m end
      shoreline strokes, rip arrows and label collision live in there now, so
      the card swatch and the map read ONE table instead of two copies. -->
-<script src="geometry.js?v=94"></script>
-<script src="panel-gesture.js?v=94"></script>
-<script src="forecast.js?v=94"></script>
-<script src="seastate.js?v=94"></script>
-<script src="advisory.js?v=94"></script>
-<script src="danger.js?v=94"></script>
-<script src="stations.js?v=94"></script>
-<script src="analytics.js?v=94" data-surface="coastal_map" data-project-token="" data-region=""></script>
+<script src="geometry.js?v=95"></script>
+<script src="panel-gesture.js?v=95"></script>
+<script src="forecast.js?v=95"></script>
+<script src="seastate.js?v=95"></script>
+<script src="advisory.js?v=95"></script>
+<script src="danger.js?v=95"></script>
+<script src="stations.js?v=95"></script>
+<script src="analytics.js?v=95" data-surface="coastal_map" data-project-token="" data-region=""></script>
 <!-- The lifeguard post clock, in Costa Rica time whatever the phone says. -->
-<script src="lifeguard.js?v=94"></script>
-<script src="symbols.js?v=94"></script>
-<script src="signposts.js?v=94"></script>
+<script src="lifeguard.js?v=95"></script>
+<script src="symbols.js?v=95"></script>
+<script src="signposts.js?v=95"></script>
 <script>document.body.insertAdjacentHTML("afterbegin",CGSymbols.haloDefinitions);</script>
 <script>
 /* ============================================================
@@ -3755,7 +3755,7 @@ function drawProvisionalTargets(){
       .on('click',()=>openBeach(z)));
   });
 }
-fetch('data/coast-bands.geojson?v=94')
+fetch('data/coast-bands.geojson?v=95')
   .then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(drawBands)
   .catch(error=>{console.warn('[cg] coast bands did not load:',error);say(T[lang].bandFailed,60000);});
@@ -3802,6 +3802,7 @@ function openPost(p){
     <div class="info-page rescue-page">
     ${stationHead(p.id, p.name[lang], p.proposed)}
     ${rescueStatus(p.proposed)}
+    ${!p.proposed&&CGStations.isPublic(CGStations.byId(p.id))?reportButton("p="+CGStations.byId(p.id).n):""}
     <section class="info-section rescue-record"><h3>${lang==='es'?'Equipo reportado':'Reported equipment'}</h3>
       ${p.proposed ? `<p>${lang==='es'?'No es una estación operativa confirmada.':'This is not a confirmed operating station.'}</p>` : `<ul class="rescue-equipment"><li>${lang==='es'?'Tubos y torpedos de rescate':'Rescue tubes & torpedoes'}</li><li>${lang==='es'?'Caja de mecate · 200 m':'Rope box · 656 ft'}</li><li>${lang==='es'?'Salvavidas, chaleco y silbato':'Life ring, vest & whistle'}</li></ul><div class="rescue-schedule"><span>${lang==='es'?'Horario reportado':'Reported schedule'}</span><p>${p.hours[lang]}</p></div>`}
       ${!p.proposed ? `<a class="btn info-route" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.ll.join(',')}"><span>${t.route}</span>${CGSymbols.svg('next')}</a>` : ''}
@@ -3818,6 +3819,22 @@ function openPost(p){
   const row = CGStations.byId(p.id);
   sheetAddress("p=" + (CGStations.isPublic(row) ? row.n : localId(p.id)));
 }
+
+/* "Report what happened" leads to the report form. It shows only where a server
+   can receive a report (GET /api/status), so a copy of this map without one, or
+   a site where reports are not set up yet, offers no dead button. The answer is
+   remembered because the form also works with no signal. */
+const REPORTS_KEY="cg-reports-ready";
+let reportsReady=false;
+try{ reportsReady=localStorage.getItem(REPORTS_KEY)==="1"; }catch(e){}
+function reportButton(query){
+  return `<a class="btn report-call" href="report.html?${query}" target="_top"${reportsReady?'':' hidden'}>${lang==='es'?'Reportar lo que pasó':'Report what happened'}</a>`;
+}
+fetch("/api/status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(s=>{
+  reportsReady=!!(s&&s.ready);
+  try{ localStorage.setItem(REPORTS_KEY,reportsReady?"1":"0"); }catch(e){}
+  document.querySelectorAll(".report-call").forEach(a=>{ a.hidden=!reportsReady; });
+}).catch(()=>{});
 
 // The same status hierarchy and emergency action serve every station record.
 function rescueStatus(proposed=false){
@@ -4829,7 +4846,7 @@ function openSourceFeature(f){
     if(medical) title=medicalStationLabel(CGStations.isPublic(shared)?shared.n:'');
     const summary=rescue?(es?'Disponibilidad sin confirmar':'Availability unconfirmed'):p.kind==='rip_current'?(es?'Corriente de referencia':'Reference current'):(es?'Referencia del mapa':'Map reference');
     return `<div class="info-page ${rescue?'rescue-page':''}">${rescue?stationHead(f.id,title):`<h2 id="sheet-title" tabindex="-1">${sourceEsc(title)}</h2>`}
-      ${medical?`<div class="info-summary info-neutral"><div class="info-label">${CGSymbols.svg('medical_station')}<strong>${es?'Equipo médico reportado':'Reported medical equipment'}</strong></div><p>${es?'Desfibrilador externo automático (DEA) y kit de trauma. Ubicación aproximada; acceso y disponibilidad sin confirmar.':'Automated external defibrillator (AED) and trauma kit. Approximate location; access and availability unconfirmed.'}</p></div><a class="btn help-call" href="tel:911">${T[lang].call}</a>`:rescue?rescueStatus():`<div class="info-summary ${p.kind==='rip_current'?'info-danger':'info-neutral'}"><div class="info-label">${CGSymbols.svg(place?'place_'+(p.category||'other'):'rip_current')}<strong>${summary}</strong></div><p>${sourcePopup(f,true)}</p></div>`}
+      ${medical?`<div class="info-summary info-neutral"><div class="info-label">${CGSymbols.svg('medical_station')}<strong>${es?'Equipo médico reportado':'Reported medical equipment'}</strong></div><p>${es?'Desfibrilador externo automático (DEA) y kit de trauma. Ubicación aproximada; acceso y disponibilidad sin confirmar.':'Automated external defibrillator (AED) and trauma kit. Approximate location; access and availability unconfirmed.'}</p></div><a class="btn help-call" href="tel:911">${T[lang].call}</a>`:rescue?rescueStatus()+(CGStations.isPublic(shared)?reportButton('p='+shared.n):''):`<div class="info-summary ${p.kind==='rip_current'?'info-danger':'info-neutral'}"><div class="info-label">${CGSymbols.svg(place?'place_'+(p.category||'other'):'rip_current')}<strong>${summary}</strong></div><p>${sourcePopup(f,true)}</p></div>`}
       ${rescue?`<section class="info-section rescue-record"><h3>${es?'Ubicación reportada':'Reported location'}</h3><p>${sourcePopup(f,true)}</p></section>`:''}
       ${p.kind==='rip_current'?`<section class="info-section"><h3>${es?'Si te arrastra una corriente':'If a current pulls you out'}</h3><p>${T[lang].escapeRip} ${T[lang].escapeHelp}</p><a class="btn help-call" href="tel:911">${T[lang].call}</a></section>`:''}
       <details class="info-details"><summary><span>${es?'Ver fuentes y precisión':'View sources & accuracy'}</span>${CGSymbols.svg('next')}</summary>
@@ -5545,6 +5562,7 @@ function renderBeachStations(z){
       ${CGSymbols.marker(r.type==='medical'?'medical':'rescue')}
       <span class="station-row-copy"><b>${es?'Estación':'Station'} ${r.n}</b><span>${kind(r)} · ${hours(r)}</span></span>${CGSymbols.svg('next')}</button></li>`).join('')}</ul>`
     :`<p class="stations-none">${es?'Sin estaciones con número público en esta playa todavía.':'No publicly numbered stations on this beach yet.'}</p>`}
+    ${reportButton('b='+localId(z.id))}
   </section>`;
 }
 document.addEventListener('click',event=>{
