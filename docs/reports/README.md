@@ -94,7 +94,6 @@ signs that person out of every phone. To change the length, edit the number and 
 
 | Open point | Why |
 | --- | --- |
-| Access review | Decide with the core team how a new phone gets to see every report. |
 | Legal check on Ley 8968 | Comments may hold health facts about a person. The form asks for no names, but people may write them. Ask a Costa Rican lawyer. |
 | How long comments are kept | Not decided. Totals do not need them. |
 | Who reviews, and how fast | Reports without a code wait until a core member looks. |
