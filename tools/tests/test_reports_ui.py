@@ -6,6 +6,7 @@ import socket
 import subprocess
 import time
 import urllib.request
+import zipfile
 
 import pytest
 
@@ -270,7 +271,7 @@ def test_dates_and_hours_narrow_everything_and_can_be_taken_off(open_page):
     ev = lambda i, at, prec="minute", **k: dict(id=i, kind="rescue", severity=None, occurred_at=at, time_precision=prec, station="12", beach="Cocles", helpers=["patrol"], equipment="no", people=1, quantity=1, cause="waves", note=None, status="counted", source="form", reported_by=None, **k)
     # 04:30Z on the 11th is 22:30 on the 10th in Costa Rica.
     events = [ev(1, "2026-03-10T18:00:00Z"), ev(2, "2026-03-11T04:30:00Z"), ev(3, "2026-03-11T15:00:00Z"), ev(4, "2026-03-15T18:00:00Z", "month"), ev(5, "2026-04-02T18:00:00Z", "day")]
-    p.route("**/api/reports", lambda r: r.fulfill(json={"member": {"name": "Ana", "role": "core"}, "sample": False, "complete": True, "events": events}))
+    p.route("**/api/reports?*", lambda r: r.fulfill(json={"member": {"name": "Ana", "role": "core"}, "sample": False, "complete": True, "events": events}))
     p.reload()
     p.wait_for_selector(".r")
     assert total(p) == 5
@@ -309,6 +310,196 @@ def test_the_finer_filters_work_together(open_page):
     assert total(p) == n and p.locator(".chip").count() == 2 and day in p.inner_text(".chips")
     p.locator(".chip").first.click()
     assert p.locator(".chip").count() == 1
+
+
+def test_a_station_filter_narrows_the_map_too(open_page):
+    p = open_page("/guardavidas", 1440, 900)
+    sign_in(p, "AP10")
+    p.wait_for_selector(".r")
+    p.click(".fold summary")
+    row = p.locator("[data-f=station]").first
+    n = row.locator("b").inner_text()
+    row.click()
+    assert [x.split()[-1] for x in p.locator("#map .n").all_inner_texts()] == [n]
+
+
+def test_a_guard_logs_a_patrol_and_can_take_it_back(open_page):
+    p = open_page("/guardavidas", 390, 844)
+    sign_in(p, "BP20")
+    p.wait_for_selector(".r")
+    p.click("[data-tab-to=patrols]")
+    assert p.locator("[data-drop]").count() == 0  # somebody else's patrols
+    p.click("#patrol .go")
+    assert p.evaluate("document.activeElement.id") == "p-beach" and p.locator("#patrol .wrong").count() == 3
+    p.select_option("#p-beach", "Manzanillo")
+    p.fill("#p-day", "2026-02-03")
+    p.fill("#p-from", "14:00")
+    p.fill("#p-to", "08:00")
+    p.fill("#p-guards", "3")
+    p.click("#patrol .go")
+    p.wait_for_selector("#p-to-e")
+    p.fill("#p-to", "18:00")
+    p.click("#patrol .go")
+    p.wait_for_selector(".patrols .said")
+    assert p.input_value("#p-beach") == "Manzanillo" and p.input_value("#p-from") == ""
+    while p.locator("[data-drop]").count() == 0:
+        p.click("[data-do=morePatrols]")
+    assert "14:00 a 18:00, 3 guardavidas" in p.locator(".p:has([data-drop])").inner_text()
+    p.click("[data-drop]")
+    p.wait_for_selector("[data-do=unpatrol]")
+    assert p.locator("[data-drop]").count() == 0
+    p.click("[data-do=unpatrol]")
+    p.wait_for_selector("[data-do=unpatrol]", state="detached")
+
+
+def test_rates_follow_the_dates_and_wait_for_enough_hours(open_page):
+    p = open_page("/guardavidas", 1440, 900)
+    ev = lambda i, at, beach="Cocles", **k: dict(dict(id=i, kind="rescue", severity=None, occurred_at=at, time_precision="minute", station=None, beach=beach, helpers=["patrol"], equipment="no", people=1, quantity=1, cause="waves", note=None, status="counted", source="form", reported_by=None), **k)
+    shift = lambda i, d, beach="Cocles": dict(id=i, started_at=f"2026-03-{d:02}T14:00:00Z", ended_at=f"2026-03-{d:02}T22:00:00Z", beach=beach, guards=1, reported_by=None, mine=False)
+    data = {"member": {"name": "Ana", "role": "core"}, "sample": False, "complete": True, "events": [ev(1, "2026-03-02T15:00:00Z"), ev(2, "2026-03-03T15:00:00Z", kind="prevention"), ev(3, "2026-03-03T23:00:00Z"), ev(4, "2026-03-02T15:00:00Z", "Manzanillo")],
+            "shifts": [shift(i, i) for i in range(1, 6)] + [shift(9, 2, "Manzanillo")]}
+    p.route("**/api/reports?*", lambda r: r.fulfill(json=data))
+    p.reload()
+    p.wait_for_selector(".rates")
+    assert p.locator(".rates li").all_inner_texts() == ["Cocles\n2 reportes en 40 h\n5", "Manzanillo\n8 h de patrulla. Hacen falta 20 para comparar."]
+    p.click("[data-f=kind][data-v=rescue]")
+    assert "1 reporte en 40 h" in p.inner_text(".rates")
+    p.fill("#to", "2026-03-03")
+    assert "1 reporte en 24 h\n4,2" in p.inner_text(".rates")
+
+
+def test_the_core_team_corrects_and_downloads(open_page, tmp_path):
+    p = open_page("/reportar?p=12")
+    rescue(p)
+    p.click("[data-do=note]")
+    p.fill("#note", '=HYPERLINK("x") corregir')
+    p.click("[data-do=code]")
+    sign_in(p, "BP20")
+    p.wait_for_selector("text=Beto Prueba")
+    p.click("[data-do=send]")
+    heading(p, "Reporte registrado")
+    g = open_page("/guardavidas", 390, 844, accept_downloads=True)
+    sign_in(g, "AP10")
+    g.wait_for_selector(".r")
+    g.click(".r:has-text('corregir')")
+    g.click("[data-do=fix]")
+    g.fill("#e-people", "0")
+    g.click("#edit .go")
+    g.wait_for_selector("#edit .wrong")
+    g.fill("#e-people", "4")
+    g.select_option("#e-beach", "19")
+    g.click("#edit .go")
+    g.wait_for_selector("#edit", state="detached")
+    fixed = g.inner_text(".r:has-text('corregir')")
+    assert "Estación 19, Playa Chiquita" in fixed and "4 personas" in fixed
+    with g.expect_download() as d:
+        g.click("[data-do=sheet]")
+    text = zipfile.ZipFile(d.value.path()).read("xl/worksheets/sheet1.xml").decode()
+    assert d.value.suggested_filename.endswith(".xlsx") and '=HYPERLINK(&quot;x&quot;) corregir</t>' in text and "<f>" not in text
+    assert text.count("<row>") == total(g) + 1
+    b = open_page("/guardavidas", 390, 844)
+    sign_in(b, "BP20")
+    b.locator(".r").first.click()
+    assert b.locator("[data-do=fix]").count() == 0 and b.locator("[data-do=sheet]").count() == 0
+
+
+def test_two_people_can_correct_the_same_report(open_page):
+    r = open_page("/reportar?p=12")
+    rescue(r)
+    r.click("[data-do=note]")
+    r.fill("#note", "dos personas corrigen")
+    r.click("[data-do=code]")
+    sign_in(r, "BP20")
+    r.wait_for_selector("text=Beto Prueba")
+    r.click("[data-do=send]")
+    heading(r, "Reporte registrado")
+    a, b = open_page("/guardavidas", 1440, 900), open_page("/guardavidas", 1440, 900)
+    for p in (a, b):
+        sign_in(p, "AP10")
+        p.click(".r:has-text('dos personas')")
+        p.click("[data-do=fix]")
+    a.fill("#e-people", "7")
+    b.select_option("#e-cause", "waves")
+    for p in (a, b):
+        p.click("#edit .go")
+        p.wait_for_selector("#edit", state="detached")
+    assert "7 personas" in b.inner_text(".r:has-text('dos personas')")
+
+
+def test_signing_out_waits_for_the_server(open_page):
+    p = open_page("/reportar?p=12")
+    p.click("[data-do=code]")
+    sign_in(p, "BP20")
+    p.wait_for_selector("text=Beto Prueba")
+    p.route("**/api/session", lambda r: r.fulfill(status=500, body="{}") if r.request.method == "DELETE" else r.continue_())
+    p.click("[data-do=out]")
+    p.wait_for_selector(".who [role=alert], .wrong[role=alert]")
+    assert "Beto Prueba" in p.inner_text("#main")
+    p.unroute("**/api/session")
+    p.click("[data-do=out]")
+    p.wait_for_selector("[data-do=code]")
+    p.goto(p.url.split("/reportar")[0] + "/guardavidas")
+    assert p.wait_for_selector("#code")
+
+
+def test_one_stuck_report_does_not_hold_the_others(open_page):
+    p = open_page("/reportar?p=12")
+    p.clock.install()
+    stuck = []
+
+    def answer(r):
+        i = r.request.post_data_json["id"]
+        stuck.append(i) if not stuck else None
+        r.fulfill(status=500, body="{}") if i == stuck[0] or not p.evaluate("window.up") else r.continue_()
+    p.route("**/api/reports", answer)
+    rescue(p)
+    p.click("[data-do=send]")
+    heading(p, "Falta enviarlo")
+    p.click("[data-do=again]")
+    rescue(p)
+    p.click("[data-do=send]")
+    heading(p, "Falta enviarlo")
+    p.evaluate("window.up = true")
+    p.clock.run_for(31_000)  # nobody touches the phone
+    heading(p, "Gracias")
+    assert p.evaluate("JSON.parse(localStorage.getItem('cg-report-outbox')).map(r => r.id)") == stuck
+
+
+def test_a_waiting_report_stays_with_whoever_wrote_it(open_page):
+    p = open_page("/reportar?p=12")
+    rescue(p)
+    p.context.set_offline(True)
+    p.click("[data-do=send]")
+    heading(p, "Falta enviarlo")
+    p.route("**/api/reports", lambda r: r.abort())
+    p.context.set_offline(False)
+    p.click("[data-do=again]")
+    p.click("[data-do=code]")
+    sign_in(p, "BP20")
+    p.wait_for_selector("text=Beto Prueba")
+    p.unroute("**/api/reports")
+    with p.expect_response(lambda r: r.url.endswith("/api/reports")) as sent:
+        p.click("[data-do=flush]")
+    assert sent.value.json()["status"] == "pending"
+
+
+def test_after_signing_out_no_report_is_left_on_the_phone(browser, site):
+    c = browser.new_context(viewport={"width": 390, "height": 844})  # with the offline worker on
+    p = c.new_page()
+    p.goto(site + "/guardavidas")
+    p.evaluate("navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready)")
+    p.reload()
+    p.wait_for_function("navigator.serviceWorker.controller")
+    sign_in(p, "AP10")
+    p.wait_for_selector(".r")
+    p.reload()
+    p.wait_for_selector(".r")
+    p.click("[data-do=out]")
+    p.wait_for_selector("#code")
+    p.reload()
+    p.wait_for_selector("#code")
+    assert p.evaluate("""async () => { for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (r.url.includes('/api/')) return r.url; }""") is None
+    c.close()
 
 
 def test_a_comment_is_shown_as_text(open_page):

@@ -5,9 +5,11 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const get = (k, store = localStorage) => { try { return store.getItem(k); } catch { return null; } };
   const put = (k, v, store = localStorage) => { try { v == null ? store.removeItem(k) : store.setItem(k, v); return true; } catch { return false; } };
-  /* Throws only when there is no answer at all, which is the "no signal" case. */
+  /* An answer from here is private. The first version of the offline worker saves any
+     repeated address, so each reading gets its own.
+     Throws only when there is no answer at all, which is the "no signal" case. */
   async function api(method, path, body) {
-    const res = await fetch("/api/" + path, { method, credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(12000),
+    const res = await fetch("/api/" + path + (method === "GET" ? "?" + uuid() : ""), { method, credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(12000),
       ...(body ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}) });
     return { status: res.status, body: await res.json().catch(() => ({})) };
   }
@@ -29,5 +31,6 @@
     const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) / 2 * r), y = (b[0] - a[0]) * r;
     return Math.hypot(x, y) * 6371e3;
   }
-  root.CGReport = { esc, get, put, api, lang, setLang: l => put(KEY, l), place, when, metres };
+  const uuid = () => crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+  root.CGReport = { uuid, esc, get, put, api, lang, setLang: l => put(KEY, l), place, when, metres };
 })(window);

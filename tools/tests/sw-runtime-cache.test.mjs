@@ -154,3 +154,10 @@ test('a full core download installs and stamps even if an optional download fail
   await worker.lifecycle('activate');
   assert.equal(worker.stores.has('cg-map-v71-versioned-bootstrap'), false);
 });
+
+test('the worker never touches the reports API', () => {
+  const listeners = {};
+  runInNewContext(sw, {self: {addEventListener(type, handler) { listeners[type] = handler; }}, location: {origin: 'https://map.test'}, URL});
+  for (const mode of ['cors', 'navigate'])
+    listeners.fetch({request: {url: 'https://map.test/api/reports?x', method: 'GET', mode, headers: {get: () => 'text/html'}}, respondWith() { assert.fail('answered for ' + mode); }});
+});

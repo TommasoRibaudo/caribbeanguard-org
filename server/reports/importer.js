@@ -1,10 +1,12 @@
 import { transformRow } from "./transform.js";
 import { putEvent } from "./store.js";
+import { plain } from "./validate.js";
 
 /* Reads every row first. With commit=false nothing is written. */
 export async function importRows(db, rows, mapping, { commit = false } = {}) {
   if (!mapping.source || mapping.source === "form") throw new Error('Give the mapping its own "source" name.');
-  const seen = new Map(), read = rows.map((row, i) => {
+  const seen = new Map(), read = rows.map((original, i) => {
+    const row = Object.fromEntries(Object.entries(original).map(([k, v]) => [k, plain(v)]));
     const r = transformRow(row, mapping);
     // Two identical rows are two events, so the second needs its own reference.
     const n = (seen.get(r.ref) || 0) + 1; seen.set(r.ref, n);
@@ -19,10 +21,11 @@ export async function importRows(db, rows, mapping, { commit = false } = {}) {
     for (const r of read) {
       const { rows: [raw] } = await t.query(`insert into raw_reports (source, source_ref, payload) values ($1,$2,$3::jsonb)
         on conflict (source, source_ref) do update set payload=excluded.payload returning id`, [mapping.source, r.ref, JSON.stringify(r.row)]);
-      for (const [seq, i] of r.items.entries()) await putEvent(t, raw.id, seq, i.event, { status: mapping.status || "pending", extra: i.extra });
-      await t.query("delete from events where raw_id=$1 and seq >= $2", [raw.id, r.items.length]);
-      await t.query("delete from shifts where raw_id=$1", [raw.id]);
-      if (r.shift) await t.query("insert into shifts (raw_id, started_at, ended_at, station, beach, guards) values ($1,$2,$3,$4,$5,$6)", [raw.id, r.shift.started_at, r.shift.ended_at, r.shift.station, r.shift.beach, r.shift.guards]);
+      for (const i of r.items) await putEvent(t, raw.id, i.seq, i.event, { status: mapping.status || "pending", extra: i.extra });
+      await t.query("delete from events where raw_id=$1 and seq <> all($2::int[])", [raw.id, r.items.map(i => i.seq)]);
+      if (!r.shift) await t.query("delete from shifts where raw_id=$1", [raw.id]);
+      else await t.query(`insert into shifts (raw_id, started_at, ended_at, station, beach, guards) values ($1,$2,$3,$4,$5,$6) on conflict (raw_id, seq) do update
+        set started_at=excluded.started_at, ended_at=excluded.ended_at, station=excluded.station, beach=excluded.beach, guards=excluded.guards`, [raw.id, r.shift.started_at, r.shift.ended_at, r.shift.station, r.shift.beach, r.shift.guards]);
     }
   });
   return report;

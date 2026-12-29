@@ -35,6 +35,29 @@ test("importing again updates reports, drops removed ones and keeps a person's d
   assert.equal((await db.query("select count(*)::int n from raw_reports")).rows[0].n, 2);
   await db.close();
 });
+test("a decision stays with its own event when another total goes to zero", async () => {
+  const [rows, map] = load("example-tally"), db = await fresh(), row = rows.find(r => +r.Rescates && +r.Intervenciones && +r.Prevenciones);
+  const all = () => db.query("select kind, quantity, status from events order by seq").then(r => r.rows);
+  await importRows(db, [row], map, { commit: true });
+  await db.query("insert into members (name, initials, code_hash) values ('A','A','x')");
+  await db.query("update events set status='discarded', reviewed_by=1 where kind='incident'");
+  row.Rescates = "0";
+  await importRows(db, [row], map, { commit: true });
+  const now = await all();
+  assert.deepEqual(now.map(e => e.kind).sort(), ["incident", "prevention"]);
+  assert.deepEqual(now.filter(e => e.status === "discarded").map(e => e.kind), ["incident"]);
+  row.Rescates = "2"; await importRows(db, [row], map, { commit: true });
+  assert.deepEqual((await all()).filter(e => e.status === "discarded").map(e => e.kind), ["incident"]);
+  await db.close();
+});
+test("what the preview accepts, the import can write", async () => {
+  const [rows, map] = load("example-tally"), db = await fresh(), col = map.columns.guards.from || map.columns.guards;
+  rows[0][col] = "0"; rows[0].Notas = "a\u0000b";
+  assert.match(JSON.stringify((await importRows(null, rows, map)).problems), /guards/);
+  await importRows(db, rows, map, { commit: true });
+  assert.equal((await db.query("select min(guards)::int g from shifts")).rows[0].g, 1);
+  await db.close();
+});
 test("what cannot be read is reported, never guessed", () => {
   const [[row], map] = load("example-patrol");
   const r = transformRow({ ...row, Tipo: "paseo", Fecha: "31/02/2025", "Estación": "77", Personas: "varios" }, map);

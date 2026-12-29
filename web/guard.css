@@ -10,10 +10,10 @@
 .mapbox{grid-area:map;position:relative;min-height:0;background:#1c2f2c;isolation:isolate}
 #map{position:absolute;inset:0;background:transparent;font:inherit}
 .side{grid-area:side;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px calc(20px + var(--bottom))}
-.tabs{grid-area:tabs;display:flex;gap:4px;padding:8px 16px 0}
+.tabs{grid-area:tabs;display:flex;gap:4px;padding:8px 16px 6px}
 .tabs button{flex:1;min-height:44px;border:0;border-radius:var(--r);background:none;font-weight:600;color:var(--muted);white-space:nowrap;padding:0 8px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
-.guard:not([data-tab=filters]) .filters,.guard[data-tab=filters] .list{display:none}
+.guard:not([data-tab=filters]) .filters,.guard:not([data-tab=list]) .list,.guard:not([data-tab=patrols]) .patrols{display:none}
 .side h2{font:800 27px/1 var(--disp);text-transform:uppercase;text-wrap:balance}
 .side h3{font:700 19px/1.1 var(--disp);margin:24px 0 6px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
@@ -59,6 +59,23 @@
 .spot .link{min-height:36px}
 .said{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--ink);color:#fff;border-radius:var(--r);padding:4px 14px;margin-bottom:8px;min-height:48px}
 .said .link{color:#fff}
+.rates{display:grid;gap:3px}
+.rates li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:4px;isolation:isolate;line-height:1.25}
+.rates li:not(.few)::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:4px;background:var(--bar);transform:scaleX(var(--n));transform-origin:left}
+.rates small{display:block;font-size:15px;color:var(--muted)}
+.rates b{font:700 19px/1 var(--disp)}
+.rates+.fine{margin-top:6px}
+.edit{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px;margin:4px 0 18px}
+.edit>*{min-width:0}
+.edit .wide{grid-column:1/-1}
+.edit .field{min-height:48px;padding:10px;font-size:16px}
+.edit textarea.field{min-height:84px}
+.edit .act{margin:0}
+#edit{background:var(--tint);border-radius:var(--r);padding:14px;margin:8px 0}
+.link.fix{margin:-6px 0 6px;padding:0 2px}
+.sheet{margin-top:14px}
+.p{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.p b{font-weight:600}
 .empty{padding:20px 0;max-width:36ch}
 .fine{font-size:15px;color:var(--muted);margin-top:22px;max-width:40ch;text-wrap:pretty}
 
@@ -91,10 +108,10 @@
 @media (hover:hover) and (pointer:fine){.f:not(:disabled):not([aria-pressed=true]):hover,.r:not([aria-current=true]):hover{background:var(--tint)}.act .no:hover{background:var(--bar)}}
 @media (max-width:560px){.me .nm{display:none}.guard .topbar{gap:8px;padding-inline:12px}}
 @media (min-width:900px){
-  .work{grid-template:"filters map side" minmax(0,1fr)/290px minmax(0,1fr) 350px}
+  .work{grid-template:"filters map tabs" auto "filters map side" minmax(0,1fr)/290px minmax(0,1fr) 350px}
   .filters{grid-area:filters;display:block!important}
-  .list{display:block!important}
-  .tabs{display:none}
+  .guard[data-tab=filters] .list{display:block}
+  .tabs [data-tab-to=filters]{display:none}
   .guard .topbar{padding-inline:16px}
   .guard .brand span{max-width:none;font-size:20px}
   .f{min-height:34px}

@@ -10,8 +10,12 @@ This repository is public. Member codes, secrets and real reports never go in it
 | --- | --- | --- |
 | Anyone | `/reportar?p=12` (QR on a station), the map, or `/reportar` | Send a report. It waits for review. |
 | Member with a code | Same form | The report counts at once. |
+| Member with a code | `/guardavidas`, Patrullas | Log patrol hours, and take back their own. |
 | Member with a code | `/guardavidas` | See every report on the map, filter by dates, hours, holidays, cause, station and more, add map layers. |
-| Core member | `/guardavidas` | All of that, plus confirm, discard and undo. |
+| Core member | `/guardavidas` | All of that, plus confirm, discard, undo, correct a report, remove any patrol and download for Excel. |
+
+Rates are reports for every 100 patrol hours. They count only what happened during a patrol, count two patrols at
+the same time once, and stay empty under 20 hours (`web/report-hours.js`).
 
 The three events:
 
@@ -47,7 +51,8 @@ npm run test:reports
 python -m pytest tools/tests/test_reports_ui.py
 ```
 
-It runs a real Postgres in memory. Nothing is kept.
+It runs a real Postgres in memory. Nothing is kept. Set `REPORTS_TEST_URL` to an empty database to run the API tests
+against a Postgres server.
 
 ## Turn it on
 
@@ -60,7 +65,9 @@ Until both settings below exist, the API answers 503 and the public map hides it
 4. `npm run reports:members -- make --out C:\private\codes.csv`, outside this repository.
 5. `npm run reports:members -- load --in C:\private\codes.csv`
 6. On a preview deployment send one report without a code and one with a code, then confirm the first.
-7. Hand each person their code in private.
+7. Open that preview's `/api/status` and check that its headers still say `vary: *`. Together with `web/sw.js` it keeps
+   every phone from saving reports, including phones that still run the earlier offline worker.
+8. Hand each person their code in private.
 
 To stop a code: `npm run reports:members -- off --name "Full Name"`.
 
@@ -97,7 +104,6 @@ signs that person out of every phone. To change the length, edit the number and 
 
 | Next | What it needs |
 | --- | --- |
-| Rates instead of counts | Patrol hours. The `shifts` table exists and the importer fills it. There is no screen for it. |
 | Public impact numbers | Real data, reviewed. Totals only, never comments. |
-| QR on the station signs | The final address, then print `/reportar?p=<station>`. |
-| Download as spreadsheet | A core member asking for it. |
+| QR on the station signs | `tools/reports/qr_labels.py` makes one label per installed station. Print only after the form is live. |
+| Erasing a comment for good | A correction hides it, but the original stays in `raw_reports` and `event_log`. Needs a retention rule. |

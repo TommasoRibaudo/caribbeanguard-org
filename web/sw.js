@@ -661,6 +661,8 @@ const OPTIONAL = [
   "report-common.js?v=95",
   "report-vocab.js?v=95",
   "report-calendar.js?v=95",
+  "report-hours.js?v=95",
+  "report-sheet.js?v=95",
   "guard.html",
   "guard.css?v=95",
   "guard.js?v=95",
@@ -756,6 +758,7 @@ self.addEventListener("fetch", e=>{
   if(req.method !== "GET") return;
   const url = new URL(req.url);
   if(url.origin !== location.origin) return;   // tel: and Google Maps links, untouched
+  if(url.pathname.startsWith("/api/")) return; // reports are private: never saved on the phone
 
   if(isDoc(req)){
     // network first: the document carries the verdicts

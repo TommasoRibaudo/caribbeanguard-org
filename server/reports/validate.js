@@ -6,6 +6,9 @@ const { CGVocab: V, CGStations: S } = globalThis;
 const has = (list, key) => typeof key === "string" && !!V.get(list, key);
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/* Two things Postgres refuses inside text: the null character and half an emoji. */
+export const plain = v => typeof v === "string" ? v.replaceAll("\0", "").toWellFormed() : v;
+
 /* Returns {event} or {errors:{field:reason}}. Only known fields come through. */
 export function checkEvent(b, now = Date.now()) {
   const errors = {}, no = (f, why) => { errors[f] = why; };
@@ -35,5 +38,19 @@ export function checkEvent(b, now = Date.now()) {
     helpers: [...new Set(helpers)], equipment: b.equipment ?? "unknown", people: b.people ?? null, quantity: b.quantity ?? 1,
     cause: b.cause ?? null, note: b.note?.trim() || null
   } };
+}
+/* A patrol: one beach, one stretch of time. */
+export function checkShift(b, now = Date.now()) {
+  const errors = {}, time = f => typeof b[f] === "string" && /T.*(Z|[+-]\d\d:\d\d)$/.test(b[f]) ? Date.parse(b[f]) : NaN;
+  const from = time("started_at"), to = time("ended_at");
+  if (!Number.isFinite(from) || from < Date.UTC(2010, 0, 1)) errors.started_at = "format";
+  if (!Number.isFinite(to)) errors.ended_at = "format";
+  else if (to > now + 10 * 60e3) errors.ended_at = "future";
+  else if (to <= from) errors.ended_at = "order";
+  else if (to - from > 16 * 3600e3) errors.ended_at = "too_long";
+  if (!has("beach", b.beach)) errors.beach = b.beach ? "unknown" : "missing";
+  if (!(Number.isInteger(b.guards) && b.guards >= 1 && b.guards <= 99)) errors.guards = "range";
+  if (Object.keys(errors).length) return { errors };
+  return { shift: { started_at: new Date(from).toISOString(), ended_at: new Date(to).toISOString(), beach: b.beach, guards: b.guards } };
 }
 export const EVENT_FIELDS = ["kind", "severity", "occurred_at", "time_precision", "station", "beach", "lat", "lon", "helpers", "equipment", "people", "quantity", "cause", "note"];

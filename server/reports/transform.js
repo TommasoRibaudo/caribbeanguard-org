@@ -34,7 +34,9 @@ export function readStation(text) {
 }
 
 /* mapping: { source, id?, columns:{field:"Column"|{from,format,map}}, tallies?:{"Column":"kind"}, defaults?, status? }
-   returns { ref, items:[{event, extra}], shift, problems } */
+   returns { ref, items:[{seq, event, extra}], shift, problems }
+   seq is the row's own event (0) or the place of the tally column in the mapping (1, 2...). It never
+   depends on the numbers in the file, so a review stays with its event. Add new tallies at the end. */
 export function transformRow(row, mapping) {
   const problems = [], used = new Set(), cell = c => String(row[c] ?? "").trim();
   const read = field => {
@@ -81,20 +83,21 @@ export function transformRow(row, mapping) {
   if (a && b && base.occurred_at) {
     const day = C.toField(base.occurred_at).slice(0, 10), t = x => { const m = /^(\d{1,2})[:.h]?(\d{2})?$/.exec(x); return m && +m[1] < 24 ? `${day}T${m[1].padStart(2, "0")}:${m[2] || "00"}:00-06:00` : null; };
     const from = t(a.text), to = t(b.text);
-    if (from && to && Date.parse(to) > Date.parse(from)) shift = { started_at: from, ended_at: to, station: base.station ?? null, beach: base.station ? S.resolve(base.station).beach : base.beach ?? null, guards: guards && /^\d+$/.test(guards.text) ? +guards.text : 1 };
+    if (from && to && Date.parse(to) > Date.parse(from)) shift = { started_at: from, ended_at: to, station: base.station ?? null, beach: base.station ? S.resolve(base.station).beach : base.beach ?? null, guards: 1 };
     else problems.push(`shift: "${a.text}" to "${b.text}" was not read`);
+    if (shift && guards) { if (/^[1-9]\d?$/.test(guards.text)) shift.guards = +guards.text; else problems.push(`guards: "${guards.text}" is not a number from 1 to 99, so 1 was used`); }
   }
   for (const c of Object.keys(mapping.tallies || {})) { if (!(c in row)) throw new Error(`The file has no column "${c}" (used as a tally)`); used.add(c); }
   if (mapping.id) used.add(mapping.id);
   for (const c of Object.keys(row)) if (!used.has(c) && cell(c)) extra[c] = cell(c);
 
   const items = [];
-  const push = more => { const { event, errors } = checkEvent({ ...base, ...more }); if (event) items.push({ event, extra }); else problems.push(...Object.entries(errors).map(([f, w]) => `${f}: ${w}`)); };
-  for (const [c, kind] of Object.entries(mapping.tallies || {})) {
+  const push = (seq, more) => { const { event, errors } = checkEvent({ ...base, ...more }); if (event) items.push({ seq, event, extra }); else problems.push(...Object.entries(errors).map(([f, w]) => `${f}: ${w}`)); };
+  for (const [i, [c, kind]] of Object.entries(mapping.tallies || {}).entries()) {
     const text = cell(c); if (!text || text === "0") continue;
-    if (/^\d+$/.test(text)) push({ kind, quantity: +text }); else problems.push(`${c}: "${text}" is not a number`);
+    if (/^\d+$/.test(text)) push(i + 1, { kind, quantity: +text }); else problems.push(`${c}: "${text}" is not a number`);
   }
-  if (mapping.columns.kind || (mapping.defaults || {}).kind) { if (base.occurred_at) push({}); }
+  if (mapping.columns.kind || (mapping.defaults || {}).kind) { if (base.occurred_at) push(0, {}); }
   const ref = mapping.id ? cell(mapping.id) : createHash("sha256").update(JSON.stringify(row)).digest("hex").slice(0, 32);
   if (!ref) problems.push(`id: column "${mapping.id}" is empty`);
   return { ref, items, shift, problems: [...new Set(problems)] };

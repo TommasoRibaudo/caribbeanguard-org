@@ -1,8 +1,9 @@
 /* Invented reports for local work, always marked source "sample" so the map can
    say so. Same numbers every run. Never load these into the hosted database. */
-import { addReport } from "../../server/reports/store.js";
+import { addReport, addShift } from "../../server/reports/store.js";
 import { checkEvent } from "../../server/reports/validate.js";
 import "../../web/stations.js";
+const DAY = 864e5;
 export async function addSample(db, count = 180, until = Date.now()) {
   let s = 20261229; const r = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
   const pick = pairs => { let x = r() * pairs.reduce((a, p) => a + p[1], 0); return pairs.find(p => (x -= p[1]) < 0)?.[0] ?? pairs[0][0]; };
@@ -20,5 +21,12 @@ export async function addSample(db, count = 180, until = Date.now()) {
       ...(off ? { beach: "Punta Uva" } : { station: pick(stations.map(x => [x.n, weight[x.beach]])) }) }, until + 1);
     if (errors) throw new Error(JSON.stringify(errors));
     await addReport(db, { source: "sample", ref: String(i), payload: { sample: true }, event, status: helper === "passerby" && r() < .3 ? "pending" : "counted" });
+  }
+  // Cocles is patrolled most, so it also reports most. The rates show the difference.
+  const often = { Cocles: .8, Chiquita: .25, "Playa Negra": .2, "Salsa Brava": .1, "Playa Grande": .12, Manzanillo: .15 };
+  const start = Math.floor((until - 6 * 3600e3) / DAY) * DAY + 6 * 3600e3; // midnight in Costa Rica
+  for (let d = 1; d < 365; d++) for (const [beach, p] of Object.entries(often)) if (r() < p) {
+    const from = start - d * DAY + (8 + Math.floor(r() * 3)) * 3600e3, shift = { started_at: new Date(from).toISOString(), ended_at: new Date(from + (5 + Math.floor(r() * 4)) * 3600e3).toISOString(), beach, guards: 1 + Math.floor(r() * 3) };
+    await addShift(db, { source: "sample", ref: `shift ${d} ${beach}`, payload: { sample: true }, shift });
   }
 }

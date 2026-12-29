@@ -3,21 +3,20 @@
    this phone and goes out by itself later. */
 (function () {
   "use strict";
-  const { esc, get, put, api, place, when, metres } = CGReport, V = CGVocab, C = CGCalendar, S = CGStations;
+  const { esc, get, put, api, place, when, metres, uuid } = CGReport, V = CGVocab, C = CGCalendar, S = CGStations;
   const T = {
     es: { sos: "¿Hay una emergencia?", call: "Llama al 911", title: "¿Qué pasó?", change: "Cambiar", ok: "Listo", where: "Lugar", time: "Fecha y hora", pick: "Elige el lugar", stations: "Con estación de rescate", none: "Sin estación cerca", near: "Usar mi ubicación", nearNo: "No pudimos ver tu ubicación. Elige el lugar en la lista.", nearFar: "Estás lejos de estas playas. Elige el lugar en la lista.",
-      isGuard: "¿Eres guardavidas? Escribe tu código", code: "Código de guardavidas", codeEg: "Tus iniciales y tu número", enter: "Entrar", as: "Reportas como", out: "Salir", bad: "Ese código no existe. Revísalo.", many: "Demasiados intentos con código.", noNet: "Sin señal, no pudimos revisar tu código.", noCode: "Enviar sin código", old: p => `Dejaste un reporte sin enviar en ${p}.`, oldGo: "Continuarlo",
+      isGuard: "¿Eres guardavidas? Escribe tu código", code: "Código de guardavidas", codeEg: "Tus iniciales y tu número", enter: "Entrar", as: "Reportas como", out: "Salir", outNo: "No pudimos cerrar tu sesión. Inténtalo otra vez con señal.", bad: "Ese código no existe. Revísalo.", many: "Demasiados intentos con código.", noNet: "Sin señal, no pudimos revisar tu código.", noCode: "Enviar sin código", old: p => `Dejaste un reporte sin enviar en ${p}.`, oldGo: "Continuarlo",
       who: "¿Quién ayudó?", whoMany: "Puedes marcar varias", eq: "¿Usaron equipo de la estación?", sev: "¿Fue grave?", less: "Una menos", more: "Una más", note: "Agregar un comentario", noteName: "Comentario", noteTip: "No escribas nombres ni datos personales.", back: "Atrás", send: "Enviar", sending: "Enviando", need: "Elige una respuesta.", needPlace: "Elige el lugar.", future: "Esa hora todavía no ha pasado.",
       counted: "Reporte registrado", countedP: "Ya aparece en el mapa de guardavidas.", got: "Gracias", gotP: "Recibimos tu reporte. El equipo de Caribbean Guard lo va a revisar.", saved: "Falta enviarlo", savedP: "No hay señal. Guardamos el reporte en este teléfono. Se envía solo si dejas esta página abierta. Si la cierras, ábrela otra vez cuando tengas señal.", retry: "Enviar ahora", again: "Hacer otro reporte", see: "Ver el mapa", seeG: "Ver el mapa de guardavidas",
       waiting: n => n === 1 ? "1 reporte espera señal en este teléfono." : `${n} reportes esperan señal en este teléfono.`, busy: "Llegaron muchos reportes desde esta conexión. Guardamos el tuyo en este teléfono. Abre esta página más tarde para enviarlo.", refused: "Un reporte no se pudo enviar. Revisa sus datos.", fix: "Revisarlo", fail: "No pudimos enviar el reporte. Tus respuestas siguen aquí. Inténtalo otra vez." },
     en: { sos: "Is this an emergency?", call: "Call 911", title: "What happened?", change: "Change", ok: "Done", where: "Place", time: "Date and time", pick: "Choose the place", stations: "With a rescue station", none: "No station nearby", near: "Use my location", nearNo: "We could not see your location. Choose the place from the list.", nearFar: "You are far from these beaches. Choose the place from the list.",
-      isGuard: "Are you a lifeguard? Enter your code", code: "Lifeguard code", codeEg: "Your initials and number", enter: "Enter", as: "Reporting as", out: "Sign out", bad: "That code does not exist. Check it.", many: "Too many tries with a code.", noNet: "No signal, so we could not check your code.", noCode: "Send without a code", old: p => `You left an unsent report at ${p}.`, oldGo: "Continue it",
+      isGuard: "Are you a lifeguard? Enter your code", code: "Lifeguard code", codeEg: "Your initials and number", enter: "Enter", as: "Reporting as", out: "Sign out", outNo: "We could not sign you out. Try again when you have signal.", bad: "That code does not exist. Check it.", many: "Too many tries with a code.", noNet: "No signal, so we could not check your code.", noCode: "Send without a code", old: p => `You left an unsent report at ${p}.`, oldGo: "Continue it",
       who: "Who helped?", whoMany: "You can choose more than one", eq: "Was the station's equipment used?", sev: "Was it serious?", less: "One less", more: "One more", note: "Add a comment", noteName: "Comment", noteTip: "Do not write names or personal details.", back: "Back", send: "Send", sending: "Sending", need: "Choose an answer.", needPlace: "Choose the place.", future: "That time has not happened yet.",
       counted: "Report saved", countedP: "It is already on the lifeguard map.", got: "Thank you", gotP: "We have your report. The Caribbean Guard team will check it.", saved: "Not sent yet", savedP: "There is no signal. We kept the report on this phone. It sends itself if you leave this page open. If you close it, open it again when you have signal.", retry: "Send now", again: "Make another report", see: "See the map", seeG: "See the lifeguard map",
       waiting: n => n === 1 ? "1 report is waiting for signal on this phone." : `${n} reports are waiting for signal on this phone.`, busy: "Many reports came from this connection. We kept yours on this phone. Open this page later to send it.", refused: "One report could not be sent. Check its details.", fix: "Check it", fail: "We could not send the report. Your answers are still here. Try again." }
   };
   const $ = id => document.getElementById(id), OUTBOX = "cg-report-outbox", DRAFT = "cg-report-draft", BEFORE = "cg-report-draft-before", ME = "cg-report-guard";
-  const uuid = () => crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
   let lang = CGReport.lang(), t = T[lang], member = null;
   try { member = JSON.parse(get(ME)); } catch { /* not signed in */ }
 
@@ -50,7 +49,7 @@
       ${d.place ? `<button type="button" class="go" data-do="placed">${t.ok}</button>` : ""}</div>`;
   }
   function codeBlock() {
-    if (member) return `<div class="who where"><p>${t.as} <b>${esc(member.name)}</b></p><button type="button" class="link" data-do="out">${t.out}</button></div>${d.step === 1 ? `<a class="link" href="guard.html">${t.seeG}</a>` : ""}`;
+    if (member) return `<div class="who where"><p>${t.as} <b>${esc(member.name)}</b></p><button type="button" class="link" data-do="out">${t.out}</button></div>${ui.outNo ? `<p class="wrong" role="alert">${t.outNo}</p>` : ""}${d.step === 1 ? `<a class="link" href="guard.html">${t.seeG}</a>` : ""}`;
     if (!ui.code) return `<p class="who"><button type="button" class="link" data-do="code">${t.isGuard}</button></p>`;
     return `<div class="who"><form id="code-form" novalidate><label class="name" for="code">${t.code}</label>
       <input class="field code" id="code" value="${esc(ui.codeText)}" placeholder="${t.codeEg}" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"${ui.codeError ? ' aria-invalid="true" aria-describedby="code-error"' : ""}>
@@ -110,16 +109,17 @@
   let flushing = false;
   async function flush() {
     if (flushing || !outbox().some(r => !r.refused)) return;
-    flushing = true;
+    flushing = true; const before = get(OUTBOX);
     try {
       for (const r of outbox().filter(r => !r.refused)) {
         const { status, body } = await api("POST", "reports", r);
-        if (status === 422) { setOutbox(outbox().map(x => x.id === r.id ? { ...x, refused: true } : x)); continue; } // kept, so it can be corrected
-        if (status !== 200 && status !== 201) break; // may pass later
+        if (status === 429) break; // this connection has to wait
+        if (status >= 500) continue; // one stuck report does not hold the others
+        if (status !== 200 && status !== 201) { setOutbox(outbox().map(x => x.id === r.id ? { ...x, refused: true } : x)); continue; } // kept, so it can be corrected
         setOutbox(outbox().filter(x => x.id !== r.id));
         if (d.step === 3 && d.id === r.id) { d.result = body.status === "counted" ? "counted" : "pending"; draw(true); }
       }
-    } catch { /* still no signal */ } finally { flushing = false; if (d.step === 1 && !ui.place && !ui.code) draw(); }
+    } catch { /* still no signal */ } finally { flushing = false; if (get(OUTBOX) !== before && d.step === 1 && !ui.place && !ui.code) draw(); }
   }
   async function send() {
     if (ui.busy) return;
@@ -137,7 +137,7 @@
     ui.busy = false;
     const done = result => { d.step = 3; d.result = result; draw(true); };
     if (out && (out.status === 200 || out.status === 201)) { if (!out.body.member) setMember(null); setOutbox(outbox().filter(x => x.id !== body.id)); return done(out.body.status === "counted" ? "counted" : "pending"); }
-    if (!out || out.status >= 500 || out.status === 429) { if (setOutbox([...outbox().filter(x => x.id !== body.id), body])) return done(out?.status === 429 ? "busy" : "queued"); }
+    if (!out || out.status >= 500 || out.status === 429) { if (setOutbox([...outbox().filter(x => x.id !== body.id), { ...body, by: member?.name ?? null }])) return done(out?.status === 429 ? "busy" : "queued"); }
     ui.error = t.fail; draw(); show(".wrong");
   }
   async function enter(code) {
@@ -165,7 +165,10 @@
   const openDraft = x => { d = { ...blank(), ...x }; ui.place = !d.place; history.pushState({ step: 2 }, ""); go(2); };
   const acts = {
     place() { ui.place = true; draw(); show("#place"); }, placed() { ui.place = false; ui.placeError = ""; draw(); }, near,
-    code() { ui.code = true; draw(); show("#code"); }, async out() { setMember(null); d.helpers = []; d.severity = null; draw(); api("DELETE", "session").catch(() => {}); },
+    code() { ui.code = true; draw(); show("#code"); }, async out() { // only the server can end the session, so it is not over until it answers
+      const r = await api("DELETE", "session").catch(() => null); ui.outNo = r?.status !== 200;
+      if (!ui.outNo) { setMember(null); d.helpers = []; d.severity = null; } draw();
+    },
     plain() { ui.code = false; ui.codeText = ui.codeError = ""; send(); }, flush,
     resume() { const old = before(); put(BEFORE, null, sessionStorage); if (old) openDraft({ ...old, from }); },
     fix() { // a refused report goes back into the form with its answers
@@ -209,7 +212,7 @@
     save();
   });
   addEventListener("popstate", () => { if (d.step === 2) go(1); else if (d.step === 3) { d = blank(); ui.place = !d.place; draw(true); } });
-  addEventListener("online", flush);
+  addEventListener("online", flush); setInterval(flush, 30e3); // phones often miss the signal coming back
   document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
   if (d.step === 2) history.pushState({ step: 2 }, "");
   draw(); flush();
