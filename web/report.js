@@ -130,16 +130,18 @@
     if (Date.parse(at()) > Date.now() + 5 * 60e3) { ui.place = true; ui.placeError = t.future; draw(); return show("#at"); }
     const miss = questions().find(x => Array.isArray(d[x.name]) ? !d[x.name].length : !d[x.name]);
     if (miss) { ui.missing = miss.name; draw(); return show("#q-" + miss.name); }
-    const body = { id: d.id, kind: d.kind, occurred_at: at(), ...spot(), people: d.people, cause: d.cause, helpers: d.helpers, equipment: d.kind === "prevention" ? null : d.equipment, severity: d.kind === "incident" ? d.severity : null, note: d.note.trim() || null, lang };
+    const body = { id: d.id, kind: d.kind, occurred_at: at(), ...spot(), people: d.people, cause: d.cause, helpers: d.helpers, equipment: d.kind === "prevention" ? null : d.equipment, severity: d.kind === "incident" ? d.severity : null, note: d.note.trim() || null, lang, by: member?.name ?? null };
     ui.busy = true; draw();
     let out;
     try { out = await api("POST", "reports", body); } catch { out = null; }
     ui.busy = false;
     const done = result => { d.step = 3; d.result = result; draw(true); };
-    if (out && (out.status === 200 || out.status === 201)) { if (!out.body.member) setMember(null); setOutbox(outbox().filter(x => x.id !== body.id)); return done(out.body.status === "counted" ? "counted" : "pending"); }
-    if (!out || out.status >= 500 || out.status === 429) { if (setOutbox([...outbox().filter(x => x.id !== body.id), { ...body, by: member?.name ?? null }])) return done(out?.status === 429 ? "busy" : "queued"); }
+    if (out && (out.status === 200 || out.status === 201)) { if (!out.body.member) { setMember(null); who(); } setOutbox(outbox().filter(x => x.id !== body.id)); return done(out.body.status === "counted" ? "counted" : "pending"); }
+    if (!out || out.status >= 500 || out.status === 429) { if (setOutbox([...outbox().filter(x => x.id !== body.id), body])) return done(out?.status === 429 ? "busy" : "queued"); }
     ui.error = t.fail; draw(); show(".wrong");
   }
+  // Somebody may have signed in or out on another tab.
+  const who = () => api("GET", "session").then(r => { if (r.status === 200 && r.body.member?.name !== member?.name) { setMember(r.body.member); if (!document.activeElement?.matches("input,textarea,select")) draw(); } }).catch(() => {});
   async function enter(code) {
     ui.codeText = code; ui.codeError = "";
     let error = "";
@@ -213,8 +215,8 @@
   });
   addEventListener("popstate", () => { if (d.step === 2) go(1); else if (d.step === 3) { d = blank(); ui.place = !d.place; draw(true); } });
   addEventListener("online", flush); setInterval(flush, 30e3); // phones often miss the signal coming back
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { flush(); who(); } });
+  addEventListener("pageshow", e => { if (e.persisted) who(); });
   if (d.step === 2) history.pushState({ step: 2 }, "");
-  draw(); flush();
-  api("GET", "session").then(r => { if (r.status === 200 && r.body.member?.name !== member?.name) { setMember(r.body.member); if (!document.activeElement?.matches("input,textarea,select")) draw(); } }).catch(() => {});
+  draw(); flush(); who();
 })();

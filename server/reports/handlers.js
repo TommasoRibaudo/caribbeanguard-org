@@ -164,7 +164,7 @@ export function createApi({ db, secret, now = () => Date.now() }) {
     "PATCH /api/shifts": async req => {
       const m = await guard(req), b = await readBody(req);
       if (!Number.isInteger(b.id) || b.action !== "restore") return problem(422, "fields", { fields: { action: "unknown" } });
-      const { rows } = await db.query("update shifts set removed_at=null, removed_by=null where id=$1 and removed_by=$2 returning id::int", [b.id, m.id]);
+      const { rows } = await db.query("update shifts set removed_at=null, removed_by=null where id=$1 and (removed_by=$2 or (removed_at is null and ($3 or member_id=$2))) returning id::int", [b.id, m.id, m.role === "core"]);
       return rows.length ? json(200, rows[0]) : problem(404, "not_found");
     }
   };

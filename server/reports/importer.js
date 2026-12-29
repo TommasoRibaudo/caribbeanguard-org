@@ -22,7 +22,11 @@ export async function importRows(db, rows, mapping, { commit = false } = {}) {
       const { rows: [raw] } = await t.query(`insert into raw_reports (source, source_ref, payload) values ($1,$2,$3::jsonb)
         on conflict (source, source_ref) do update set payload=excluded.payload returning id`, [mapping.source, r.ref, JSON.stringify(r.row)]);
       for (const i of r.items) await putEvent(t, raw.id, i.seq, i.event, { status: mapping.status || "pending", extra: i.extra });
-      await t.query("delete from events where raw_id=$1 and seq <> all($2::int[])", [raw.id, r.items.map(i => i.seq)]);
+      // Gone from the file: removed, unless a person already decided on it.
+      const gone = [raw.id, r.items.map(i => i.seq)];
+      await t.query("delete from events where raw_id=$1 and seq <> all($2::int[]) and reviewed_by is null and edited_at is null", gone);
+      const { rows: kept } = await t.query("select kind, quantity from events where raw_id=$1 and seq <> all($2::int[])", gone);
+      if (kept.length) report.problems.push({ line: r.line, problems: kept.map(e => `${e.kind} ${e.quantity} is no longer in the file, but a person reviewed it, so it was kept`) });
       if (!r.shift) await t.query("delete from shifts where raw_id=$1", [raw.id]);
       else await t.query(`insert into shifts (raw_id, started_at, ended_at, station, beach, guards) values ($1,$2,$3,$4,$5,$6) on conflict (raw_id, seq) do update
         set started_at=excluded.started_at, ended_at=excluded.ended_at, station=excluded.station, beach=excluded.beach, guards=excluded.guards`, [raw.id, r.shift.started_at, r.shift.ended_at, r.shift.station, r.shift.beach, r.shift.guards]);

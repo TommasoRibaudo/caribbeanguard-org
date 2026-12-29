@@ -35,7 +35,7 @@ createServer(async (req, res) => {
   }
   const file = normalize(join(web, decodeURIComponent({ "/": "/index.html", "/reportar": "/report.html", "/guardavidas": "/guard.html" }[url.pathname] || url.pathname)));
   if (!file.startsWith(web.endsWith(sep) ? web : web + sep)) { res.writeHead(403); return res.end(); }
-  try { const body = await readFile(file); res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream", "cache-control": "no-store", ...(/(report|guard)\.html$/.test(file) ? { "content-security-policy": CSP } : {}) }); res.end(body); }
+  try { const body = await readFile(file); res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream", "cache-control": "public, max-age=0, must-revalidate", ...(/(report|guard)\.html$/.test(file) ? { "content-security-policy": CSP } : {}) }); res.end(body); }
   catch { res.writeHead(404); res.end("Not found"); }
 }).listen(port, "127.0.0.1", () => {
   console.log(`Map          http://127.0.0.1:${port}/\nReport form  http://127.0.0.1:${port}/reportar?p=12\nGuard map    http://127.0.0.1:${port}/guardavidas`);

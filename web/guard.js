@@ -209,22 +209,26 @@
     return `<form class="edit" id="edit" novalidate>${f("kind", t.kind, `<select class="field" id="e-kind">${opt("kind", e.kind)}</select>`)}${f("severity", t.severity, `<select class="field" id="e-severity">${opt("severity", e.severity, true)}</select>`)}
       ${f("beach", t.place, `<select class="field" id="e-beach">${at ? "" : o("", t.blank)}${V.lists.beach.map(b => o("b:" + b.key, b[lang])).join("")}${S.rows.filter(r => S.isPublic(r) || r.n === at).map(r => o(r.n, place(r.n, r.beach, lang))).join("")}</select>`, true)}
       ${f("cause", t.cause, `<select class="field" id="e-cause">${opt("cause", e.cause, true)}</select>`, true)}
-      ${f("occurred_at", t.time, `<input class="field" type="datetime-local" id="e-occurred_at" value="${C.toField(e.occurred_at)}">`, true)}
+      ${f("occurred_at", t.time, `<input class="field" type="datetime-local" id="e-occurred_at" value="${e.at ?? C.toField(e.occurred_at)}">`, true)}
       ${f("people", t.people, `<input class="field" type="number" inputmode="numeric" min="1" max="9999" id="e-people" value="${e.people ?? ""}">`)}${f("equipment", t.equipment, `<select class="field" id="e-equipment">${opt("equipment", e.equipment)}</select>`)}
       ${f("note", t.note, `<textarea class="field" id="e-note" maxlength="1000">${esc(e.note || "")}</textarea>`, true)}
       <div class="act wide"><button class="go">${t.save}</button><button type="button" class="no" data-do="cancel">${t.cancel}</button></div></form>`;
   }
-  async function saveEdit() {
-    const e = all.find(x => x.id === editing), v = id => $("e-" + id).value, at = v("beach");
+  function typed(e) {
+    const v = id => $("e-" + id).value, at = v("beach");
     const event = { kind: v("kind"), severity: v("severity") || null, cause: v("cause") || null, equipment: v("equipment"), people: v("people") ? Number(v("people")) : null, note: v("note").trim() || null, station: at && !at.startsWith("b:") ? at : null, beach: at.startsWith("b:") ? at.slice(2) : S.resolve(at)?.beach ?? null };
-    if (!v("occurred_at")) { editErrors = { occurred_at: "missing" }; return drawList(); }
-    if (v("occurred_at") !== C.toField(e.occurred_at)) Object.assign(event, { occurred_at: C.fromField(v("occurred_at")), time_precision: "minute" });
+    if (v("occurred_at") && v("occurred_at") !== C.toField(e.occurred_at)) Object.assign(event, { occurred_at: C.fromField(v("occurred_at")), time_precision: "minute" });
+    return event;
+  }
+  async function saveEdit() {
+    const e = all.find(x => x.id === editing), event = typed(e);
+    if (!$("e-occurred_at").value) { editErrors = { occurred_at: "missing" }; return drawList(); }
     // Only what this person changed, so an old screen does not undo somebody else's correction.
-    const changed = Object.fromEntries(Object.entries(event).filter(([k, x]) => x !== (e[k] ?? null)));
+    const changed = Object.fromEntries(Object.entries(event).filter(([k, x]) => x !== (typeof e[k] === "string" ? e[k].replace(/\r\n?/g, "\n") : e[k] ?? null)));
     if ("station" in changed || "beach" in changed) Object.assign(changed, { station: event.station, beach: event.beach });
     if (!Object.keys(changed).length) return acts.cancel();
     let r; try { r = await api("PATCH", "reports", { id: e.id, action: "edit", event: changed }); } catch { r = { status: 0 }; }
-    if (r.status === 422) { Object.assign(e, { draft: event }); editErrors = r.body.fields; return drawList(); }
+    if (r.status === 422) { editErrors = r.body.fields; return drawList(); }
     if (r.status !== 200) { said = { text: t.fail }; return drawList(); }
     all = all.map(x => x.id === e.id ? read({ ...x, ...r.body.event }) : x).sort((a, b) => b.occurred_at < a.occurred_at ? -1 : 1);
     editing = null; editErrors = {}; said = { text: t.fixed }; draw();
@@ -287,6 +291,8 @@
     return `<div class="spot"><div class="head"><h2>${esc(beach ? place(null, station.slice(2), lang) : place(station, S.resolve(station).beach, lang))}</h2></div>${beach ? "" : `<p>${at[0].toFixed(5)}, ${at[1].toFixed(5)} <button type="button" class="link" data-do="copy" data-text="${at.join(", ")}">${t.copy}</button></p>${near < 1500 ? `<p>${t.door(Math.max(10, Math.round(near / 10) * 10))}</p>` : ""}`}<button type="button" class="link" data-do="coast">${t.all}</button></div>`;
   }
   function drawList() {
+    const fixing = editing && $("edit") && all.find(e => e.id === editing); // what is typed survives a redraw
+    if (fixing) fixing.draft = { ...typed(fixing), at: $("e-occurred_at").value };
     const core = me.role === "core", waiting = all.filter(e => e.status === "pending"), rows = reviewing ? waiting : filtered(), out = time.from || time.to || hourOn() ? sum(all.filter(e => e.status === "counted" && vague(e) && where(e))) : 0, y = $("list").scrollTop;
     const head = reviewing ? `<div class="head"><h2>${t.review}</h2><button type="button" class="link" data-do="list">${t.list}</button></div>`
       : `<div class="head"><h2>${t.n(sum(rows))}</h2>${waiting.length ? `<button type="button" class="link" data-do="review">${t.review} (${waiting.length})</button>` : ""}</div>${chips()}`;
@@ -365,5 +371,8 @@
     if (r.status === 200) { codeText = ""; codeError = ""; CGReport.put("cg-report-guard", JSON.stringify(r.body.member)); return load(); }
     codeError = { 401: t.bad, 429: t.many, 0: t.net }[r.status] || t.off; door(); $("code").focus();
   });
+  // The Back button can bring this page back from memory after somebody signed out: ask the server again.
+  addEventListener("pagehide", () => { $("work").hidden = true; });
+  addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
   load();
 })();

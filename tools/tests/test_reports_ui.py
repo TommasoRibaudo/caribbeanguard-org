@@ -426,6 +426,63 @@ def test_two_people_can_correct_the_same_report(open_page):
     assert "7 personas" in b.inner_text(".r:has-text('dos personas')")
 
 
+def test_a_typed_correction_survives_no_signal_and_filters(open_page):
+    p = open_page("/guardavidas", 1440, 900)
+    sign_in(p, "AP10")
+    p.locator(".r").first.click()
+    p.click("[data-do=fix]")
+    p.fill("#e-people", "8")
+    p.fill("#e-note", "a medias")
+    p.context.set_offline(True)
+    p.click("#edit .go")
+    p.wait_for_selector(".said")
+    assert p.input_value("#e-people") == "8" and p.input_value("#e-note") == "a medias"
+    p.context.set_offline(False)
+    p.fill("#e-occurred_at", "")
+    p.click("#edit .go")
+    p.wait_for_selector("#edit .wrong")
+    assert p.input_value("#e-occurred_at") == "" and p.input_value("#e-people") == "8"
+    p.click("[data-do=cancel]")
+    assert "a medias" not in p.inner_text("#list")
+
+
+def test_a_form_left_open_never_reports_as_the_next_person(open_page):
+    p = open_page("/reportar?p=12")
+    p.click("[data-do=code]")
+    sign_in(p, "AP10")
+    p.wait_for_selector("text=Ana Prueba")
+    rescue(p)
+    assert p.context.request.post(p.url.split("/reportar")[0] + "/api/session", data={"code": "BP20"}).ok  # another tab
+    with p.expect_response(lambda r: r.url.endswith("/api/reports")) as sent:
+        p.click("[data-do=send]")
+    assert sent.value.json() == {"status": "pending", "member": None}
+
+
+def test_back_does_not_bring_the_reports_back(browser, site):
+    # The bundled test browser never keeps pages in memory. Chrome and Edge do.
+    for name in ("chrome", "msedge"):
+        try:
+            b = browser.browser_type.launch(channel=name, ignore_default_args=["--disable-back-forward-cache"])
+            break
+        except Exception:
+            continue
+    else:
+        pytest.skip("needs Chrome or Edge installed")
+    p = b.new_context(service_workers="block").new_page()
+    p.goto(site + "/guardavidas")
+    p.evaluate("addEventListener('pageshow', e => { if (e.persisted) sessionStorage.kept = 1; })")
+    sign_in(p, "AP10")
+    p.wait_for_selector(".r")
+    p.goto(site + "/reportar")
+    p.click("[data-do=out]")
+    p.wait_for_selector("[data-do=code]")
+    p.go_back()
+    p.wait_for_selector("#code")
+    assert p.evaluate("sessionStorage.kept") == "1", "the page came from memory, so this test means something"
+    assert p.locator(".r").count() == 0
+    b.close()
+
+
 def test_signing_out_waits_for_the_server(open_page):
     p = open_page("/reportar?p=12")
     p.click("[data-do=code]")

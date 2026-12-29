@@ -181,7 +181,7 @@ test("a patrol sent again answers with what is saved, and one taken back returns
   assert.deepEqual([(await drop(core)).status, (await drop(core)).status, (await list()).length], [200, 200, 0]);
   assert.equal((await call("POST", "/api/shifts", one, { cookie: two })).status, 409, "removed is not saved");
   assert.equal((await back(two)).status, 404, "the core team's decision stands");
-  assert.equal((await back(core)).status, 200);
+  assert.deepEqual([(await back(core)).status, (await back(core)).status], [200, 200], "asking twice is fine");
   assert.deepEqual((await list()).map(s => [s.reported_by, s.mine]), [["Guard Two", true]]);
   await drop(two);
 });
