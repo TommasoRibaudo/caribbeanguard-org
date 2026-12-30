@@ -60,6 +60,22 @@ test("a cell that breaks later does not erase a person's decision", async () => 
   assert.deepEqual((await db.query("select status from events where kind='rescue'")).rows, [{ status: "discarded" }]);
   await db.close();
 });
+test("a patrol a person removed stays removed when its hours break and come back", async () => {
+  const [rows, map] = load("example-tally"), db = await fresh(), row = rows[0];
+  const counted = async () => (await db.query("select count(*)::int n from shifts where removed_at is null")).rows[0].n;
+  await importRows(db, [row], map, { commit: true });
+  await db.query("insert into members (name, initials, role, code_hash) values ('A','A','core','x')");
+  await db.query("update shifts set removed_at=now(), removed_by=1");
+  await importRows(db, [{ ...row, Salida: "16:00?" }], map, { commit: true }).then(r => assert.match(JSON.stringify(r.problems), /a person removed it/));
+  await importRows(db, [row], map, { commit: true });
+  assert.equal(await counted(), 0);
+  assert.deepEqual((await db.query("select removed_by::int from shifts")).rows, [{ removed_by: 1 }]);
+  // A patrol nobody touched still leaves with its hours.
+  await db.query("update shifts set removed_at=null, removed_by=null");
+  await importRows(db, [{ ...row, Salida: "16:00?" }], map, { commit: true });
+  assert.equal((await db.query("select count(*)::int n from shifts")).rows[0].n, 0);
+  await db.close();
+});
 test("what the preview accepts, the import can write", async () => {
   const [rows, map] = load("example-tally"), db = await fresh(), col = map.columns.guards.from || map.columns.guards;
   rows[0][col] = "0"; rows[0].Notas = "a\u0000b";

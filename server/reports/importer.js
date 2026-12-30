@@ -27,7 +27,12 @@ export async function importRows(db, rows, mapping, { commit = false } = {}) {
       await t.query("delete from events where raw_id=$1 and seq <> all($2::int[]) and reviewed_by is null and edited_at is null", gone);
       const { rows: kept } = await t.query("select kind, quantity from events where raw_id=$1 and seq <> all($2::int[])", gone);
       if (kept.length) report.problems.push({ line: r.line, problems: kept.map(e => `${e.kind} ${e.quantity} is no longer in the file, but a person reviewed it, so it was kept`) });
-      if (!r.shift) await t.query("delete from shifts where raw_id=$1", [raw.id]);
+      // Hours that can no longer be read leave too, unless a person already removed that patrol.
+      if (!r.shift) {
+        await t.query("delete from shifts where raw_id=$1 and removed_at is null", [raw.id]);
+        const { rows: held } = await t.query("select 1 from shifts where raw_id=$1", [raw.id]);
+        if (held.length) report.problems.push({ line: r.line, problems: ["the patrol is no longer in the file, but a person removed it, so that was kept"] });
+      }
       else await t.query(`insert into shifts (raw_id, started_at, ended_at, station, beach, guards) values ($1,$2,$3,$4,$5,$6) on conflict (raw_id, seq) do update
         set started_at=excluded.started_at, ended_at=excluded.ended_at, station=excluded.station, beach=excluded.beach, guards=excluded.guards`, [raw.id, r.shift.started_at, r.shift.ended_at, r.shift.station, r.shift.beach, r.shift.guards]);
     }

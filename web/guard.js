@@ -374,5 +374,14 @@
   // The Back button can bring this page back from memory after somebody signed out: ask the server again.
   addEventListener("pagehide", () => { $("work").hidden = true; });
   addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+  // Signing out, or in as somebody else, on another tab closes this one too: at once when that tab says so,
+  // and on coming back here in case the session ended somewhere that cannot say so.
+  const named = text => { try { return JSON.parse(text)?.name; } catch { return undefined; } };
+  addEventListener("storage", e => { if (me && e.key === "cg-report-guard" && named(e.newValue) !== me.name) location.reload(); });
+  document.addEventListener("visibilitychange", async () => {
+    if (document.hidden || !me) return;
+    const r = await api("GET", "session").catch(() => null); // no signal: the map stays, the next answer decides
+    if (me && r?.status === 200 && r.body.member?.name !== me.name) location.reload();
+  });
   load();
 })();

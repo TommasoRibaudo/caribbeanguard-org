@@ -140,8 +140,15 @@
     if (!out || out.status >= 500 || out.status === 429) { if (setOutbox([...outbox().filter(x => x.id !== body.id), body])) return done(out?.status === 429 ? "busy" : "queued"); }
     ui.error = t.fail; draw(); show(".wrong");
   }
-  // Somebody may have signed in or out on another tab.
-  const who = () => api("GET", "session").then(r => { if (r.status === 200 && r.body.member?.name !== member?.name) { setMember(r.body.member); if (!document.activeElement?.matches("input,textarea,select")) draw(); } }).catch(() => {});
+  // Somebody may have signed in or out on another tab. A report already open never changes hands:
+  // it loses its lifeguard, the screen says so at once, and the server keeps it for the core team.
+  const who = () => api("GET", "session").then(r => {
+    if (r.status !== 200 || r.body.member?.name === member?.name) return;
+    if (d.step === 2 && r.body.member) { if (!member) return; member = null; } else setMember(r.body.member);
+    d.helpers = d.helpers.filter(h => ["both", member ? "guard" : "public"].includes(V.get("helper", h)?.ask)); if (!member) d.severity = null;
+    const id = document.activeElement?.id; draw();
+    const el = id && $(id); if (el) { el.focus({ preventScroll: true }); if (id === "note" || id === "code") el.setSelectionRange(el.value.length, el.value.length); }
+  }).catch(() => {});
   async function enter(code) {
     ui.codeText = code; ui.codeError = "";
     let error = "";

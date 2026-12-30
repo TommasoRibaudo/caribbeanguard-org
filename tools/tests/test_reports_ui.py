@@ -522,6 +522,69 @@ def test_one_stuck_report_does_not_hold_the_others(open_page):
     assert p.evaluate("JSON.parse(localStorage.getItem('cg-report-outbox')).map(r => r.id)") == stuck
 
 
+def came_back(p):
+    """What the browser tells a tab when somebody returns to it."""
+    with p.expect_response(lambda r: "/api/session" in r.url):
+        p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+
+
+def test_a_report_on_screen_is_never_stored_under_another_name(open_page):
+    p = open_page("/reportar?p=12")
+    p.click("[data-do=code]")
+    sign_in(p, "AP10")
+    p.wait_for_selector("text=Ana Prueba")
+    rescue(p)  # the last tap leaves an answer in focus
+    other = p.context.new_page()
+    other.goto(p.url)
+    other.click("[data-do=out]")
+    other.click("[data-do=code]")
+    sign_in(other, "BP20")
+    other.wait_for_selector("text=Beto Prueba")
+    came_back(p)
+    p.wait_for_selector("[data-do=code]")  # the form says nobody is signed in
+    assert p.locator(".who b").count() == 0
+    assert p.locator("input[name=cause]:checked").get_attribute("value") == "rip_current", "the answers stay"
+    with p.expect_response(lambda r: r.url.endswith("/api/reports")) as sent:
+        p.click("[data-do=send]")
+    assert sent.value.json() == {"status": "pending", "member": None}
+    heading(p, "Gracias")
+
+
+def test_signing_out_in_one_tab_closes_the_map_in_the_other(open_page):
+    a = open_page("/guardavidas", 1440, 900)
+    sign_in(a, "AP10")
+    a.wait_for_selector(".r")
+    b = a.context.new_page()
+    b.goto(a.url)
+    b.wait_for_selector(".r")
+    b.click("[data-do=out]")
+    b.wait_for_selector("#code")
+    a.wait_for_selector("#code")  # nobody had to come back to it
+    assert a.locator(".r").count() == 0
+    assert a.inner_text("#me") == ""
+
+
+def test_a_session_ended_elsewhere_closes_the_map_on_return(open_page, site):
+    p = open_page("/guardavidas", 1440, 900)
+    sign_in(p, "AP10")
+    p.wait_for_selector(".r")
+    assert p.context.request.delete(site + "/api/session").ok  # no tab of this browser hears about it
+    came_back(p)
+    p.wait_for_selector("#code")
+    assert p.locator(".r").count() == 0
+
+
+def test_no_signal_on_return_keeps_the_map(open_page):
+    p = open_page("/guardavidas", 1440, 900)
+    sign_in(p, "AP10")
+    p.wait_for_selector(".r")
+    shown = p.locator(".r").count()
+    p.route("**/api/session*", lambda r: r.abort())
+    p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    p.wait_for_timeout(500)
+    assert p.locator(".r").count() == shown
+
+
 def test_a_waiting_report_stays_with_whoever_wrote_it(open_page):
     p = open_page("/reportar?p=12")
     rescue(p)
