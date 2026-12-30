@@ -81,6 +81,19 @@ test('the site packages the map and no longer redirects to an external host', ()
   assert.match(map, /href="\$\{CG_HOME\}" target="_top"/);
 });
 
+test('every page is sent with the basic security headers', () => {
+  const config = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
+  const all = (config.headers || []).find(rule => rule.source === '/(.*)');
+  assert.ok(all, 'Missing the rule that covers every page');
+  const sent = Object.fromEntries(all.headers.map(header => [header.key.toLowerCase(), header.value]));
+  assert.equal(sent['x-content-type-options'], 'nosniff');
+  // The website frames its own map, so framing stays allowed from this site only.
+  assert.equal(sent['x-frame-options'], 'SAMEORIGIN');
+  // The map asks where you are; nothing here needs a camera or a microphone.
+  assert.match(sent['permissions-policy'], /geolocation=\(self\)/);
+  assert.match(sent['permissions-policy'], /camera=\(\)/);
+});
+
 test('beach cards carry the map level band, point to today on the map, and hold no business content', () => {
   const $ = load(readFileSync(join(out, 'playas.html'), 'utf8'));
   const cards = $('main .beach-card').toArray();
