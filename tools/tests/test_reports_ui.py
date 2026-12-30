@@ -585,6 +585,87 @@ def test_no_signal_on_return_keeps_the_map(open_page):
     assert p.locator(".r").count() == shown
 
 
+def sent_by_send(p):
+    with p.expect_response(lambda r: r.url.endswith("/api/reports")) as sent:
+        p.click("[data-do=send]")
+    return sent.value.request.post_data_json, sent.value.json()
+
+
+def test_a_reload_does_not_hand_an_open_report_to_the_next_person(open_page):
+    p = open_page("/reportar?p=12")
+    p.click("[data-do=code]")
+    sign_in(p, "AP10")
+    p.wait_for_selector("text=Ana Prueba")
+    rescue(p)
+    other = p.context.new_page()
+    other.goto(p.url)
+    other.click("[data-do=out]")
+    other.click("[data-do=code]")
+    sign_in(other, "BP20")
+    other.wait_for_selector("text=Beto Prueba")
+    p.reload()  # phones do this by themselves to a tab left in the background
+    p.wait_for_selector("[data-do=code]")
+    assert p.locator(".who b").count() == 0
+    assert sent_by_send(p)[1] == {"status": "pending", "member": None}
+
+
+def test_answers_only_a_lifeguard_gives_leave_with_the_lifeguard(open_page):
+    p = open_page("/reportar?p=12")
+    p.click("[data-do=code]")
+    sign_in(p, "AP10")
+    p.wait_for_selector("text=Ana Prueba")
+    p.click("[data-kind=incident]")
+    pick(p, cause="sting", helpers="patrol", equipment="no", severity="serious")
+    other = p.context.new_page()
+    other.goto(p.url)
+    other.click("[data-do=out]")
+    other.wait_for_selector("[data-do=code]")
+    p.reload()
+    p.wait_for_selector("[data-do=code]")
+    pick(p, helpers="passerby")
+    body, answer = sent_by_send(p)
+    assert (body["helpers"], body["severity"], answer["status"]) == (["passerby"], None, "pending")
+
+
+def test_a_form_forgetting_its_name_does_not_restart_a_signed_in_map(open_page):
+    g = open_page("/guardavidas", 390, 844)
+    sign_in(g, "AP10")
+    g.wait_for_selector(".r")
+    g.click("[data-tab-to=patrols]")
+    g.fill("#p-guards", "7")
+    g.evaluate("window.same = 1")
+    form = g.context.new_page()
+    form.goto(g.url.split("/guardavidas")[0] + "/reportar")
+    with g.expect_response(lambda r: "/api/session" in r.url):  # the map asks the server, which still knows Ana
+        form.evaluate("localStorage.removeItem('cg-report-guard')")
+    g.wait_for_timeout(300)
+    assert (g.evaluate("window.same"), g.input_value("#p-guards")) == (1, "7")
+
+
+def test_signing_out_while_the_map_is_still_loading_closes_it(open_page):
+    b = open_page("/guardavidas", 1440, 900)
+    sign_in(b, "AP10")
+    b.wait_for_selector(".r")
+    a, held = b.context.new_page(), []
+
+    def first_one_waits(route):  # answered by the server, not yet read by the page
+        if held:
+            return route.continue_()
+        held.append(route)
+        held.append(route.fetch())
+    a.route("**/api/reports?*", first_one_waits)
+    a.goto(b.url)
+    for _ in range(50):
+        if len(held) == 2:
+            break
+        a.wait_for_timeout(100)
+    b.click("[data-do=out]")
+    b.wait_for_selector("#code")
+    held[0].fulfill(response=held[1])
+    a.wait_for_selector("#code")
+    assert a.locator(".r").count() == 0
+
+
 def test_a_waiting_report_stays_with_whoever_wrote_it(open_page):
     p = open_page("/reportar?p=12")
     rescue(p)

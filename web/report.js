@@ -24,12 +24,16 @@
   const q = new URLSearchParams(location.search), linked = S.resolve(q.get("p"));
   const slug = V.fold(q.get("z") || q.get("b") || "").replace(/ /g, "");
   const from = linked ? (S.isPublic(linked) ? linked.n : "b:" + linked.beach) : (b => b ? "b:" + b.key : "")(slug && V.lists.beach.find(b => V.fold(b.key).replace(/ /g, "").endsWith(slug)));
-  const blank = () => ({ id: uuid(), step: 1, from, place: from, at: null, kind: null, people: 1, cause: null, helpers: [], equipment: null, severity: null, note: "", noteOpen: false });
+  const blank = () => ({ id: uuid(), step: 1, from, place: from, at: null, kind: null, people: 1, cause: null, helpers: [], equipment: null, severity: null, note: "", noteOpen: false, by: member?.name ?? null });
+  /* A report carries the lifeguard it was written under. Answers only a lifeguard gives leave with the lifeguard. */
+  const settle = () => { d.helpers = d.helpers.filter(h => ["both", member ? "guard" : "public"].includes(V.get("helper", h)?.ask)); if (!member) d.severity = null; d.by = member?.name ?? null; };
   let d = blank(), ui = { place: !from, code: false, codeText: "", codeError: "", placeError: "", missing: null, error: "", busy: false };
   try { const old = JSON.parse(get(DRAFT, sessionStorage)); if (old?.id && old.step === 2) {
     // Another sign was scanned: that station wins, and the unfinished report is offered back.
     if (from && old.from !== from) put(BEFORE, JSON.stringify(old), sessionStorage); else d = { ...blank(), ...old };
   } } catch { /* start clean */ }
+  // An open report never changes hands. If this phone now belongs to somebody else, the report goes on without a lifeguard.
+  if (d.step === 2 && (d.by ?? null) !== (member?.name ?? null)) { member = null; settle(); }
   const before = () => { try { return JSON.parse(get(BEFORE, sessionStorage)); } catch { return null; } };
   const save = () => put(DRAFT, d.step === 2 ? JSON.stringify(d) : null, sessionStorage);
   const at = () => d.at ? C.fromField(d.at) : new Date().toISOString();
@@ -136,16 +140,18 @@
     try { out = await api("POST", "reports", body); } catch { out = null; }
     ui.busy = false;
     const done = result => { d.step = 3; d.result = result; draw(true); };
-    if (out && (out.status === 200 || out.status === 201)) { if (!out.body.member) { setMember(null); who(); } setOutbox(outbox().filter(x => x.id !== body.id)); return done(out.body.status === "counted" ? "counted" : "pending"); }
+    if (out && (out.status === 200 || out.status === 201)) { if (!out.body.member) { member = null; who(); } setOutbox(outbox().filter(x => x.id !== body.id)); return done(out.body.status === "counted" ? "counted" : "pending"); }
     if (!out || out.status >= 500 || out.status === 429) { if (setOutbox([...outbox().filter(x => x.id !== body.id), body])) return done(out?.status === 429 ? "busy" : "queued"); }
     ui.error = t.fail; draw(); show(".wrong");
   }
   // Somebody may have signed in or out on another tab. A report already open never changes hands:
   // it loses its lifeguard, the screen says so at once, and the server keeps it for the core team.
   const who = () => api("GET", "session").then(r => {
-    if (r.status !== 200 || r.body.member?.name === member?.name) return;
+    if (r.status !== 200) return;
+    put(ME, r.body.member ? JSON.stringify(r.body.member) : null); // what this phone remembers follows the server
+    if (r.body.member?.name === member?.name) return;
     if (d.step === 2 && r.body.member) { if (!member) return; member = null; } else setMember(r.body.member);
-    d.helpers = d.helpers.filter(h => ["both", member ? "guard" : "public"].includes(V.get("helper", h)?.ask)); if (!member) d.severity = null;
+    settle();
     const id = document.activeElement?.id; draw();
     const el = id && $(id); if (el) { el.focus({ preventScroll: true }); if (id === "note" || id === "code") el.setSelectionRange(el.value.length, el.value.length); }
   }).catch(() => {});
@@ -154,7 +160,7 @@
     let error = "";
     try {
       const { status, body } = await api("POST", "session", { code });
-      if (status === 200) { setMember(body.member); ui.code = false; ui.codeText = ""; d.helpers = d.helpers.filter(h => ["both", "guard"].includes(V.get("helper", h)?.ask)); }
+      if (status === 200) { setMember(body.member); ui.code = false; ui.codeText = ""; settle(); }
       else error = status === 429 ? t.many : status === 401 ? t.bad : t.fail;
     } catch { error = t.noNet; }
     ui.busy = false; ui.codeError = error; draw(); if (ui.codeError) show("#code");
@@ -171,12 +177,12 @@
 
   /* ---- events ---- */
   const go = step => { d.step = step; ui.error = ""; ui.missing = null; ui.code = !!ui.codeText; draw(true); };
-  const openDraft = x => { d = { ...blank(), ...x }; ui.place = !d.place; history.pushState({ step: 2 }, ""); go(2); };
+  const openDraft = x => { d = { ...blank(), ...x, by: member?.name ?? null }; ui.place = !d.place; history.pushState({ step: 2 }, ""); go(2); };
   const acts = {
     place() { ui.place = true; draw(); show("#place"); }, placed() { ui.place = false; ui.placeError = ""; draw(); }, near,
     code() { ui.code = true; draw(); show("#code"); }, async out() { // only the server can end the session, so it is not over until it answers
       const r = await api("DELETE", "session").catch(() => null); ui.outNo = r?.status !== 200;
-      if (!ui.outNo) { setMember(null); d.helpers = []; d.severity = null; } draw();
+      if (!ui.outNo) { setMember(null); d.helpers = []; settle(); } draw();
     },
     plain() { ui.code = false; ui.codeText = ui.codeError = ""; send(); }, flush,
     resume() { const old = before(); put(BEFORE, null, sessionStorage); if (old) openDraft({ ...old, from }); },

@@ -368,7 +368,7 @@
     ev.preventDefault(); if (ev.target.id === "patrol") return savePatrol(); if (ev.target.id === "edit") return saveEdit();
     codeText = $("code").value.trim(); if (!codeText) return $("code").focus();
     let r; try { r = await api("POST", "session", { code: codeText }); } catch { r = { status: 0 }; }
-    if (r.status === 200) { codeText = ""; codeError = ""; CGReport.put("cg-report-guard", JSON.stringify(r.body.member)); return load(); }
+    if (r.status === 200) { codeText = ""; codeError = ""; CGReport.put("cg-report-guard", JSON.stringify(r.body.member)); return loaded = load(); }
     codeError = { 401: t.bad, 429: t.many, 0: t.net }[r.status] || t.off; door(); $("code").focus();
   });
   // The Back button can bring this page back from memory after somebody signed out: ask the server again.
@@ -376,12 +376,14 @@
   addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
   // Signing out, or in as somebody else, on another tab closes this one too: at once when that tab says so,
   // and on coming back here in case the session ended somewhere that cannot say so.
-  const named = text => { try { return JSON.parse(text)?.name; } catch { return undefined; } };
-  addEventListener("storage", e => { if (me && e.key === "cg-report-guard" && named(e.newValue) !== me.name) location.reload(); });
-  document.addEventListener("visibilitychange", async () => {
-    if (document.hidden || !me) return;
+  // Only the server knows who is signed in. It is asked after the page has its answer, so reports that were
+  // still on their way when somebody signed out are taken down too.
+  const check = async () => {
     const r = await api("GET", "session").catch(() => null); // no signal: the map stays, the next answer decides
     if (me && r?.status === 200 && r.body.member?.name !== me.name) location.reload();
-  });
-  load();
+  };
+  let loaded;
+  addEventListener("storage", e => { if (e.key === "cg-report-guard") loaded.then(check, check); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) loaded.then(check, check); });
+  loaded = load();
 })();
