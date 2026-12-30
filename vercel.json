@@ -4,5 +4,24 @@
   "installCommand": "npm --prefix site ci",
   "buildCommand": "python3 -m venv .venv-tiles && .venv-tiles/bin/python -m pip install -r tools/requirements-tiles.txt && .venv-tiles/bin/python tools/build_tiles.py && npm --prefix site run build",
   "outputDirectory": "site/out",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(self)"
+        }
+      ]
+    }
+  ]
 }
