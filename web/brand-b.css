@@ -102,6 +102,8 @@ html,body{font-family:var(--b-body);font-variant-numeric:tabular-nums}
 .lbl .rating-pill.is-unknown,.area-risk.is-unknown{outline-color:#fff}
 
 /* Buttons: night primary, sand secondary, 4 px corners. */
+.sheet .report-call{display:flex;justify-content:center;align-items:center;width:100%;min-height:48px;margin-top:8px;border:0;border-radius:4px;background:var(--b-sand);color:var(--b-ink);font:600 16px var(--b-body);text-decoration:none}
+.sheet .report-call[hidden]{display:none}
 .sheet .help-call,.info-page .help-call,.info-page .btn[href="tel:911"]{background:var(--b-ink);color:#fff;border:0;border-radius:4px;min-height:48px;font:600 16px var(--b-body)}
 .sheet .btn,.sheet .beach-route{border-radius:4px}
 .topbar .brand,.topbar .lang,.topbar .sos,.locate-first{border-radius:4px}

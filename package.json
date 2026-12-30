@@ -10,9 +10,19 @@
     "setup": "npm ci && npm --prefix site ci",
     "dev:map": "vite web --host 127.0.0.1 --port 5174",
     "build:map": "node tools/build_map.js",
-    "check:map": "node tools/check_copy.js"
+    "check:map": "node tools/check_copy.js",
+    "dev:reports": "node tools/reports/dev.mjs",
+    "test:reports": "node --test tools/tests/reports-api.test.mjs tools/tests/reports-import.test.mjs",
+    "reports:migrate": "node tools/reports/migrate.mjs",
+    "reports:members": "node tools/reports/members.mjs",
+    "reports:import": "node tools/reports/import.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "csv-parse": "^7.0.3",
     "vite": "^5.4.10"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }

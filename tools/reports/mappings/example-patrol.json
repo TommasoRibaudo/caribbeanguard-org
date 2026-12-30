@@ -1,0 +1,15 @@
+{
+  "source": "example-patrol",
+  "status": "pending",
+  "columns": {
+    "occurred_at": { "from": "Fecha", "format": ["DD/MM/YYYY HH:mm", "DD/MM/YYYY"] },
+    "time": "Hora",
+    "station": "Estación",
+    "kind": "Tipo",
+    "cause": "Causa",
+    "helpers": "Quién",
+    "equipment": "Equipo",
+    "people": "Personas",
+    "note": "Detalle"
+  }
+}

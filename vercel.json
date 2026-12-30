@@ -1,8 +1,39 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm --prefix site ci",
+  "installCommand": "npm ci --omit=dev && npm --prefix site ci",
   "buildCommand": "python3 -m venv .venv-tiles && .venv-tiles/bin/python -m pip install -r tools/requirements-tiles.txt && .venv-tiles/bin/python tools/build_tiles.py && npm --prefix site run build",
   "outputDirectory": "site/out",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/reportar",
+      "destination": "/mapa/app/report",
+      "permanent": false
+    },
+    {
+      "source": "/guardavidas",
+      "destination": "/mapa/app/guard",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/mapa/app/(report|guard)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        }
+      ]
+    }
+  ]
 }

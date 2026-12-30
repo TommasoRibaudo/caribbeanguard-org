@@ -59,6 +59,12 @@ const index=readFileSync(resolve(target,'index.html'),'utf8')
  // Shared poster/access links should re-enter through the enclosing map page.
  .replace('qr=new URL(location.pathname,location.origin)', 'qr=new URL("/mapa",location.origin)');
 writeFileSync(resolve(target,'index.html'),index);
+// The report form and the lifeguard map open on their own, outside the frame.
+for(const page of ['report.html','guard.html']){
+ const file=resolve(target,page),html=readFileSync(file,'utf8');
+ if(!html.includes('href="./"')) throw new Error(`${page} lost its link back to the map.`);
+ writeFileSync(file,html.replace('href="./"','href="/mapa"'));
+}
 // Use the reviewed Back control and gesture system without an extra mobile X.
 const embeddedCss=readFileSync(resolve(target,'coastal.css'),'utf8');
 // Cache Storage is origin-wide even when a service worker has a narrow scope.

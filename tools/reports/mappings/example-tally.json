@@ -1,0 +1,14 @@
+{
+  "source": "example-tally",
+  "id": "Reporte",
+  "status": "counted",
+  "columns": {
+    "occurred_at": { "from": "Fecha", "format": "YYYY-MM-DD" },
+    "station": "Estación",
+    "shift_start": "Entrada",
+    "shift_end": "Salida",
+    "guards": "Guardavidas"
+  },
+  "tallies": { "Rescates": "rescue", "Intervenciones": "incident", "Prevenciones": "prevention" },
+  "defaults": { "helpers": ["patrol"] }
+}
