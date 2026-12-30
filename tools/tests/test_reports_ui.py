@@ -666,6 +666,64 @@ def test_signing_out_while_the_map_is_still_loading_closes_it(open_page):
     assert a.locator(".r").count() == 0
 
 
+def next_person_signs_in(p):
+    other = p.context.new_page()
+    other.goto(p.url)
+    other.click("[data-do=out]")
+    other.click("[data-do=code]")
+    sign_in(other, "BP20")
+    other.wait_for_selector("text=Beto Prueba")
+
+
+def test_a_report_picked_up_again_keeps_its_own_lifeguard(open_page, site):
+    p = open_page("/reportar?p=1")
+    p.click("[data-do=code]")
+    sign_in(p, "AP10")
+    p.wait_for_selector("text=Ana Prueba")
+    p.click("[data-kind=incident]")
+    pick(p, cause="sting", helpers="patrol", equipment="no", severity="serious")
+    p.goto(site + "/reportar?p=12")  # another sign: the unfinished report is offered back
+    next_person_signs_in(p)
+    p.reload()
+    p.wait_for_selector("text=Beto Prueba")
+    p.click("[data-do=resume]")
+    p.wait_for_selector("[data-do=code]")  # Ana's report is not Beto's
+    assert p.locator(".who b").count() == 0
+    pick(p, helpers="passerby")
+    body, answer = sent_by_send(p)
+    assert (body["helpers"], body["severity"], answer) == (["passerby"], None, {"status": "pending", "member": None})
+
+
+def test_answers_left_behind_a_step_are_not_given_to_the_next_person(open_page):
+    p = open_page("/reportar?p=12")
+    p.click("[data-do=code]")
+    sign_in(p, "AP10")
+    p.wait_for_selector("text=Ana Prueba")
+    rescue(p)
+    p.go_back()
+    heading(p, "¿Qué pasó?")
+    next_person_signs_in(p)
+    came_back(p)
+    p.wait_for_selector("[data-do=code]")
+    assert p.locator(".who b").count() == 0
+    p.click("[data-kind=rescue]")
+    assert sent_by_send(p)[1] == {"status": "pending", "member": None}
+
+
+def test_a_map_that_cannot_ask_closes_when_another_tab_signs_out(open_page):
+    a = open_page("/guardavidas", 1440, 900)
+    sign_in(a, "AP10")
+    a.wait_for_selector(".r")
+    b = a.context.new_page()
+    b.goto(a.url)
+    b.wait_for_selector(".r")
+    a.route("**/api/session*", lambda r: r.abort())  # no signal on this tab at that moment
+    b.click("[data-do=out]")
+    b.wait_for_selector("#code")
+    a.wait_for_selector("#code")
+    assert a.locator(".r").count() == 0
+
+
 def test_a_waiting_report_stays_with_whoever_wrote_it(open_page):
     p = open_page("/reportar?p=12")
     rescue(p)

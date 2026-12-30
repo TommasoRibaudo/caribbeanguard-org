@@ -378,12 +378,16 @@
   // and on coming back here in case the session ended somewhere that cannot say so.
   // Only the server knows who is signed in. It is asked after the page has its answer, so reports that were
   // still on their way when somebody signed out are taken down too.
-  const check = async () => {
-    const r = await api("GET", "session").catch(() => null); // no signal: the map stays, the next answer decides
-    if (me && r?.status === 200 && r.body.member?.name !== me.name) location.reload();
+  // Without an answer, a plain return keeps the map: a guard on the beach has no signal. But when another tab
+  // has just said this member left, no answer closes it.
+  const check = async left => {
+    const r = await api("GET", "session").catch(() => null);
+    if (me && (r?.status === 200 ? r.body.member?.name !== me.name : left && left() !== me.name)) location.reload();
   };
+  const named = text => { try { return JSON.parse(text)?.name ?? null; } catch { return null; } };
+  const ask = left => { const go = () => check(left); loaded.then(go, go); };
   let loaded;
-  addEventListener("storage", e => { if (e.key === "cg-report-guard") loaded.then(check, check); });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) loaded.then(check, check); });
+  addEventListener("storage", e => { if (e.key === "cg-report-guard") ask(() => named(e.newValue)); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) ask(); });
   loaded = load();
 })();

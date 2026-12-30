@@ -33,7 +33,8 @@
     if (from && old.from !== from) put(BEFORE, JSON.stringify(old), sessionStorage); else d = { ...blank(), ...old };
   } } catch { /* start clean */ }
   // An open report never changes hands. If this phone now belongs to somebody else, the report goes on without a lifeguard.
-  if (d.step === 2 && (d.by ?? null) !== (member?.name ?? null)) { member = null; settle(); }
+  const keep = () => { if ((d.by ?? null) !== (member?.name ?? null)) member = null; settle(); };
+  if (d.step === 2) keep();
   const before = () => { try { return JSON.parse(get(BEFORE, sessionStorage)); } catch { return null; } };
   const save = () => put(DRAFT, d.step === 2 ? JSON.stringify(d) : null, sessionStorage);
   const at = () => d.at ? C.fromField(d.at) : new Date().toISOString();
@@ -150,7 +151,8 @@
     if (r.status !== 200) return;
     put(ME, r.body.member ? JSON.stringify(r.body.member) : null); // what this phone remembers follows the server
     if (r.body.member?.name === member?.name) return;
-    if (d.step === 2 && r.body.member) { if (!member) return; member = null; } else setMember(r.body.member);
+    // Open: on the second screen, or a step back from it with its answers still waiting.
+    if ((d.step === 2 || (d.step === 1 && d.kind)) && r.body.member) { if (!member) return; member = null; } else setMember(r.body.member);
     settle();
     const id = document.activeElement?.id; draw();
     const el = id && $(id); if (el) { el.focus({ preventScroll: true }); if (id === "note" || id === "code") el.setSelectionRange(el.value.length, el.value.length); }
@@ -177,7 +179,7 @@
 
   /* ---- events ---- */
   const go = step => { d.step = step; ui.error = ""; ui.missing = null; ui.code = !!ui.codeText; draw(true); };
-  const openDraft = x => { d = { ...blank(), ...x, by: member?.name ?? null }; ui.place = !d.place; history.pushState({ step: 2 }, ""); go(2); };
+  const openDraft = x => { d = { ...blank(), ...x }; keep(); ui.place = !d.place; history.pushState({ step: 2 }, ""); go(2); };
   const acts = {
     place() { ui.place = true; draw(); show("#place"); }, placed() { ui.place = false; ui.placeError = ""; draw(); }, near,
     code() { ui.code = true; draw(); show("#code"); }, async out() { // only the server can end the session, so it is not over until it answers
